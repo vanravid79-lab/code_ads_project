@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>Khmer Daily News</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Preload ad images -->
+    <link rel="preload" as="image" href="./images/ank-bg3.png">
+    <link rel="preload" as="image" href="./images/Angkor_lager_330ml(new).png">
+    <link rel="preload" as="image" href="./images/Gemini_Generated_Image_annlpwannlpwannl-removebg-preview.png">
+    <link rel="preload" as="image" href="./images/cap4.png">
+
+    <style>
+        /* =========================================================
+           DESIGN TOKENS
+        ========================================================= */
+        :root {
+            --page-w: 800px;
+            --ad-bg: #000;
+            --font: 'Kantumruy Pro', Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            margin: 0;
+            background: #f0f2f5;
+        }
+
+        /* =========================================================
+           ARTICLE PAGE
+        ========================================================= */
+        .container {
+            max-width: var(--page-w);
+            width: 100%;
+            margin: 0 auto;
+            background: #fff;
+            box-shadow: 0 0 15px rgba(0, 0, 0, .05);
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 3px solid #0056b3;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #0056b3;
+            font-size: 28px;
+        }
+
+        .post {
+            padding: 0 20px;
+        }
+
+        .post h2 {
+            color: #1a1a1a;
+            line-height: 1.4;
+            font-size: 24px;
+        }
+
+        .post p {
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .date-meta {
+            color: #888;
+            font-size: .9em;
+            margin-bottom: 15px;
+        }
+
+        .sknteam_image {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .sknteam_image img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 4px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid #ddd;
+            color: #777;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        /* =========================================================
+           AD SLOT (underlay effect)
+           The ad stays still (sticky) while the page scrolls over it
+           and is only visible through this slot.
+        ========================================================= */
+        .underlay-slot {
+            position: relative;
+            height: 1000px;
+            margin: 30px -20px;
+            overflow: clip;
+            clip-path: inset(0);
+            -webkit-clip-path: inset(0);
+            background: var(--ad-bg);
+        }
+
+        .underlay-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -100vh;
+            top: -100svh;
+            bottom: -100vh;
+            bottom: -100svh;
+        }
+
+        .underlay-fixed {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100svh;
+            pointer-events: none;
+            container-type: size;
+        }
+
+        .underlay-fixed>div {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .underlay-fixed .ad-bg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center center;
+        }
+
+        /* Bottle wrapper floats smoothly and accepts touch/tap */
+        .ad-bottle-wrap {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate3d(-50%, -50%, 0);
+            display: inline-block;
+            z-index: 2;
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: pan-y;
+            -webkit-tap-highlight-color: transparent;
+            animation: adFloat 1.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+            will-change: transform;
+        }
+
+        .underlay-fixed .ad-overlay {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 55cqw;
+            max-height: 55cqh;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .4));
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+            transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            will-change: transform, opacity;
+        }
+
+        .ad-bottle-wrap.is-dragging .ad-overlay {
+            transition: opacity 0.2s ease;
+        }
+
+        /* Pre-decoded opened bottle hidden until touched */
+        .underlay-fixed .ad-overlay-open {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            translate: -50% 0;
+            height: 100%;
+            width: auto;
+            max-width: none;
+            max-height: none;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+
+        /* Keep closed bottle in flow so wrapper retains dimensions */
+        .ad-bottle-wrap.is-opened .ad-overlay-closed {
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .ad-bottle-wrap.is-opened .ad-overlay-open {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* Smooth recoil when prying/popping the cap */
+        .ad-bottle-wrap.is-opened.popping .ad-overlay-open,
+        .ad-bottle-wrap.popping .ad-overlay-closed {
+            transform: translate3d(0, 7px, 0) rotate(-3.5deg) scale(0.96);
+        }
+
+        /* Ice-cold condensation drawn on the bottle glass */
+        .condense {
+            position: absolute;
+            top: 0;
+            left: -25%;
+            width: 150%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* Quote popup shown when the bottle is pried open */
+        .ad-quote {
+            position: absolute;
+            left: 50%;
+            top: 8%;
+            width: 92%;
+            transform: translate3d(-50%, 18px, 0) scale(0.96);
+            text-align: center;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            filter: blur(6px);
+            transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease;
+        }
+
+        .ad-quote.is-shown {
+            opacity: 1;
+            filter: blur(0);
+            transform: translate3d(-50%, 0, 0) scale(1);
+        }
+
+        .ad-quote .q-km {
+            display: block;
+            font-family: var(--font);
+            font-weight: 800;
+            font-size: clamp(24px, 7.4cqw, 44px);
+            line-height: 1.7;
+        }
+
+        /* Each Khmer phrase stays whole on its own line */
+        .ad-quote .q-km>span {
+            display: block;
+            white-space: nowrap;
+            color: #fff;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, .55);
+        }
+
+        .ad-quote .q-line {
+            display: block;
+            width: 0;
+            height: 1px;
+            margin: 8px auto 10px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .9), transparent);
+            transition: width 0.9s 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ad-quote.is-shown .q-line {
+            width: 60%;
+        }
+
+        .ad-quote .q-en {
+            display: block;
+            font-family: var(--font);
+            font-weight: 600;
+            font-size: clamp(12px, 3.4cqw, 18px);
+            letter-spacing: 0.18em;
+            line-height: 1.6;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, .6);
+            opacity: 0;
+            transition: opacity 0.7s 0.45s ease;
+        }
+
+        .ad-quote.is-shown .q-en {
+            opacity: 1;
+        }
+
+        /* Popped beer cap flying directly off the bottle */
+        .popped-cap {
+            position: absolute;
+            top: 2%;
+            left: 50%;
+            width: 48%;
+            max-width: 120px;
+            height: auto;
+            object-fit: contain;
+            pointer-events: none;
+            z-index: 6;
+            opacity: 0;
+            transform: translate3d(-50%, 0, 0) scale(0.35) rotate(0deg);
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .45));
+            will-change: transform, opacity;
+        }
+
+        .popped-cap.is-popped {
+            animation: capFlyOff 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Beer splash canvas centered around the bottle top */
+        .beer-splash {
+            position: absolute;
+            left: 50%;
+            top: 25%;
+            width: 340%;
+            height: 200%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        /* Extra pry/flick target on top of the bottle cap */
+        .cap-hotspot {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48%;
+            height: 24%;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+            z-index: 7;
+        }
+
+        /* "Tap to open" hint on the cap */
+        .pry-hint {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 48%;
+            height: 24%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            z-index: 8;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .pry-hint.is-ready {
+            opacity: 1;
+        }
+
+        .ad-bottle-wrap.is-opened .pry-hint,
+        .ad-bottle-wrap.is-dragging .pry-hint {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .pry-ring {
+            position: absolute;
+            left: 50%;
+            top: 42%;
+            width: 80%;
+            aspect-ratio: 1;
+            border: 2px solid rgba(255, 255, 255, .9);
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(255, 255, 255, .35);
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(.6);
+            animation: pryRing 1.8s ease-out infinite;
+        }
+
+        .pry-ring.r2 {
+            animation-delay: .9s;
+        }
+
+        .pry-hand {
+            position: absolute;
+            left: 50%;
+            top: 42%;
+            width: clamp(36px, 11cqw, 54px);
+            height: auto;
+            /* fingertip of the icon sits on the cap */
+            margin-left: calc(clamp(36px, 11cqw, 54px) * -0.48);
+            margin-top: calc(clamp(36px, 11cqw, 54px) * -0.2);
+            transform-origin: 48% 20%;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5));
+            animation: pryTap 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+        }
+
+        .pry-label {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translate(-50%, -10px);
+            white-space: nowrap;
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: clamp(13px, 3.6cqw, 17px);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, .5);
+            border: 1px solid rgba(255, 255, 255, .4);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+            animation: pryBob 1.8s ease-in-out infinite;
+        }
+
+        @keyframes pryRing {
+            0% {
+                opacity: .95;
+                transform: translate(-50%, -50%) scale(.6);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.8);
+            }
+        }
+
+        @keyframes pryTap {
+            0% {
+                opacity: 0;
+                transform: translate(14px, 22px) scale(1);
+            }
+
+            22% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+
+            34% {
+                transform: translate(0, 0) scale(.86);
+            }
+
+            46% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            72% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(14px, 22px) scale(1);
+            }
+        }
+
+        @keyframes pryBob {
+
+            0%,
+            100% {
+                transform: translate(-50%, -10px);
+            }
+
+            50% {
+                transform: translate(-50%, -16px);
+            }
+        }
+
+        @keyframes adFloat {
+            from {
+                transform: translate3d(-50%, -50%, 0);
+            }
+
+            to {
+                transform: translate3d(-50%, calc(-50% - 12px), 0);
+            }
+        }
+
+        @keyframes capFlyOff {
+            0% {
+                opacity: 0;
+                transform: translate3d(-50%, 6px, 0) scale(0.35) rotate(-18deg);
+            }
+
+            16% {
+                opacity: 1;
+                transform: translate3d(calc(-50% + 4cqw), -8cqh, 0) scale(0.8) rotate(135deg);
+            }
+
+            48% {
+                opacity: 1;
+                transform: translate3d(calc(-50% + 12cqw), -15cqh, 0) scale(1.06) rotate(315deg);
+            }
+
+            78% {
+                opacity: 1;
+                transform: translate3d(calc(-50% + 14cqw), -10cqh, 0) scale(0.98) rotate(368deg);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translate3d(calc(-50% + 14cqw), -11cqh, 0) scale(1) rotate(360deg);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .ad-bottle-wrap,
+            .popped-cap.is-popped,
+            .pry-hand,
+            .pry-label {
+                animation: none;
+            }
+
+            .pry-ring {
+                animation: none;
+                opacity: .9;
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            .pry-ring.r2 {
+                display: none;
+            }
+
+            .popped-cap.is-popped {
+                opacity: 1;
+                transform: translate3d(calc(-50% + 14cqw), -11cqh, 0) scale(1);
+            }
+
+            .underlay-fixed .ad-overlay,
+            .ad-quote,
+            .ad-quote .q-line,
+            .ad-quote .q-en {
+                transition: none;
+            }
+        }
+
+        /* =========================================================
+           MOBILE
+        ========================================================= */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 23px;
+            }
+
+            .post {
+                padding: 0 12px;
+            }
+
+            .post h2 {
+                font-size: 20px;
+            }
+
+            .underlay-slot {
+                margin: 30px -12px;
+            }
+
+            .underlay-fixed .ad-bg {
+                object-fit: cover;
+                object-position: center center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>សារព័ត៌មាន Khmer Daily</h1>
+        </header>
+
+        <div class="post">
+
+            <div class="date-meta">
+                ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦
+            </div>
+
+            <h2>
+                ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប
+                ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី
+            </h2>
+
+            <div class="sknteam_image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image">
+            </div>
+
+            <p>
+                <strong>ខេត្តសៀមរាប៖</strong>
+                អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា
+                ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍
+                "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។
+                ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប
+                ល្បែងប្រជាប្រិយ និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ
+                និងអន្តរជាតិ។
+            </p>
+
+            <p>
+                លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ
+                ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ
+                និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។
+                នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព
+                និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។
+            </p>
+
+            <!-- ================= ADVERTISEMENT ================= -->
+            <div class="underlay-slot" id="dxSlot">
+                <div class="underlay-track">
+                    <div class="underlay-fixed" id="dxAd">
+                        <div>
+                            <img class="ad-bg" src="./images/ank-bg3.png" alt="Advertisement">
+
+                            <!-- Quote popup (edit the text here) -->
+                            <div class="ad-quote" id="adQuote" aria-live="polite">
+                                <span class="q-km"><span>គាស់គម្រប</span> <span>លើកកែវជល់គ្នា!</span></span>
+                                <span class="q-line"></span>
+                                <span class="q-en">Pop an Angkor. Cheers together.</span>
+                            </div>
+                            <div style="margin-top: 12rem;" class="ad-bottle-wrap" id="bottleWrap">
+
+                                <img class="ad-overlay ad-overlay-closed" id="bottleImg"
+                                    src="./images/Angkor_lager_330ml(new).png" alt="Angkor Lager 330ml">
+                                <img class="ad-overlay ad-overlay-open" id="bottleOpenedImg"
+                                    src="./images/Gemini_Generated_Image_annlpwannlpwannl-removebg-preview.png"
+                                    alt="Angkor Lager Opened">
+                                <canvas class="condense" id="condense" aria-hidden="true"></canvas>
+                                <img class="popped-cap" id="poppedCap" src="./images/cap4.png" alt="Beer Cap">
+                                <canvas class="beer-splash" id="beerSplash" aria-hidden="true"></canvas>
+                                <button class="cap-hotspot" id="capHotspot" type="button"
+                                    aria-label="Open bottle cap"></button>
+
+                                <!-- "Tap to open" hint (edit label text here) -->
+                                <div class="pry-hint" id="pryHint" aria-hidden="true">
+                                    <span class="pry-label">ចុចគម្របដើម្បីគាស់</span>
+                                    <span class="pry-ring"></span>
+                                    <span class="pry-ring r2"></span>
+                                    <svg class="pry-hand" viewBox="0 0 24 24" fill="#fff">
+                                        <path
+                                            d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ================================================== -->
+
+            <p>
+                ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច
+                ដើម្បីការពារសន្តិសុខ និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។
+                អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+                កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។
+            </p>
+
+            <p>
+                គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+                ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+                និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។
+            </p>
+
+            <div class="sknteam_image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Khmer Daily News">
+            </div>
+
+        </div>
+
+        <footer>
+            រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News
+        </footer>
+
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var bottleWrap = document.getElementById("bottleWrap");
+            var bottleImg = document.getElementById("bottleImg");
+            var bottleOpenedImg = document.getElementById("bottleOpenedImg");
+            var poppedCap = document.getElementById("poppedCap");
+            var capHotspot = document.getElementById("capHotspot");
+            var adQuote = document.getElementById("adQuote");
+            var pryHint = document.getElementById("pryHint");
+
+            // Show the "tap to open" hint shortly after the page loads
+            setTimeout(function () {
+                if (!bottleWrap.classList.contains("is-opened")) pryHint.classList.add("is-ready");
+            }, 900);
+            var quoteTimer = null;
+            var splashCanvas = document.getElementById("beerSplash");
+            var splashCtx = splashCanvas.getContext("2d");
+
+            var popTimer = null;
+            var particles = [];
+            var rafId = null;
+            var lastTime = 0;
+
+            var isTracking = false;
+            var startedOnCap = false;
+            var didPop = false;
+            var startX = 0;
+            var startY = 0;
+
+            var reduceMotion = window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            /* =====================================================
+               ICE-COLD BOTTLE
+               1. Condensation drops + frost on the glass (always)
+               2. Drops slowly run down, wiping a clear streak
+               3. Cold fog "pssst" + a few drops when cap is pried
+            ===================================================== */
+            var condense = document.getElementById("condense");
+            var cctx = condense.getContext("2d");
+            var beadLayer = document.createElement("canvas");
+            var bctx = beadLayer.getContext("2d");
+            var cW = 0, cH = 0, cDpr = 1, cK = 1;
+            var trickles = [];
+            var lastTrickle = 0;
+            var condRaf = null;
+            var condVisible = false;
+
+            function makeSprite(size, draw) {
+                var c = document.createElement("canvas");
+                c.width = c.height = size;
+                draw(c.getContext("2d"), size);
+                return c;
+            }
+
+            // One water bead on cold glass: dark refracted edge, bright caustic, sharp highlight
+            var beadSprite = makeSprite(64, function (x, n) {
+                var c = n / 2, r = n / 2 - 2;
+                var g = x.createRadialGradient(c, c - r * 0.2, r * 0.15, c, c, r);
+                g.addColorStop(0, "rgba(255, 255, 255, 0.10)");
+                g.addColorStop(0.75, "rgba(225, 238, 255, 0.14)");
+                g.addColorStop(1, "rgba(0, 25, 15, 0.22)");
+                x.fillStyle = g;
+                x.beginPath(); x.arc(c, c, r, 0, Math.PI * 2); x.fill();
+                x.fillStyle = "rgba(255, 255, 255, 0.25)";
+                x.beginPath(); x.ellipse(c + r * 0.05, c + r * 0.58, r * 0.42, r * 0.14, 0, 0, Math.PI * 2); x.fill();
+                var h = x.createRadialGradient(c - r * 0.3, c - r * 0.36, 0, c - r * 0.3, c - r * 0.36, r * 0.32);
+                h.addColorStop(0, "rgba(255, 255, 255, 0.9)");
+                h.addColorStop(1, "rgba(255, 255, 255, 0)");
+                x.fillStyle = h;
+                x.beginPath(); x.arc(c - r * 0.3, c - r * 0.36, r * 0.32, 0, Math.PI * 2); x.fill();
+            });
+
+            // Soft cold-fog sprite
+            var mistSprite = makeSprite(128, function (x, n) {
+                var g = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+                g.addColorStop(0, "rgba(235, 242, 250, 1)");
+                g.addColorStop(0.35, "rgba(225, 234, 245, 0.55)");
+                g.addColorStop(0.7, "rgba(215, 226, 240, 0.15)");
+                g.addColorStop(1, "rgba(215, 226, 240, 0)");
+                x.fillStyle = g;
+                x.fillRect(0, 0, n, n);
+            });
+
+            function activeBottle() {
+                return bottleWrap.classList.contains("is-opened") ? bottleOpenedImg : bottleImg;
+            }
+
+            function buildCondensation() {
+                var rect = condense.getBoundingClientRect();
+                if (!rect.width || !rect.height) return false;
+                cDpr = Math.min(window.devicePixelRatio || 1, 2);
+                cW = rect.width; cH = rect.height;
+                cK = Math.max(0.8, Math.min(1.6, bottleImg.getBoundingClientRect().width / 120));
+                condense.width = beadLayer.width = Math.round(cW * cDpr);
+                condense.height = beadLayer.height = Math.round(cH * cDpr);
+                bctx.setTransform(cDpr, 0, 0, cDpr, 0, 0);
+                bctx.clearRect(0, 0, cW, cH);
+
+                // Smooth cold haze on the glass (brighter in the middle like curved glass)
+                var veil = bctx.createLinearGradient(0, 0, cW, 0);
+                veil.addColorStop(0, "rgba(225, 238, 255, 0.06)");
+                veil.addColorStop(0.42, "rgba(235, 244, 255, 0.20)");
+                veil.addColorStop(0.58, "rgba(235, 244, 255, 0.16)");
+                veil.addColorStop(1, "rgba(225, 238, 255, 0.05)");
+                bctx.fillStyle = veil;
+                bctx.fillRect(0, 0, cW, cH);
+
+                // Clean water beads: small and even, a few larger
+                var beads = Math.round(cW * cH / 160);
+                for (var i = 0; i < beads; i++) {
+                    var r = (0.9 + Math.pow(Math.random(), 3) * 2.4) * cK;
+                    var x = Math.random() * cW, y = Math.random() * cH;
+                    bctx.globalAlpha = 0.75 + Math.random() * 0.25;
+                    bctx.drawImage(beadSprite, x - r, y - r * 1.05, r * 2, r * 2.1);
+                }
+                bctx.globalAlpha = 1;
+
+                trickles = [];
+                return true;
+            }
+
+            function addTrickle(fast) {
+                var ir = activeBottle().getBoundingClientRect();
+                var cr = condense.getBoundingClientRect();
+                var left = ir.left - cr.left, top = ir.top - cr.top;
+                trickles.push({
+                    x: left + ir.width * (0.2 + Math.random() * 0.6),
+                    y: top + ir.height * (0.28 + Math.random() * 0.35),
+                    vy: 0,
+                    max: (fast ? 1.3 : 0.7) + Math.random() * 0.6,
+                    r: (2.2 + Math.random() * 1.2) * cK,
+                    born: 0,
+                    phase: Math.random() * 6
+                });
+            }
+
+            var condLast = 0;
+
+            function renderCondensation(now) {
+                if (!cW && !buildCondensation()) return;
+                var img = activeBottle();
+                var dt = condLast ? Math.min(2, (now - condLast) / 16.67) : 1;
+                condLast = now;
+
+                // Drops glide smoothly down the glass, wiping a soft clear trail
+                if (!reduceMotion) {
+                    if (now - lastTrickle > 1800 + Math.random() * 1500 && trickles.length < 3) {
+                        lastTrickle = now;
+                        addTrickle(false);
+                    }
+                    bctx.save();
+                    bctx.globalCompositeOperation = "destination-out";
+                    bctx.lineCap = "round";
+                    for (var i = trickles.length - 1; i >= 0; i--) {
+                        var t = trickles[i];
+                        var px = t.x, py = t.y;
+                        t.born += dt;
+                        // ease into a gently breathing speed (no jerks)
+                        var target = t.max * (0.75 + 0.25 * Math.sin(t.born * 0.05 + t.phase));
+                        t.vy += (target - t.vy) * 0.04 * dt;
+                        t.x += Math.sin(t.born * 0.03 + t.phase) * 0.05 * dt;
+                        t.y += t.vy * dt;
+
+                        bctx.strokeStyle = "rgba(0, 0, 0, 0.25)";
+                        bctx.lineWidth = t.r * 1.8;
+                        bctx.beginPath(); bctx.moveTo(px, py); bctx.lineTo(t.x, t.y); bctx.stroke();
+                        bctx.strokeStyle = "rgba(0, 0, 0, 0.5)";
+                        bctx.lineWidth = t.r * 1.0;
+                        bctx.beginPath(); bctx.moveTo(px, py); bctx.lineTo(t.x, t.y); bctx.stroke();
+
+                        if (t.y > cH + 10) trickles.splice(i, 1);
+                    }
+                    bctx.restore();
+                }
+
+                cctx.setTransform(cDpr, 0, 0, cDpr, 0, 0);
+                cctx.globalCompositeOperation = "source-over";
+                cctx.clearRect(0, 0, cW, cH);
+                if (!img.complete || !img.naturalWidth) return;
+
+                cctx.drawImage(beadLayer, 0, 0, cW, cH);
+                for (var j = 0; j < trickles.length; j++) {
+                    var d = trickles[j];
+                    cctx.globalAlpha = Math.min(1, d.born / 20);
+                    cctx.drawImage(beadSprite, d.x - d.r, d.y - d.r * 1.3, d.r * 2, d.r * 2.6);
+                    cctx.globalAlpha = 1;
+                }
+
+                // Keep everything only on the bottle glass (use bottle image as mask)
+                var ir = img.getBoundingClientRect();
+                var cr = condense.getBoundingClientRect();
+                cctx.globalCompositeOperation = "destination-in";
+                cctx.drawImage(img, ir.left - cr.left, ir.top - cr.top, ir.width, ir.height);
+                cctx.globalCompositeOperation = "source-over";
+            }
+
+            function condLoop(now) {
+                renderCondensation(now);
+                condRaf = (condVisible && !reduceMotion) ? requestAnimationFrame(condLoop) : null;
+            }
+
+            function startCondensation() {
+                if (!condRaf) condRaf = requestAnimationFrame(condLoop);
+            }
+
+            if ("IntersectionObserver" in window) {
+                new IntersectionObserver(function (entries) {
+                    condVisible = entries[0].isIntersecting;
+                    if (condVisible) startCondensation();
+                }).observe(document.getElementById("dxSlot"));
+            } else {
+                condVisible = true;
+                startCondensation();
+            }
+            bottleImg.addEventListener("load", function () { cW = 0; startCondensation(); });
+            bottleOpenedImg.addEventListener("load", startCondensation);
+
+            /* ---------- Cold fog + shaken drops when opened ---------- */
+            function resizeSplashCanvas() {
+                var rect = splashCanvas.getBoundingClientRect();
+                if (!rect.width || !rect.height) return { w: 0, h: 0 };
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                var targetW = Math.round(rect.width * dpr);
+                var targetH = Math.round(rect.height * dpr);
+                if (splashCanvas.width !== targetW || splashCanvas.height !== targetH) {
+                    splashCanvas.width = targetW;
+                    splashCanvas.height = targetH;
+                }
+                splashCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                return { w: rect.width, h: rect.height };
+            }
+
+            function getEmitter() {
+                var cRect = splashCanvas.getBoundingClientRect();
+                var hRect = capHotspot.getBoundingClientRect();
+                return {
+                    x: hRect.left + hRect.width * 0.5 - cRect.left,
+                    y: hRect.top + hRect.height * 0.62 - cRect.top,
+                    scale: Math.max(0.75, Math.min(1.4, hRect.width / 55))
+                };
+            }
+
+            var emitUntil = 0, emitStart = 0, lastEmit = 0;
+
+            function addWisp(em, power) {
+                var a = -Math.PI / 2 + (Math.random() - 0.5) * (0.25 + (1 - power) * 0.6);
+                var s = (3 + power * 6 + Math.random() * 1.5) * em.scale;
+                particles.push({
+                    kind: "wisp",
+                    x: em.x + (Math.random() - 0.5) * 4 * em.scale,
+                    y: em.y + 2 * em.scale,
+                    vx: Math.cos(a) * s,
+                    vy: Math.sin(a) * s,
+                    r: (2.5 + Math.random() * 2.5) * em.scale,
+                    grow: (0.18 + Math.random() * 0.22) * em.scale,
+                    alpha: (0.045 + Math.random() * 0.04) * (0.6 + power * 0.6),
+                    swirl: (Math.random() - 0.5) * 0.12 * em.scale,
+                    freq: 0.06 + Math.random() * 0.06,
+                    phase: Math.random() * Math.PI * 2,
+                    life: 0,
+                    maxLife: 65 + Math.random() * 40
+                });
+            }
+
+            function addShakeDrop(em) {
+                var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+                var s = (2.5 + Math.random() * 4) * em.scale;
+                particles.push({
+                    kind: "drop",
+                    x: em.x + (Math.random() - 0.5) * 14 * em.scale,
+                    y: em.y + Math.random() * 10 * em.scale,
+                    vx: Math.cos(a) * s,
+                    vy: Math.sin(a) * s,
+                    r: (0.9 + Math.random() * 1.6) * em.scale,
+                    g: 0.3 * em.scale,
+                    life: 0,
+                    maxLife: 40 + Math.random() * 20
+                });
+            }
+
+            function drawSplashFrame(now) {
+                var dt = lastTime ? Math.min(2, (now - lastTime) / 16.67) : 1;
+                lastTime = now;
+
+                if (now < emitUntil && now - lastEmit > 16) {
+                    lastEmit = now;
+                    var power = 1 - (now - emitStart) / (emitUntil - emitStart);
+                    var em = getEmitter();
+                    var n = 3 + Math.round(power * 5);
+                    for (var k = 0; k < n; k++) addWisp(em, power);
+                }
+
+                var rect = splashCanvas.getBoundingClientRect();
+                splashCtx.clearRect(0, 0, rect.width, rect.height);
+
+                for (var i = particles.length - 1; i >= 0; i--) {
+                    var p = particles[i];
+                    p.life += dt;
+                    if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
+                    var t = p.life / p.maxLife;
+
+                    if (p.kind === "wisp") {
+                        p.vx = p.vx * Math.pow(0.955, dt) + Math.sin(p.life * p.freq + p.phase) * p.swirl * dt;
+                        p.vy = p.vy * Math.pow(0.955, dt) - 0.015 * dt;
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+                        p.r += p.grow * dt * (1 - t * 0.6);
+                        var a = p.alpha * (t < 0.12 ? t / 0.12 : Math.pow(1 - (t - 0.12) / 0.88, 1.6));
+                        if (a <= 0.003) continue;
+                        splashCtx.globalCompositeOperation = "lighter";
+                        splashCtx.globalAlpha = a;
+                        splashCtx.drawImage(mistSprite, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+                    } else {
+                        p.vx *= Math.pow(0.99, dt);
+                        p.vy = p.vy * Math.pow(0.99, dt) + p.g * dt;
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+                        var stretch = Math.min(2, 1 + Math.hypot(p.vx, p.vy) * 0.08);
+                        splashCtx.globalCompositeOperation = "source-over";
+                        splashCtx.globalAlpha = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
+                        splashCtx.save();
+                        splashCtx.translate(p.x, p.y);
+                        splashCtx.rotate(Math.atan2(p.vy, p.vx) - Math.PI / 2);
+                        splashCtx.drawImage(beadSprite, -p.r, -p.r * stretch, p.r * 2, p.r * 2 * stretch);
+                        splashCtx.restore();
+                    }
+                }
+                splashCtx.globalAlpha = 1;
+                splashCtx.globalCompositeOperation = "source-over";
+
+                if (particles.length > 0 || now < emitUntil) {
+                    rafId = requestAnimationFrame(drawSplashFrame);
+                } else {
+                    rafId = null;
+                    lastTime = 0;
+                }
+            }
+
+            function burstBeerSplash() {
+                // Opening jolts the bottle: a couple of drops start running down
+                addTrickle(true);
+                addTrickle(true);
+                startCondensation();
+
+                if (reduceMotion) return;
+                var size = resizeSplashCanvas();
+                if (!size.w || !size.h) return;
+
+                var em = getEmitter();
+                for (var i = 0; i < 20; i++) addWisp(em, 1);
+                for (var j = 0; j < 8; j++) addShakeDrop(em);
+                emitStart = performance.now();
+                emitUntil = emitStart + 420;
+                lastEmit = 0;
+
+                if (!rafId) {
+                    lastTime = 0;
+                    rafId = requestAnimationFrame(drawSplashFrame);
+                }
+            }
+
+            /* =====================================================
+               TOUCH BOTTLE -> SWITCH IMAGE + POP CAP + BEER SPLASH
+            ===================================================== */
+            function clearTilt() {
+                bottleWrap.classList.remove("is-dragging");
+                bottleImg.style.transform = "";
+                bottleOpenedImg.style.transform = "";
+            }
+
+            function popBeerCap() {
+                clearTimeout(popTimer);
+                clearTilt();
+
+                // Switch from closed bottle to opened bottle image
+                bottleWrap.classList.add("is-opened");
+
+                bottleWrap.classList.add("popping");
+                popTimer = setTimeout(function () {
+                    bottleWrap.classList.remove("popping");
+                }, 220);
+
+                // Pop & spin cap4.png off the bottle
+                poppedCap.classList.remove("is-popped");
+                void poppedCap.offsetWidth;
+                poppedCap.classList.add("is-popped");
+
+                burstBeerSplash();
+
+                // Show the quote just after the cap pops
+                clearTimeout(quoteTimer);
+                quoteTimer = setTimeout(function () {
+                    adQuote.classList.add("is-shown");
+                }, reduceMotion ? 0 : 450);
+            }
+
+            bottleWrap.addEventListener("pointerdown", function (e) {
+                isTracking = true;
+                didPop = false;
+                startedOnCap = !!(e.target && e.target.closest("#capHotspot"));
+                startX = e.clientX;
+                startY = e.clientY;
+                if (startedOnCap) {
+                    bottleWrap.classList.add("is-dragging");
+                    if (capHotspot.setPointerCapture) {
+                        try { capHotspot.setPointerCapture(e.pointerId); } catch (err) { }
+                    }
+                }
+            });
+
+            bottleWrap.addEventListener("pointermove", function (e) {
+                if (!isTracking || didPop || !startedOnCap) return;
+                var dx = e.clientX - startX;
+                var dy = e.clientY - startY;
+                var dist = Math.hypot(dx, dy);
+
+                var pullX = Math.max(-10, Math.min(10, dx * 0.25));
+                var pullY = Math.max(-8, Math.min(6, dy * 0.2));
+                var tilt = Math.max(-6, Math.min(6, dx * 0.15));
+                var activeImg = bottleWrap.classList.contains("is-opened") ? bottleOpenedImg : bottleImg;
+                activeImg.style.transform =
+                    "translate3d(" + pullX + "px, " + pullY + "px, 0) rotate(" + tilt + "deg)";
+
+                if (dist >= 14) {
+                    didPop = true;
+                    isTracking = false;
+                    popBeerCap();
+                }
+            });
+
+            bottleWrap.addEventListener("pointerup", function (e) {
+                if (!isTracking) return;
+                isTracking = false;
+                var dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+                if (!didPop && (startedOnCap || dist < 12)) {
+                    didPop = true;
+                    popBeerCap();
+                } else {
+                    clearTilt();
+                }
+            });
+
+            bottleWrap.addEventListener("pointercancel", function () {
+                isTracking = false;
+                clearTilt();
+            });
+
+            capHotspot.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    popBeerCap();
+                }
+            });
+
+            window.addEventListener("resize", function () {
+                cW = 0;
+                startCondensation();
+                if (rafId) {
+                    resizeSplashCanvas();
+                }
+            });
+        })();
+    </script>
+
+</body>
+
+</html>
