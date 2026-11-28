@@ -95,11 +95,13 @@
             left: 0;
             width: 100%;
             height: 100%;
-            /* The fixed game is clipped to this box by the browser itself (GPU),
-               so the reveal window moves exactly with the scroll: no JS, no jitter. */
+            /* The fixed game is clipped to this box by the browser itself,
+               so the reveal window moves exactly with the scroll: no JS, no jitter.
+               iOS FIX: use ONLY the legacy `clip` property. On iPhone WebKit
+               (Safari + Telegram/Facebook in-app browsers) `clip-path` on an ancestor
+               of a position:fixed layer stops the canvas and normal text inside it
+               from being painted - only animated layers (the 👆) showed up. */
             clip: rect(0, auto, auto, 0);
-            -webkit-clip-path: inset(0 0 0 0);
-            clip-path: inset(0 0 0 0);
         }
 
         .underlay-fixed-content {
@@ -142,7 +144,8 @@
             overflow: hidden;
             border-radius: 22px;
             background: #1b1f3a;
-            contain: layout paint;
+            /* no `contain: paint` here: inside a clipped fixed layer it adds another
+               clip that iPhone WebKit mis-paints */
             font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
             box-shadow:
                 0 0 0 3px #ffffff,
