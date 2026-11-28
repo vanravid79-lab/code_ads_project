@@ -25,7 +25,6 @@
             padding: 0;
             -webkit-text-size-adjust: 100%;
             overflow-x: clip;
-            /* stop sideways overflow without creating a scroll container */
         }
 
         html {
@@ -99,17 +98,7 @@
             border-radius: 4px;
         }
 
-        /* --- SCROLL REVEAL UNDERLAY WINDOW (no JavaScript, no scroll events) ---
-           .underlay-slot          : the "window" that takes up space in the article
-           .underlay-clip          : starts one screen ABOVE the slot and ends at the slot
-                                     bottom. A static clip-path cuts away that extra screen,
-                                     so only the slot area is ever painted.
-           .underlay-fixed-content : position: sticky, one screen tall. Because its box
-                                     starts one screen above the slot, it is already stuck to
-                                     the top of the screen the moment the slot appears, and
-                                     only lets go when the slot's bottom edge reaches it.
-           Result: the same "article scrolls over a still ad" effect as position: fixed,
-           but the browser's scrolling thread does it, so it never lags or flickers. */
+        /* --- SCROLL REVEAL UNDERLAY WINDOW (no JavaScript, no scroll events) --- */
         :root {
             --underlay-h: 100vh;
         }
@@ -117,8 +106,6 @@
         @supports (height: 100lvh) {
             :root {
                 --underlay-h: 100lvh;
-                /* the largest screen height, so the layer always covers the
-                   screen whether the browser address bar is shown or hidden */
             }
         }
 
@@ -188,12 +175,19 @@
             touch-action: manipulation;
         }
 
+        /* MOBILE FIX: this rule is MORE specific than ".beer-puzzle button" above,
+           so loose pieces really get "touch-action: none". Without it the phone
+           treated a finger drag as a page scroll and cancelled the drag. */
+        .beer-puzzle .beer-puzzle-piece {
+            touch-action: none;
+            -webkit-user-drag: none;
+        }
+
         .beer-puzzle-win[hidden] {
             display: none;
         }
 
         .beer-puzzle-win {
-            /* covers the ad screen (the banner), not the whole page */
             position: absolute;
             inset: 0;
             z-index: 20;
@@ -251,7 +245,6 @@
             font: inherit;
             font-weight: 800;
         }
-
 
         .beer-puzzle-confetti {
             position: absolute;
@@ -376,6 +369,7 @@
             width: 100%;
             height: 42px;
             object-fit: contain;
+            -webkit-user-drag: none;
         }
 
         .beer-puzzle-choice span {
@@ -503,6 +497,7 @@
             cursor: grab;
             touch-action: none;
             user-select: none;
+            -webkit-user-select: none;
             transition: box-shadow 140ms ease, filter 140ms ease;
         }
 
@@ -519,21 +514,23 @@
             filter: brightness(1.08) drop-shadow(0 0 2px #e6b83f);
         }
 
+        /* SMOOTH + MOBILE FIX: "pointer-events: none" was removed here. Some phone
+           browsers stop sending touch events to a piece that has it while dragging.
+           The drop spot is found by measuring rectangles, so it is not needed. */
         .beer-puzzle-piece.is-dragging {
             z-index: 30;
             cursor: grabbing;
-            pointer-events: none;
             transition: none;
             will-change: transform;
             filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
         }
 
-        /* SMOOTH: only one shadow filter while moving (two stacked filters are slow on phones) */
+        /* only one shadow filter while moving (two stacked filters are slow on phones) */
         .beer-puzzle-piece.is-dragging svg {
             filter: none;
         }
 
-        /* SMOOTH: little "snap" when a piece lands on the board */
+        /* little "snap" when a piece lands on the board */
         .beer-puzzle-piece-image.is-new {
             animation: puzzle-piece-snap 260ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
         }
@@ -579,7 +576,6 @@
             font-weight: 800;
             transition: transform 150ms ease, background 150ms ease;
         }
-
 
         .beer-puzzle-button.secondary {
             color: #8b0a14;
@@ -650,23 +646,16 @@
                 padding: 0 16px;
             }
 
-            /* full-bleed window, exactly one stable screen tall */
             .underlay-slot {
-                /* Keep the puzzle visible while there is room to play before
-                   scrolling reveals the article below the underlay. */
                 height: calc(var(--app-h) * 2.5);
                 margin: 0 -16px;
             }
 
-            /* The layer always covers the largest possible screen height, so no
-               white can show below it when the browser bar hides or shows.
-               Any extra space is filled with the game's floor color. */
             .underlay-fixed-content {
                 align-items: flex-start;
                 background: #7a0d14;
             }
 
-            /* the game itself keeps a stable, locked height at the top */
             .underlay-banner {
                 height: var(--app-h);
                 flex: 0 0 auto;
@@ -681,8 +670,7 @@
             }
         }
 
-        /* FIX: the article rule ".post p { color: #333 }" was turning the puzzle's
-           text dark. These stronger rules keep all puzzle text white. */
+        /* keep all puzzle text white (the article rules made it dark) */
         .post .beer-puzzle p,
         .post .beer-puzzle-instructions,
         .post .beer-puzzle-status,
@@ -691,19 +679,15 @@
             color: #ffffff;
         }
 
-        /* the light "Congratulations" card keeps its dark text */
         .post .beer-puzzle-win-card p {
             color: #42121a;
         }
 
-        /* FIX: the article rule ".post h2" made the puzzle title dark - keep it white */
         .post .beer-puzzle-title {
             color: #ffffff;
         }
 
-        /* FIX: fit the whole puzzle on one phone screen */
-        /* FIX: show only the pictures, the status line, the board and the pieces.
-           Title and the Moves / Shuffle / Picture guide bar are hidden. */
+        /* show only the pictures, the status line, the board and the pieces */
         .beer-puzzle-header,
         .beer-puzzle-controls {
             display: none;
@@ -711,7 +695,6 @@
 
         .beer-puzzle-pieces {
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            /* 3 pieces per row, 2 rows */
             min-height: 0;
             gap: 6px;
         }
@@ -727,7 +710,6 @@
 
             .beer-puzzle-kicker {
                 display: none;
-                /* "CHOOSE A PICTURE" - the picture buttons already say it */
             }
 
             .beer-puzzle-title {
@@ -747,7 +729,6 @@
             }
 
             .beer-puzzle-status {
-                /* SMOOTH: always room for 2 lines, so a longer message never pushes the board */
                 min-height: 30px;
                 margin-bottom: 6px;
                 font-size: 11px;
@@ -784,8 +765,7 @@
             }
         }
 
-        /* Hover effects only on devices with a real mouse. On phones a tap
-           would leave them "stuck" on, which looks broken. */
+        /* Hover effects only on devices with a real mouse. */
         @media (hover: hover) and (pointer: fine) {
             .beer-puzzle-win-dismiss:hover {
                 background: #7a0d14;
@@ -840,8 +820,6 @@
         <header class="news-header">
             <h1>សារព័ត៌មាន Khmer Daily</h1>
         </header>
-
-
 
         <main class="post">
             <div class="date-meta">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
@@ -905,27 +883,27 @@
                                 <div class="beer-puzzle-choices" role="group" aria-label="Choose a beer picture">
                                     <button class="beer-puzzle-choice is-selected" type="button" data-puzzle-choice="0"
                                         aria-pressed="true">
-                                        <img data-puzzle-file="img1.png" alt="" decoding="async" />
+                                        <img data-puzzle-file="img1.png" alt="" decoding="async" draggable="false" />
                                         <span>Angkor Classic</span>
                                     </button>
                                     <button class="beer-puzzle-choice" type="button" data-puzzle-choice="1"
                                         aria-pressed="false">
-                                        <img data-puzzle-file="img2.png" alt="" decoding="async" />
+                                        <img data-puzzle-file="img2.png" alt="" decoding="async" draggable="false" />
                                         <span>Angkor Sky</span>
                                     </button>
                                     <button class="beer-puzzle-choice" type="button" data-puzzle-choice="2"
                                         aria-pressed="false">
-                                        <img data-puzzle-file="img3.png" alt="" decoding="async" />
+                                        <img data-puzzle-file="img3.png" alt="" decoding="async" draggable="false" />
                                         <span>Sky Can</span>
                                     </button>
                                     <button class="beer-puzzle-choice" type="button" data-puzzle-choice="3"
                                         aria-pressed="false">
-                                        <img data-puzzle-file="img4.png" alt="" decoding="async" />
+                                        <img data-puzzle-file="img4.png" alt="" decoding="async" draggable="false" />
                                         <span>Extra Stout</span>
                                     </button>
                                     <button class="beer-puzzle-choice" type="button" data-puzzle-choice="4"
                                         aria-pressed="false">
-                                        <img data-puzzle-file="img5.png" alt="" decoding="async" />
+                                        <img data-puzzle-file="img5.png" alt="" decoding="async" draggable="false" />
                                         <span>Angkor Can</span>
                                     </button>
                                 </div>
@@ -985,8 +963,7 @@
 
     <script>
         /* Older phones without "svh" units: lock the ad height to the visible
-           screen once, and only update it when the width changes (rotation),
-           so the address bar sliding in/out never resizes the ad. */
+           screen once, and only update it when the width changes (rotation). */
         (function () {
             if (window.CSS && CSS.supports && CSS.supports('height', '100svh')) return;
             let lockedWidth = 0;
@@ -1025,22 +1002,16 @@
             const GRID_COLUMNS = 2;
             const GRID_ROWS = 4;
 
-            // ================================================================
-            // FIX: EVERY PUZZLE LOOKS THE SAME AND EVERY PIECE IS FULL OF PICTURE
-            // - The puzzle FRAME is the same size for every picture (PUZZLE_RATIO).
-            // - Inside it, the 2 x 4 grid takes the exact shape of the bottle/can,
-            //   so all 8 pieces are covered by the picture: no empty red pieces,
-            //   nothing cut off.
-            // - Crops are measured automatically from each PNG's transparent
-            //   edges, so a wrong hand-typed crop can no longer leave gaps.
-            // ================================================================
-            const PUZZLE_RATIO = 0.5; // frame shape: width is half the height
+            // Same puzzle frame for every picture; the product is placed whole inside it.
+            const PUZZLE_RATIO = 0.5;
             const autoCrops = {};
 
             // Find the box around the visible (non-transparent) pixels of a picture
             function measureCrop(index) {
                 if (index in autoCrops) return autoCrops[index];
                 const img = choiceImages[index];
+                // Not loaded yet: do NOT cache, try again later
+                if (!img.naturalWidth || !img.naturalHeight) return null;
                 let result = null;
                 try {
                     const w = img.naturalWidth, h = img.naturalHeight;
@@ -1064,25 +1035,19 @@
                         result = [minX, minY, maxX - minX + 1, maxY - minY + 1];
                     }
                 } catch (e) {
-                    // the browser blocked reading pixels (e.g. opened as file://)
+                    // the browser blocked reading pixels (cross-domain image / file://)
                     result = null;
                 }
                 autoCrops[index] = result;
                 return result;
             }
 
-            // FIX: ONE puzzle size for every picture, no zoom.
-            // The bottle/can is placed whole inside the same-size puzzle (like a photo
-            // in a frame) with a little space around it. Nothing is enlarged or cut.
-            const PUZZLE_PADDING = 0.04; // 4% breathing space around the product
+            const PUZZLE_PADDING = 0.04;
 
             function getCrop(index) {
-                // measured crop when possible, otherwise the crop typed in puzzleImages
                 let [x, y, w, h] = measureCrop(index) || puzzleImages[index].crop;
-                // small even padding so the product never touches the edge
                 const pad = Math.max(w, h) * PUZZLE_PADDING;
                 x -= pad; y -= pad; w += pad * 2; h += pad * 2;
-                // grow the box (never shrink it) to the one puzzle shape
                 if (w / h > PUZZLE_RATIO) {
                     const newH = w / PUZZLE_RATIO;
                     return [x, y - (newH - h) / 2, w, newH];
@@ -1102,15 +1067,14 @@
             let previewVisible = false;
             let pendingDrag = null;
             let activeDrag = null;
-            let renderId = 0;        // changes on every full redraw; stops old animations from acting
-            let clipCounter = 0;     // unique clip-path ids (duplicate ids are invalid)
-            let lastDragEnd = 0;     // ignore the "click" a browser fires right after a drag
+            let renderId = 0;
+            let clipCounter = 0;
+            let lastDragEnd = 0;
             const motionQuery = window.matchMedia
                 ? window.matchMedia('(prefers-reduced-motion: reduce)')
                 : { matches: false };
 
-            // SMOOTH: focus() normally scrolls the page to the element, which made the
-            // article jump under the ad. preventScroll keeps the page still.
+            // focus() normally scrolls the page to the element; keep the page still.
             function focusNoScroll(element) {
                 try { element.focus({ preventScroll: true }); } catch (e) { element.focus(); }
             }
@@ -1127,7 +1091,6 @@
                 focusNoScroll(winDismissButton);
             }
 
-            // FIX: board size and tray size depend on each other, so fit a few times
             function fitPuzzleBoard() {
                 for (let i = 0; i < 4; i++) fitPuzzleBoardOnce();
             }
@@ -1142,9 +1105,6 @@
                 const usedMargins = (parseFloat(board.style.marginTop) || 0) +
                     (parseFloat(board.style.marginBottom) || 0);
 
-                // FIX: size the board from the space that is really left on screen,
-                // so the whole game (title, pictures, board, pieces, buttons) fits
-                // one phone screen with no cut-off.
                 const puzzleBox = board.closest('.beer-puzzle');
                 const screenBox = board.closest('.underlay-banner');
                 let maxHeight = Math.min(320, window.innerHeight * 0.44);
@@ -1153,9 +1113,6 @@
                     const free = screenBox.clientHeight - otherParts - 16;
                     maxHeight = Math.max(150, Math.min(420, free));
                 }
-                // FIX: pieces in the tray must be EXACTLY the same size as the spaces on
-                // the board (no shrinking in the tray, no "zoom" when dropped).
-                // So the board is only as wide as 3 full-size pieces fit in a tray row.
                 const PIECES_PER_ROW = 3;
                 const trayGapPx = 6;
                 const pieceCell = 100 / (PUZZLE_RATIO * GRID_ROWS / GRID_COLUMNS);
@@ -1163,7 +1120,6 @@
                 const trayLimit = GRID_COLUMNS *
                     (tray.clientWidth - trayGapPx * (PIECES_PER_ROW - 1)) / (PIECES_PER_ROW * pieceOuter);
 
-                // the board is exactly the same size for every picture
                 board.style.width = Math.min(maxWidth, maxHeight * PUZZLE_RATIO, trayLimit) + 'px';
                 board.style.aspectRatio = String(PUZZLE_RATIO);
                 board.style.marginTop = '';
@@ -1175,14 +1131,10 @@
                     parseFloat(boardStyle.paddingLeft) + parseFloat(boardStyle.paddingRight);
                 const cellWidth = (board.clientWidth - boardHorizontalPadding) / GRID_COLUMNS;
                 const outerPieceScale = (100 + margin * 2) / 100;
-                // FIX: all loose pieces fit in ONE row, so the tray stays short
-                // tray pieces = exactly the board piece size
                 const pieceWidth = cellWidth * outerPieceScale;
                 const pieceRatio = (100 + margin * 2) / (cellHeight + margin * 2);
                 tray.style.setProperty('--puzzle-piece-width', pieceWidth + 'px');
                 tray.style.setProperty('--piece-ratio', String(pieceRatio));
-                // SMOOTH: the tray keeps its full 2-row height even when pieces leave it,
-                // so the board no longer jumps up / grows every time a piece is placed.
                 const trayGap = parseFloat(window.getComputedStyle(tray).rowGap) || 0;
                 const trayRows = Math.ceil((TILE_COUNT - STARTER_PIECES.length) / PIECES_PER_ROW);
                 tray.style.minHeight = Math.ceil(trayRows * pieceWidth / pieceRatio +
@@ -1254,7 +1206,7 @@
 
             function createPieceImage(pieceIndex, isPlaced, isGuide) {
                 const sourceImage = choiceImages[selectedImage];
-                const crop = getCrop(selectedImage); // same size, fills the puzzle
+                const crop = getCrop(selectedImage);
                 const aspectRatio = crop[2] / crop[3];
                 const cellHeight = 100 / (aspectRatio * GRID_ROWS / GRID_COLUMNS);
                 const imageScale = GRID_COLUMNS * 100 / crop[2];
@@ -1370,6 +1322,8 @@
                         selectPiece(pieceIndex);
                     });
                     piece.addEventListener('pointerdown', (event) => startDragging(event, piece, pieceIndex));
+                    // block the phone's long-press menu on pieces
+                    piece.addEventListener('contextmenu', (event) => event.preventDefault());
                     tray.appendChild(piece);
                 });
 
@@ -1388,9 +1342,7 @@
                 }
             }
 
-            // SMOOTH: placing a piece now updates only that one space and removes only
-            // that one tray piece. Before, every placement rebuilt all 16 SVG pieces and
-            // re-measured the layout 4 times, which caused a visible stutter on phones.
+            // Placing a piece updates only that one space and removes only that one tray piece.
             function fillSlot(slotIndex, pop) {
                 const slot = board.querySelector('[data-puzzle-slot="' + slotIndex + '"]');
                 if (!slot) return;
@@ -1449,8 +1401,7 @@
             }
 
             function shufflePuzzle() {
-                pendingDrag = null;
-                activeDrag = null;
+                abortDrag();
                 shuffledPieces = Array.from({ length: TILE_COUNT }, (_, index) => index);
                 for (let index = shuffledPieces.length - 1; index > 0; index--) {
                     const swapIndex = Math.floor(Math.random() * (index + 1));
@@ -1469,9 +1420,29 @@
                 renderPuzzle();
             }
 
+            // ---- Smooth drag for phones ----
+            // The piece is lifted once, then moved with transform only (GPU, no layout),
+            // at most once per screen frame. The board spaces are measured ONCE when the
+            // drag starts, so nothing in the frame loop forces a re-layout.
+            let dragFrame = 0;
+            let dragPoint = null;
+
+            // MOBILE FIX: forget any half-finished drag (lost finger, redraw, shuffle) so
+            // it can never block the next one.
+            function abortDrag() {
+                pendingDrag = null;
+                if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
+                if (activeDrag) {
+                    if (activeDrag.target) activeDrag.target.classList.remove('is-drop-target');
+                    restorePiece(activeDrag);
+                    activeDrag = null;
+                }
+                dragPoint = null;
+            }
+
             function startDragging(event, element, pieceIndex) {
                 if (event.button !== 0 || event.isPrimary === false) return;
-                if (pendingDrag || activeDrag) return; // one piece at a time
+                abortDrag(); // a stuck earlier touch must never block this new one
                 event.preventDefault();
                 const bounds = element.getBoundingClientRect();
                 pendingDrag = {
@@ -1485,16 +1456,8 @@
                     width: bounds.width,
                     height: bounds.height
                 };
-                element.setPointerCapture(event.pointerId);
+                try { element.setPointerCapture(event.pointerId); } catch (e) { /* not fatal */ }
             }
-
-            // ---- Smooth drag for phones ----
-            // The piece is lifted once, then moved with transform only (GPU, no layout),
-            // at most once per screen frame. The board spaces are measured ONCE when the
-            // drag starts, so nothing in the frame loop forces the browser to re-layout
-            // (getBoundingClientRect / elementFromPoint every frame was the main stutter).
-            let dragFrame = 0;
-            let dragPoint = null;
 
             function measureSlots() {
                 return Array.from(board.querySelectorAll('[data-puzzle-slot]'), (slot) => ({
@@ -1505,8 +1468,7 @@
             }
 
             // The slot the piece would drop into. Uses the piece's CENTRE (not the
-            // fingertip), and the correct slot gets a generous "magnet" area, so a
-            // drop that is roughly right on a small phone screen still counts.
+            // fingertip), and the correct slot gets a generous "magnet" area.
             function findDropSlot(drag, x, y) {
                 const cx = drag.left + (x - drag.startX) + drag.width / 2;
                 const cy = drag.top + (y - drag.startY) + drag.height / 2;
@@ -1542,7 +1504,6 @@
 
             function liftPiece(drag) {
                 const el = drag.element;
-                // an invisible box of the same size keeps the other pieces still
                 const placeholder = document.createElement('span');
                 placeholder.className = 'beer-puzzle-piece-placeholder';
                 placeholder.style.width = drag.width + 'px';
@@ -1604,7 +1565,7 @@
                 }
 
                 if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
-                event.preventDefault();
+                if (event.cancelable) event.preventDefault();
                 dragPoint = { x: event.clientX, y: event.clientY };
                 if (!dragFrame) dragFrame = requestAnimationFrame(paintDrag);
             }
@@ -1626,7 +1587,6 @@
                 const slotIndex = slot ? Number(slot.dataset.puzzleSlot) : -1;
 
                 if (slotIndex === drag.pieceIndex && placedPieces[slotIndex] === null) {
-                    // correct: glide exactly onto its space, then swap in the board piece
                     if (navigator.vibrate) navigator.vibrate(15);
                     const token = renderId;
                     const guide = slot.querySelector('.beer-puzzle-piece-image') || slot;
@@ -1657,6 +1617,7 @@
                 if (drag.target) drag.target.classList.remove('is-drop-target');
                 returnToTray(drag, 'Drag cancelled. The piece is back in the tray.');
             }
+
             choices.forEach((choice) => {
                 choice.addEventListener('click', () => {
                     selectedImage = Number(choice.dataset.puzzleChoice);
@@ -1690,7 +1651,7 @@
                 previewVisible = !previewVisible;
                 previewButton.setAttribute('aria-pressed', String(previewVisible));
                 previewButton.textContent = previewVisible ? 'Hide picture guide' : 'Show picture guide';
-                board.classList.toggle('is-previewing', previewVisible); // no full redraw needed
+                board.classList.toggle('is-previewing', previewVisible);
                 status.textContent = previewVisible
                     ? 'Picture guide shown. Hide it any time for a challenge.'
                     : 'Guide hidden. Place pieces to reveal the picture.';
@@ -1698,21 +1659,18 @@
             choiceImages.forEach((image, index) => {
                 image.addEventListener('load', () => {
                     if (index !== selectedImage) return;
-                    renderPuzzle(); // renderPuzzle already fits the board
+                    if (activeDrag || pendingDrag) return; // never redraw in the middle of a drag
+                    renderPuzzle();
                 });
             });
 
             // ================================================================
-            // IMAGE LOADING (fix for "image not display")
-            // "./images/img1.png" is read relative to the PAGE that shows the ad.
-            // When the ad runs inside a publisher's site (Revive), that is the
-            // publisher's domain, so the file is not found. Now:
+            // IMAGE LOADING
             //  1. data-image-base on .beer-puzzle sets the full images folder address.
             //  2. If that fails, the "images" folder next to this HTML is tried.
-            //  3. Images from another domain are first requested with CORS (so the
-            //     bottle edges can be measured automatically). If that server does not
-            //     allow CORS, the image is loaded again without it, so it STILL shows
-            //     (the typed crop numbers are then used instead).
+            //  3. Other-domain images are first requested with CORS (so the bottle edges
+            //     can be measured). If the server refuses, they are loaded again without
+            //     CORS so they STILL show (the typed crop numbers are used instead).
             // ================================================================
             const puzzleSection = document.querySelector('.beer-puzzle');
             const imageBases = [];
@@ -1750,12 +1708,13 @@
                     }
                     if (attempt.cors) img.crossOrigin = 'anonymous';
                     else img.removeAttribute('crossorigin');
-                    puzzleImages[index].src = attempt.url; // the puzzle pieces use the same address
+                    puzzleImages[index].src = attempt.url;
                     img.src = attempt.url;
                 }
                 img.addEventListener('error', tryNext);
                 tryNext();
             }
+
             // Phones fire "resize" every time the address bar slides in or out while
             // scrolling. Re-fit only when the width really changes (rotation).
             let fittedWidth = window.innerWidth;
@@ -1766,17 +1725,20 @@
                 clearTimeout(fitTimer);
                 fitTimer = setTimeout(() => requestAnimationFrame(fitPuzzleBoard), 150);
             });
-            // FIX: second pass once fonts/images settle, so the fit is exact
             window.addEventListener('load', () => { fitPuzzleBoard(); requestAnimationFrame(fitPuzzleBoard); });
             window.addEventListener('pointermove', moveDraggedPiece);
             window.addEventListener('pointerup', dropDraggedPiece);
             window.addEventListener('pointercancel', cancelDragging);
+            // MOBILE FIX (iOS Safari): while a piece is being dragged, stop the page
+            // from scrolling under the finger. Must be non-passive to work.
+            window.addEventListener('touchmove', (event) => {
+                if ((activeDrag || pendingDrag) && event.cancelable) event.preventDefault();
+            }, { passive: false });
             // if the page scrolls mid-drag (mouse wheel), re-measure the spaces once
             window.addEventListener('scroll', () => {
                 if (activeDrag) activeDrag.slots = measureSlots();
             }, { passive: true });
             shufflePuzzle();
-            // start loading the pictures (after all listeners are ready)
             choiceImages.forEach((image, index) => loadChoiceImage(index));
         })();
     </script>

@@ -84,8 +84,6 @@
             height: 1000px;
             margin: 30px 0;
             position: relative;
-            /* Same dark color as the game: if a phone browser paints the fixed layer
-               a moment late while scrolling, you see dark, never the white page. */
             background: #14141f;
         }
 
@@ -95,12 +93,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            /* The fixed game is clipped to this box by the browser itself,
-               so the reveal window moves exactly with the scroll: no JS, no jitter.
-               iOS FIX: use ONLY the legacy `clip` property. On iPhone WebKit
-               (Safari + Telegram/Facebook in-app browsers) `clip-path` on an ancestor
-               of a position:fixed layer stops the canvas and normal text inside it
-               from being painted - only animated layers (the 👆) showed up. */
+            /* iOS FIX: legacy `clip` only (clip-path hides fixed children on iPhone WebKit) */
             clip: rect(0, auto, auto, 0);
         }
 
@@ -116,8 +109,6 @@
             pointer-events: none;
             z-index: 3;
             background: #14141f;
-            /* no transform / will-change here: iPhone Safari can flicker a fixed
-               layer that has them when it sits inside a clip-path */
         }
 
         .underlay-banner {
@@ -144,8 +135,6 @@
             overflow: hidden;
             border-radius: 22px;
             background: #1b1f3a;
-            /* no `contain: paint` here: inside a clipped fixed layer it adds another
-               clip that iPhone WebKit mis-paints */
             font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
             box-shadow:
                 0 0 0 3px #ffffff,
@@ -155,12 +144,10 @@
 
         .catch-canvas {
             position: absolute;
-            /* explicit sides: `inset` is not supported on older mobile browsers */
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            /* vertical swipes always scroll the article; sideways drags move the bucket */
             touch-action: pan-y;
             user-select: none;
             -webkit-user-select: none;
@@ -229,7 +216,11 @@
             }
         }
 
-        /* ---------- Mobile: full-screen underlay ---------- */
+        /* ---------- Mobile: TRUE full-screen underlay ----------
+           The game now fills the whole phone screen (edge to edge, top to bottom).
+           It uses the large viewport height (lvh) so it never resizes while the
+           browser address bar hides/shows, and the canvas aspect ratio is matched
+           to the screen in JavaScript (no side bars, no top/bottom bars). */
         @media (max-width: 767px) {
             .post {
                 padding: 0 16px;
@@ -248,18 +239,16 @@
             }
 
             .underlay-banner {
-                height: var(--app-h);
+                height: 100%;
                 flex: 0 0 auto;
                 background-size: cover;
                 background-position: center;
             }
 
-            /* 640 x 1280 (1:2) game, scaled to fit the phone screen without cropping */
             .catch-game {
-                width: 100vw;
-                width: min(100vw, calc(var(--app-h) / 2));
-                height: 200vw;
-                height: min(200vw, var(--app-h));
+                width: 100%;
+                height: 100vh;
+                height: 100lvh;
                 min-width: 0;
                 min-height: 0;
                 max-width: none;
@@ -353,10 +342,7 @@
     </div>
 
     <script>
-        /* ---------- FIX 1: roundRect polyfill ----------
-           ctx.roundRect() is missing on older iPhone Safari (< 16), older Android
-           WebView and many in-app browsers (Facebook, Telegram, Line, Zalo).
-           Calling it threw an error that stopped the whole game loop. */
+        /* ---------- roundRect polyfill (older iPhone Safari / in-app browsers) ---------- */
         if (typeof CanvasRenderingContext2D !== 'undefined' &&
             !CanvasRenderingContext2D.prototype.roundRect) {
             CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
@@ -374,7 +360,6 @@
             const slot = document.querySelector('.underlay-slot');
             const game = document.querySelector('.catch-game');
             const canvas = document.querySelector('.catch-canvas');
-            // opaque canvas = cheaper compositing on phones (the game always paints a full background)
             const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
             const overlay = document.querySelector('.catch-overlay');
             const overlayTitle = document.querySelector('.catch-title');
@@ -390,9 +375,7 @@
 
             const rand = (min, max) => min + Math.random() * (max - min);
 
-            /* ---------- Sprite cache ----------
-               Phones are slow at shrinking a big PNG every frame. Each image is
-               pre-scaled ONCE to its on-screen pixel size; the cache is cleared on resize. */
+            /* ---------- Sprite cache ---------- */
             let spriteCache = new Map();
 
             function sprite(key, img, sx, sy, sw, sh, dw, dh) {
@@ -409,7 +392,7 @@
                 return c;
             }
 
-            /* ---------- Stable mobile height ---------- */
+            /* ---------- Stable mobile height (fallback for browsers without lvh) ---------- */
             const mobileMQ = window.matchMedia('(max-width: 767px)');
             let lockedWidth = window.innerWidth;
 
@@ -537,10 +520,13 @@
             iceImg.src = ICE_SRC;
             let freezeTimer = 0;
 
-            /* Game is always 640 x 1280. The canvas renders at exactly that size and
-               CSS scales it to the screen, so every phone runs the same, light workload. */
+            /* Game width is always 640 game units. The HEIGHT now follows the real
+               screen shape (phone: full screen; desktop: 1:2 box = 1280). The canvas
+               renders at exactly that size and CSS scales it, so every phone runs
+               the same light workload and the game fills the screen with no bars. */
             const DESIGN_W = 640;
-            const DESIGN_H = 1280;
+            const MIN_H = 800;     // safety limits for very unusual screens
+            const MAX_H = 1700;
             const RS = 1; // canvas pixels per game unit
             let scale = 1, u = 640 / 360; // scale = CSS px per game unit (for touch input)
             let W = 0, H = 0;
@@ -555,7 +541,6 @@
 
             const bucket = { x: 0, targetX: 0, w: 0, h: 0, y: 0 };
 
-            // cached on resize so touch handlers never force a layout
             let canvasLeft = 0;
 
             function buildSkyline() {
@@ -581,7 +566,8 @@
                 const prevW = W || DESIGN_W;
                 scale = rect.width / DESIGN_W;
                 W = DESIGN_W;
-                H = DESIGN_H;
+                // match the canvas shape to the on-screen box => fills it exactly
+                H = Math.round(Math.max(MIN_H, Math.min(MAX_H, DESIGN_W * rect.height / rect.width)));
                 u = W / 360;
                 if (canvas.width !== W * RS) canvas.width = W * RS;
                 if (canvas.height !== H * RS) canvas.height = H * RS;
@@ -589,13 +575,15 @@
 
                 const ratio = prevW ? bucket.x / prevW : 0.5;
                 bucket.w = W * 0.38;
-                bucket.h = H * 0.12;
-                bucket.y = H - bucket.h - H * 0.07;
+                bucket.h = Math.min(H * 0.12, W * 0.3);
+                // on phones keep the bucket a little above the bottom so the browser's
+                // bottom toolbar (when visible) never covers it
+                const bottomGap = mobileMQ.matches ? Math.max(H * 0.07, 150) : H * 0.07;
+                bucket.y = H - bucket.h - bottomGap;
                 bucket.x = bucket.x ? ratio * W : W / 2;
                 bucket.targetX = bucket.x;
                 buildSkyline();
 
-                // invalidate pre-rendered layers; they rebuild lazily at the new size
                 spriteCache = new Map();
                 bgCanvas = null;
                 bucketCanvas = null;
@@ -647,7 +635,6 @@
                 g.fillRect(0, baseY, W, H - baseY);
             }
 
-            // background is static: paint it once per resize, then blit
             let bgCanvas = null;
             function buildBackground() {
                 bgCanvas = document.createElement('canvas');
@@ -874,7 +861,6 @@
                 g.fill();
             }
 
-            // shadowBlur is very slow on phones: render the glowing bucket once per resize
             const BUCKET_PAD = 40;
             let bucketCanvas = null;
             function buildBucket() {
@@ -928,7 +914,6 @@
             }
 
             function update(dt) {
-                // snappier follow so the bucket feels attached to the finger
                 const follow = freezeTimer > 0 ? 2.5 : 26;
                 if (freezeTimer > 0) freezeTimer = Math.max(0, freezeTimer - dt);
                 bucket.x += (bucket.targetX - bucket.x) * Math.min(1, dt * follow);
@@ -975,15 +960,13 @@
             let visible = true;
             let running = false;
 
-            // While the reader scrolls past the ad (not playing), freeze the canvas so
-            // the phone spends all its power on smooth scrolling. Playing is never paused.
             let lastScrollAt = 0;
             window.addEventListener('scroll', () => { lastScrollAt = performance.now(); }, { passive: true });
 
             function draw(now, dt) {
                 if (state === 'playing') update(dt);
 
-                drawBackground(); // opaque full-frame blit, no clearRect needed
+                drawBackground();
                 if (state === 'idle') drawIdleDecor(now);
                 items.forEach((it) => {
                     if (it.type === 'bottle') drawBottle(it);
@@ -1008,8 +991,6 @@
 
             function frame(now) {
                 if (!visible) { running = false; return; }
-                // FIX 3: schedule the next frame FIRST and guard drawing with try/catch,
-                // so one bad frame can never kill the game loop on a phone.
                 requestAnimationFrame(frame);
                 try {
                     if (!W) resize();
@@ -1033,7 +1014,6 @@
                 requestAnimationFrame(frame);
             }
 
-            // the game pauses by itself when scrolled off-screen and resumes where it left off
             if ('IntersectionObserver' in window) {
                 new IntersectionObserver(([entry]) => {
                     visible = entry.isIntersecting;
@@ -1041,7 +1021,6 @@
                 }, { rootMargin: '120px 0px' }).observe(slot);
             }
 
-            // pause completely when the tab / app is in the background
             document.addEventListener('visibilitychange', () => {
                 if (document.hidden) return;
                 lastTime = 0;
@@ -1063,7 +1042,6 @@
 
             canvas.addEventListener('pointermove', (e) => {
                 if (state !== 'playing') return;
-                // touch pointers only fire move while a finger is down; mouse needs a button
                 if (e.pointerType === 'mouse' && !e.buttons) return;
                 bucket.targetX = pointerX(e);
             });
@@ -1085,6 +1063,7 @@
                 clearTimeout(resizeTimer);
                 resizeTimer = setTimeout(() => {
                     if (mobileMQ.matches) {
+                        // address-bar show/hide changes only the height: ignore it
                         if (window.innerWidth === lockedWidth) return;
                         lockAppHeight();
                         requestAnimationFrame(resize);
