@@ -84,6 +84,9 @@
             height: 1000px;
             margin: 30px 0;
             position: relative;
+            /* Same dark color as the game: if a phone browser paints the fixed layer
+               a moment late while scrolling, you see dark, never the white page. */
+            background: #14141f;
         }
 
         .underlay-clip {
@@ -110,10 +113,9 @@
             align-items: center;
             pointer-events: none;
             z-index: 3;
-            /* own GPU layer: scrolling the article doesn't repaint the game */
-            -webkit-transform: translateZ(0);
-            transform: translateZ(0);
-            will-change: transform;
+            background: #14141f;
+            /* no transform / will-change here: iPhone Safari can flicker a fixed
+               layer that has them when it sits inside a clip-path */
         }
 
         .underlay-banner {
@@ -970,6 +972,11 @@
             let visible = true;
             let running = false;
 
+            // While the reader scrolls past the ad (not playing), freeze the canvas so
+            // the phone spends all its power on smooth scrolling. Playing is never paused.
+            let lastScrollAt = 0;
+            window.addEventListener('scroll', () => { lastScrollAt = performance.now(); }, { passive: true });
+
             function draw(now, dt) {
                 if (state === 'playing') update(dt);
 
@@ -1004,6 +1011,10 @@
                 try {
                     if (!W) resize();
                     if (!W) return;
+                    if (state !== 'playing' && now - lastScrollAt < 120 && lastTime) {
+                        lastTime = now;
+                        return;
+                    }
                     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
                     lastTime = now;
                     draw(now, dt);
