@@ -99,12 +99,29 @@
             border-radius: 4px;
         }
 
-        /* --- SCROLL REVEAL UNDERLAY WINDOW ---
-           .underlay-slot       : takes up space in the article
-           .underlay-clip       : absolute box clipped with `clip` (reliable on iOS/Android,
-                                  unlike clip-path which makes fixed children flicker)
-           .underlay-fixed-content : fixed to the viewport, so the game stays still while
-                                  the article scrolls over it like a window */
+        /* --- SCROLL REVEAL UNDERLAY WINDOW (no JavaScript, no scroll events) ---
+           .underlay-slot          : the "window" that takes up space in the article
+           .underlay-clip          : starts one screen ABOVE the slot and ends at the slot
+                                     bottom. A static clip-path cuts away that extra screen,
+                                     so only the slot area is ever painted.
+           .underlay-fixed-content : position: sticky, one screen tall. Because its box
+                                     starts one screen above the slot, it is already stuck to
+                                     the top of the screen the moment the slot appears, and
+                                     only lets go when the slot's bottom edge reaches it.
+           Result: the same "article scrolls over a still ad" effect as position: fixed,
+           but the browser's scrolling thread does it, so it never lags or flickers. */
+        :root {
+            --underlay-h: 100vh;
+        }
+
+        @supports (height: 100lvh) {
+            :root {
+                --underlay-h: 100lvh;
+                /* the largest screen height, so the layer always covers the
+                   screen whether the browser address bar is shown or hidden */
+            }
+        }
+
         .underlay-slot {
             height: 1000px;
             margin: 30px 0;
@@ -113,27 +130,26 @@
 
         .underlay-clip {
             position: absolute;
-            top: 0;
+            top: calc(var(--underlay-h) * -1);
+            bottom: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
-            clip: rect(0, auto, auto, 0);
+            right: 0;
+            -webkit-clip-path: inset(var(--underlay-h) 0 0 0);
+            clip-path: inset(var(--underlay-h) 0 0 0);
+            pointer-events: none;
+            z-index: 3;
         }
 
         .underlay-fixed-content {
-            position: fixed;
+            position: -webkit-sticky;
+            position: sticky;
             top: 0;
-            left: 0;
             width: 100%;
-            height: 100%;
+            height: var(--underlay-h);
             display: flex;
             justify-content: center;
             align-items: center;
             pointer-events: none;
-            z-index: 3;
-            /* hidden until JS confirms the slot is on screen, so the game
-               can never float over the text below */
-            visibility: hidden;
         }
 
         .underlay-banner {
@@ -151,77 +167,6 @@
             justify-content: center;
         }
 
-        /* ---------- Catch game ---------- */
-        .catch-game {
-            position: relative;
-            height: min(640px, 82vh);
-            aspect-ratio: 1 / 2;
-            /* 640 x 1280 */
-            max-width: calc(100% - 24px);
-            overflow: hidden;
-            border-radius: 22px;
-            background: #1b1f3a;
-            font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
-            box-shadow:
-                0 0 0 3px #ffffff,
-                0 0 0 6px rgba(255, 255, 255, 0.45),
-                0 18px 40px rgba(0, 0, 0, 0.45);
-        }
-
-        .catch-canvas {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            /* vertical swipes scroll the page, horizontal drag moves the bucket */
-            touch-action: pan-y;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            -webkit-touch-callout: none;
-            cursor: pointer;
-            display: block;
-        }
-
-        .catch-overlay {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 0 22px;
-            text-align: center;
-            color: #fff;
-            background: rgba(10, 12, 28, 0.55);
-            pointer-events: none;
-            transition: opacity 0.25s ease;
-        }
-
-        .catch-overlay.is-hidden {
-            opacity: 0;
-        }
-
-        .catch-finger {
-            font-size: 52px;
-            line-height: 1;
-            animation: catch-point 0.9s ease-in-out infinite alternate;
-        }
-
-        .catch-title {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: 0.14em;
-        }
-
-        .catch-sub {
-            max-width: 220px;
-            font-size: 13px;
-            line-height: 1.5;
-            opacity: 0.85;
-        }
-
         .beer-puzzle {
             max-width: 500px;
             margin: 0 auto;
@@ -232,6 +177,15 @@
             border-radius: 22px;
             box-shadow: 0 18px 40px rgba(40, 0, 6, 0.4);
             font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+            /* touch polish: no long-press menu, no text selection, no double-tap zoom */
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .beer-puzzle button {
+            touch-action: manipulation;
         }
 
         .beer-puzzle-win[hidden] {
@@ -239,7 +193,8 @@
         }
 
         .beer-puzzle-win {
-            position: fixed;
+            /* covers the ad screen (the banner), not the whole page */
+            position: absolute;
             inset: 0;
             z-index: 20;
             display: grid;
@@ -297,9 +252,6 @@
             font-weight: 800;
         }
 
-        .beer-puzzle-win-dismiss:hover {
-            background: #7a0d14;
-        }
 
         .beer-puzzle-confetti {
             position: absolute;
@@ -410,9 +362,8 @@
             transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
         }
 
-        .beer-puzzle-choice:hover {
-            transform: translateY(-2px);
-            border-color: #f5d27a;
+        .beer-puzzle-choice:active {
+            transform: scale(0.95);
         }
 
         .beer-puzzle-choice.is-selected {
@@ -477,7 +428,6 @@
             cursor: pointer;
         }
 
-        .beer-puzzle-slot:hover,
         .beer-puzzle-slot.is-drop-target {
             outline: 2px solid #ffe28a;
             outline-offset: -2px;
@@ -565,16 +515,26 @@
             pointer-events: none;
         }
 
-        .beer-puzzle-piece:hover,
         .beer-puzzle-piece.is-selected {
             filter: brightness(1.08) drop-shadow(0 0 2px #e6b83f);
         }
 
         .beer-puzzle-piece.is-dragging {
-            z-index: 10;
+            z-index: 30;
             cursor: grabbing;
             pointer-events: none;
             transition: none;
+            will-change: transform;
+            filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+        }
+
+        /* keeps the tray from jumping while a piece is being dragged */
+        .beer-puzzle-piece-placeholder {
+            visibility: hidden;
+        }
+
+        .beer-puzzle-slot.is-drop-target {
+            background: rgba(255, 226, 138, 0.18);
         }
 
         .beer-puzzle-controls {
@@ -600,10 +560,6 @@
             transition: transform 150ms ease, background 150ms ease;
         }
 
-        .beer-puzzle-button:hover {
-            transform: translateY(-1px);
-            background: #ffe5a0;
-        }
 
         .beer-puzzle-button.secondary {
             color: #8b0a14;
@@ -667,52 +623,6 @@
             }
         }
 
-        .catch-result {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .catch-result.is-visible {
-            display: flex;
-        }
-
-        .catch-result span {
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.3em;
-            color: #f5d27a;
-        }
-
-        .catch-result strong {
-            font-size: clamp(34px, 11vw, 44px);
-            font-weight: 800;
-            letter-spacing: 0.04em;
-        }
-
-        .catch-result em {
-            font-style: normal;
-            font-size: 13px;
-            opacity: 0.85;
-        }
-
-        @keyframes catch-point {
-            from {
-                transform: translateY(4px);
-            }
-
-            to {
-                transform: translateY(-4px);
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .catch-finger {
-                animation: none;
-            }
-        }
-
         /* ---------- Mobile: full-screen underlay ---------- */
         @media (max-width: 767px) {
             .post {
@@ -731,8 +641,6 @@
                white can show below it when the browser bar hides or shows.
                Any extra space is filled with the game's floor color. */
             .underlay-fixed-content {
-                height: 100vh;
-                height: 100lvh;
                 align-items: flex-start;
                 background: #7a0d14;
             }
@@ -851,6 +759,33 @@
                 min-height: 38px;
                 padding: 7px 12px;
                 font-size: 12px;
+            }
+        }
+
+        /* Hover effects only on devices with a real mouse. On phones a tap
+           would leave them "stuck" on, which looks broken. */
+        @media (hover: hover) and (pointer: fine) {
+            .beer-puzzle-win-dismiss:hover {
+                background: #7a0d14;
+            }
+
+            .beer-puzzle-choice:hover {
+                transform: translateY(-2px);
+                border-color: #f5d27a;
+            }
+
+            .beer-puzzle-slot:hover {
+                outline: 2px solid #ffe28a;
+                outline-offset: -2px;
+            }
+
+            .beer-puzzle-piece:hover {
+                filter: brightness(1.08) drop-shadow(0 0 2px #e6b83f);
+            }
+
+            .beer-puzzle-button:hover {
+                transform: translateY(-1px);
+                background: #ffe5a0;
             }
         }
 
@@ -1022,738 +957,20 @@
     </div>
 
     <script>
+        /* Older phones without "svh" units: lock the ad height to the visible
+           screen once, and only update it when the width changes (rotation),
+           so the address bar sliding in/out never resizes the ad. */
         (function () {
-            const slot = document.querySelector('.underlay-slot');
-            const game = document.querySelector('.catch-game');
-            const canvas = document.querySelector('.catch-canvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            const overlay = document.querySelector('.catch-overlay');
-            const overlayTitle = document.querySelector('.catch-title');
-            const overlayFinger = document.querySelector('.catch-finger');
-            const overlaySub = document.querySelector('.catch-sub-text');
-
-            const MAX_LIVES = 3;
-            const BOTTLE_COLORS = [
-                { body: '#2a3140', shine: '#5b6a86' },   // dark
-                { body: '#1f6bff', shine: '#8fbaff' },   // blue
-                { body: '#1f4d3a', shine: '#5fae8c' }    // green
-            ];
-
-            const rand = (min, max) => min + Math.random() * (max - min);
-
-            /* ---------- Stable mobile height ----------
-               On phones the address bar grows/shrinks while scrolling, which changes
-               100vh and used to resize the canvas mid-scroll (the "not clean" look).
-               We lock the window height to a fixed pixel value and only update it when
-               the screen width changes (rotation). */
-            const mobileMQ = window.matchMedia('(max-width: 767px)');
-            let lockedWidth = window.innerWidth;
-
-            function lockAppHeight() {
+            if (window.CSS && CSS.supports && CSS.supports('height', '100svh')) return;
+            let lockedWidth = 0;
+            function lock() {
+                if (window.innerWidth === lockedWidth) return;
                 lockedWidth = window.innerWidth;
                 document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
             }
-            lockAppHeight();
-
-            /* ---------- Can image ---------- */
-            // sting-cans.png can hold every Sting product (all flavours) in one picture.
-            // The game finds each separate can automatically (needs a transparent
-            // background). If your PNG has a solid background, set SPRITE_COLS to the
-            // number of cans in the row (and SPRITE_ROWS if there are several rows).
-            const CAN_SRC = './images/sting-cans.png';
-
-            const CAN_SRC2 = './images/sting-can2.png';
-            const CAN_SRC3 = './images/sting-can3.png';
-            const CAN_SRC4 = './images/sting-can4.png';
-
-            const SPRITE_COLS = 1; // only used for sting-cans.png when it has a solid background
-            const SPRITE_ROWS = 1;
-            const CAN_HEIGHT_RATIO = 3.6; // can height relative to item size
-
-            // Every image that holds Sting cans. sting-can2/3/4.png are single cans (1 x 1);
-            // they are still auto-cropped if they have a transparent background.
-            const CAN_SOURCES = [
-                { src: CAN_SRC, cols: SPRITE_COLS, rows: SPRITE_ROWS },
-                { src: CAN_SRC2, cols: 1, rows: 1 },
-                { src: CAN_SRC3, cols: 1, rows: 1 },
-                { src: CAN_SRC4, cols: 1, rows: 1 }
-            ];
-
-            let canReady = false;
-            let canFrames = []; // every can from every image: { img, sx, sy, sw, sh }
-
-            function gridFrames(img, cols, rows) {
-                const frames = [];
-                const fw = img.naturalWidth / cols;
-                const fh = img.naturalHeight / rows;
-                for (let r = 0; r < rows; r++) {
-                    for (let c = 0; c < cols; c++) {
-                        frames.push({ sx: c * fw, sy: r * fh, sw: fw, sh: fh });
-                    }
-                }
-                return frames;
-            }
-
-            // Split a list of "has pixels" flags into runs separated by empty gaps
-            function findRuns(flags, minGap, minSize) {
-                const runs = [];
-                let start = -1, lastFilled = -1;
-                for (let i = 0; i < flags.length; i++) {
-                    if (flags[i]) {
-                        if (start < 0) start = i;
-                        lastFilled = i;
-                    } else if (start >= 0 && i - lastFilled >= minGap) {
-                        if (lastFilled - start + 1 >= minSize) runs.push([start, lastFilled + 1]);
-                        start = -1;
-                    }
-                }
-                if (start >= 0 && lastFilled - start + 1 >= minSize) runs.push([start, lastFilled + 1]);
-                return runs;
-            }
-
-            function detectFrames(img, gridCols, gridRows) {
-                try {
-                    const cw = img.naturalWidth, ch = img.naturalHeight;
-                    const off = document.createElement('canvas');
-                    off.width = cw;
-                    off.height = ch;
-                    const g = off.getContext('2d', { willReadFrequently: true });
-                    g.drawImage(img, 0, 0);
-                    const data = g.getImageData(0, 0, cw, ch).data;
-
-                    const colFlags = new Uint8Array(cw);
-                    for (let y = 0; y < ch; y++) {
-                        for (let x = 0; x < cw; x++) {
-                            if (data[(y * cw + x) * 4 + 3] > 24) colFlags[x] = 1;
-                        }
-                    }
-                    const cols = findRuns(colFlags, Math.max(3, Math.round(cw * 0.004)), Math.max(8, cw * 0.02));
-                    const frames = [];
-
-                    cols.forEach(([x0, x1]) => {
-                        const rowFlags = new Uint8Array(ch);
-                        for (let y = 0; y < ch; y++) {
-                            for (let x = x0; x < x1; x++) {
-                                if (data[(y * cw + x) * 4 + 3] > 24) { rowFlags[y] = 1; break; }
-                            }
-                        }
-                        const rows = findRuns(rowFlags, Math.max(3, Math.round(ch * 0.01)), Math.max(8, ch * 0.05));
-                        rows.forEach(([y0, y1]) => frames.push({ sx: x0, sy: y0, sw: x1 - x0, sh: y1 - y0 }));
-                    });
-
-                    // Need at least one clearly separate can; otherwise use the manual grid
-                    if (frames.length > 1 || (frames.length === 1 && frames[0].sw < cw * 0.98)) return frames;
-                } catch (e) { /* canvas blocked (e.g. opened from file://) — use grid */ }
-                return gridFrames(img, gridCols, gridRows);
-            }
-
-            // Load every can image; their cans are all added to one pool the game draws from
-            CAN_SOURCES.forEach(({ src, cols, rows }) => {
-                const img = new Image();
-                img.onload = () => {
-                    detectFrames(img, cols, rows).forEach((f) => canFrames.push({ ...f, img }));
-                    canReady = canFrames.length > 0;
-                };
-                img.src = src; // a missing file is simply skipped
-            });
-
-            /* ---------- Bomb image ---------- */
-            // Put your bomb picture at images/bomb.png. If it is missing, a bomb is drawn in code.
-            const BOMB_SRC = './images/bomb.png';
-            const BOMB_HEIGHT_RATIO = 2.6; // bomb height relative to item size
-            const bombImg = new Image();
-            let bombReady = false;
-            bombImg.onload = () => { bombReady = true; };
-            bombImg.src = BOMB_SRC;
-
-            let hitFlash = 0;
-            let flashRGB = '255, 70, 40';
-
-            /* ---------- Ice image ---------- */
-            // Put your ice picture at images/ice.png. If it is missing, an ice cube is drawn in code.
-            // Catching ice freezes the bucket (slow movement) for FREEZE_SECONDS. No heart is lost.
-            const ICE_SRC = './images/ice.png';
-            const ICE_HEIGHT_RATIO = 2.4; // ice height relative to item size
-            const FREEZE_SECONDS = 2;
-            const iceImg = new Image();
-            let iceReady = false;
-            iceImg.onload = () => { iceReady = true; };
-            iceImg.src = ICE_SRC;
-            let freezeTimer = 0;
-
-            /* The game is drawn on a fixed 640-wide canvas. Height follows the screen:
-               exactly 640 x 1280 on a 1:2 screen, taller or shorter on other phones.
-               `scale` = on-screen px per game unit, `u` = size unit for HUD/details. */
-            const DESIGN_W = 640;
-            let scale = 1, u = 640 / 360;
-            let W = 0, H = 0, dpr = 1;
-            let state = 'idle'; // idle | playing | over
-            let score = 0;
-            let lives = MAX_LIVES;
-            let items = [];
-            let spawnTimer = 0;
-            let lastTime = 0;
-            let overAt = 0;
-            let skyline = [];
-
-            const bucket = { x: 0, targetX: 0, w: 0, h: 0, y: 0 };
-
-            function buildSkyline() {
-                skyline = [];
-                let x = -10;
-                while (x < W + 10) {
-                    const bw = rand(W * 0.06, W * 0.12);
-                    const bh = rand(H * 0.12, H * 0.36);
-                    const windows = [];
-                    for (let wy = 10 * u; wy < bh - 6 * u; wy += 12 * u) {
-                        for (let wx = 5 * u; wx < bw - 6 * u; wx += 9 * u) {
-                            if (Math.random() < 0.22) windows.push([wx, wy]);
-                        }
-                    }
-                    skyline.push({ x, w: bw, h: bh, windows });
-                    x += bw + rand(1, 4);
-                }
-            }
-
-            function resize() {
-                const rect = game.getBoundingClientRect();
-                if (!rect.width || !rect.height) return;
-                const prevW = W || DESIGN_W;
-                dpr = Math.min(window.devicePixelRatio || 1, 2);
-                scale = rect.width / DESIGN_W;
-                W = DESIGN_W;
-                H = rect.height / scale;
-                u = W / 360;
-                canvas.width = Math.round(rect.width * dpr);
-                canvas.height = Math.round(rect.height * dpr);
-                ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-
-                const ratio = prevW ? bucket.x / prevW : 0.5;
-                bucket.w = W * 0.38;
-                bucket.h = H * 0.12;
-                bucket.y = H - bucket.h - H * 0.07;
-                bucket.x = bucket.x ? ratio * W : W / 2;
-                bucket.targetX = bucket.x;
-                buildSkyline();
-            }
-
-            /* ---------- Spawning ---------- */
-            function spawnItem() {
-                const roll = Math.random();
-                // bombs 15%, ice 15%, cans 70%
-                const type = roll < 0.15 ? 'bomb' : roll < 0.30 ? 'ice' : 'bottle';
-                const speedBoost = Math.min(score / 160, 1);
-                items.push({
-                    type,
-                    color: BOTTLE_COLORS[Math.floor(Math.random() * BOTTLE_COLORS.length)],
-                    pick: Math.random(),
-                    x: rand(W * 0.12, W * 0.88),
-                    y: -50 * u,
-                    vy: H * (rand(0.28, 0.4) + speedBoost * 0.28),
-                    rot: rand(-0.5, 0.5),
-                    vr: rand(-1.6, 1.6),
-                    size: (type === 'bomb' || type === 'ice') ? W * 0.07 : W * 0.06
-                });
-            }
-
-            /* ---------- Drawing ---------- */
-            function drawBackground() {
-                const sky = ctx.createLinearGradient(0, 0, 0, H);
-                sky.addColorStop(0, '#1c2347');
-                sky.addColorStop(0.45, '#7a4a6b');
-                sky.addColorStop(0.72, '#e8845a');
-                sky.addColorStop(1, '#f2b26b');
-                ctx.fillStyle = sky;
-                ctx.fillRect(0, 0, W, H);
-
-                const baseY = H * 0.86;
-                skyline.forEach((b) => {
-                    ctx.fillStyle = '#1a1830';
-                    ctx.fillRect(b.x, baseY - b.h, b.w, b.h);
-                    ctx.fillStyle = 'rgba(255, 207, 120, 0.75)';
-                    b.windows.forEach(([wx, wy]) => {
-                        ctx.fillRect(b.x + wx, baseY - b.h + wy, 3 * u, 5 * u);
-                    });
-                });
-
-                // floor
-                const floor = ctx.createLinearGradient(0, baseY, 0, H);
-                floor.addColorStop(0, '#2a2a3a');
-                floor.addColorStop(1, '#14141f');
-                ctx.fillStyle = floor;
-                ctx.fillRect(0, baseY, W, H - baseY);
-            }
-
-            function heartPath(x, y, s) {
-                ctx.beginPath();
-                ctx.moveTo(x, y + s * 0.35);
-                ctx.bezierCurveTo(x, y - s * 0.1, x - s * 0.55, y - s * 0.1, x - s * 0.55, y + s * 0.3);
-                ctx.bezierCurveTo(x - s * 0.55, y + s * 0.65, x - s * 0.1, y + s * 0.85, x, y + s * 1.05);
-                ctx.bezierCurveTo(x + s * 0.1, y + s * 0.85, x + s * 0.55, y + s * 0.65, x + s * 0.55, y + s * 0.3);
-                ctx.bezierCurveTo(x + s * 0.55, y - s * 0.1, x, y - s * 0.1, x, y + s * 0.35);
-                ctx.closePath();
-            }
-
-            function drawHUD() {
-                const s = 18 * u;
-                for (let i = 0; i < MAX_LIVES; i++) {
-                    const hx = 22 * u + i * (s + 8 * u);
-                    heartPath(hx, 22 * u, s);
-                    if (i < lives) {
-                        ctx.fillStyle = '#ff3b4e';
-                        ctx.fill();
-                    } else {
-                        ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-                        ctx.lineWidth = 1.5 * u;
-                        ctx.stroke();
-                    }
-                }
-
-                ctx.textAlign = 'right';
-                ctx.fillStyle = 'rgba(255,255,255,0.8)';
-                ctx.font = '600 ' + (10 * u) + 'px Montserrat, Arial, sans-serif';
-                ctx.fillText('SCORE', W - 16 * u, 24 * u);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '800 ' + (26 * u) + 'px Montserrat, Arial, sans-serif';
-                ctx.fillText(String(score), W - 16 * u, 50 * u);
-            }
-
-            function drawBottle(it) {
-                if (canReady) {
-                    const f = canFrames[Math.floor((it.pick || 0) * canFrames.length) % canFrames.length];
-                    const dh = it.size * CAN_HEIGHT_RATIO;
-                    const dw = dh * (f.sw / f.sh);
-                    ctx.save();
-                    ctx.translate(it.x, it.y);
-                    ctx.rotate(it.rot);
-                    ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, -dw / 2, -dh / 2, dw, dh);
-                    ctx.restore();
-                    return;
-                }
-                const bw = it.size * 0.95;
-                const bh = it.size * 3;
-                ctx.save();
-                ctx.translate(it.x, it.y);
-                ctx.rotate(it.rot);
-
-                // body
-                ctx.fillStyle = it.color.body;
-                ctx.beginPath();
-                ctx.roundRect(-bw / 2, -bh / 2 + bh * 0.16, bw, bh * 0.84, bw * 0.35);
-                ctx.fill();
-                // neck + cap
-                ctx.fillStyle = it.color.body;
-                ctx.fillRect(-bw * 0.28, -bh / 2 + bh * 0.06, bw * 0.56, bh * 0.14);
-                ctx.fillStyle = '#d8dce6';
-                ctx.beginPath();
-                ctx.roundRect(-bw * 0.33, -bh / 2, bw * 0.66, bh * 0.1, 2);
-                ctx.fill();
-                // shine
-                ctx.fillStyle = it.color.shine;
-                ctx.globalAlpha = 0.55;
-                ctx.fillRect(-bw * 0.28, -bh / 2 + bh * 0.26, bw * 0.14, bh * 0.5);
-                ctx.globalAlpha = 1;
-                // label band
-                ctx.fillStyle = 'rgba(255,255,255,0.18)';
-                ctx.fillRect(-bw / 2, -bh / 2 + bh * 0.52, bw, bh * 0.14);
-
-                ctx.restore();
-            }
-
-            function drawIce(it) {
-                ctx.save();
-                ctx.translate(it.x, it.y);
-                ctx.rotate(it.rot);
-
-                if (iceReady) {
-                    const dh = it.size * ICE_HEIGHT_RATIO;
-                    const dw = dh * (iceImg.naturalWidth / iceImg.naturalHeight);
-                    ctx.drawImage(iceImg, -dw / 2, -dh / 2, dw, dh);
-                    ctx.restore();
-                    return;
-                }
-
-                const s = it.size * 1.0;
-                // cube body
-                const g = ctx.createLinearGradient(-s, -s, s, s);
-                g.addColorStop(0, '#e9f8ff');
-                g.addColorStop(0.5, '#a9dcf5');
-                g.addColorStop(1, '#6bb7e6');
-                ctx.shadowColor = 'rgba(140, 210, 255, 0.9)';
-                ctx.shadowBlur = 10;
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.roundRect(-s, -s, s * 2, s * 2, s * 0.28);
-                ctx.fill();
-                ctx.shadowBlur = 0;
-                // edge + shine
-                ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-                ctx.fillStyle = 'rgba(255,255,255,0.7)';
-                ctx.beginPath();
-                ctx.roundRect(-s * 0.72, -s * 0.72, s * 0.5, s * 0.22, 3);
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-                ctx.beginPath();
-                ctx.moveTo(-s * 0.1, s * 0.1);
-                ctx.lineTo(s * 0.45, s * 0.6);
-                ctx.moveTo(s * 0.2, -s * 0.3);
-                ctx.lineTo(s * 0.6, s * 0.05);
-                ctx.stroke();
-                ctx.restore();
-            }
-
-            function drawBomb(it) {
-                ctx.save();
-                ctx.translate(it.x, it.y);
-                ctx.rotate(it.rot * 0.5);
-
-                if (bombReady) {
-                    const dh = it.size * BOMB_HEIGHT_RATIO;
-                    const dw = dh * (bombImg.naturalWidth / bombImg.naturalHeight);
-                    ctx.drawImage(bombImg, -dw / 2, -dh / 2, dw, dh);
-                    ctx.restore();
-                    return;
-                }
-
-                const r = it.size * 0.95;
-                // body
-                const g = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
-                g.addColorStop(0, '#5a5f70');
-                g.addColorStop(1, '#101219');
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.arc(0, r * 0.2, r, 0, Math.PI * 2);
-                ctx.fill();
-                // cap
-                ctx.fillStyle = '#2b2e3a';
-                ctx.fillRect(-r * 0.28, -r * 0.95, r * 0.56, r * 0.3);
-                // fuse
-                ctx.strokeStyle = '#b8924a';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.moveTo(0, -r * 0.95);
-                ctx.quadraticCurveTo(r * 0.3, -r * 1.35, r * 0.65, -r * 1.2);
-                ctx.stroke();
-                // spark
-                const flick = 0.7 + Math.random() * 0.5;
-                ctx.fillStyle = '#ffd34d';
-                ctx.beginPath();
-                ctx.arc(r * 0.68, -r * 1.22, r * 0.2 * flick, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#ff7a2e';
-                ctx.beginPath();
-                ctx.arc(r * 0.68, -r * 1.22, r * 0.11 * flick, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            }
-
-            function drawBucket() {
-                const { x, y, w, h } = bucket;
-                const topW = w;
-                const botW = w * 0.78;
-                const rimH = h * 0.22;
-
-                // ground glow
-                ctx.save();
-                ctx.shadowColor = 'rgba(60, 150, 255, 0.9)';
-                ctx.shadowBlur = 22;
-                ctx.fillStyle = 'rgba(60,150,255,0.25)';
-                ctx.beginPath();
-                ctx.ellipse(x, y + h + 2 * u, topW * 0.5, 7 * u, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-
-                // body
-                const body = ctx.createLinearGradient(x - topW / 2, 0, x + topW / 2, 0);
-                body.addColorStop(0, '#2b2e3a');
-                body.addColorStop(0.5, '#555a6c');
-                body.addColorStop(1, '#232632');
-                ctx.fillStyle = body;
-                ctx.beginPath();
-                ctx.moveTo(x - topW / 2, y + rimH / 2);
-                ctx.lineTo(x + topW / 2, y + rimH / 2);
-                ctx.lineTo(x + botW / 2, y + h);
-                ctx.lineTo(x - botW / 2, y + h);
-                ctx.closePath();
-                ctx.fill();
-
-                // ribs
-                ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-                ctx.lineWidth = 1;
-                for (let i = -2; i <= 2; i++) {
-                    ctx.beginPath();
-                    ctx.moveTo(x + i * topW * 0.18, y + rimH);
-                    ctx.lineTo(x + i * botW * 0.18, y + h);
-                    ctx.stroke();
-                }
-
-                // neon rim
-                ctx.save();
-                ctx.shadowColor = '#3d9bff';
-                ctx.shadowBlur = 16;
-                ctx.strokeStyle = '#6fb8ff';
-                ctx.lineWidth = 3 * u;
-                ctx.beginPath();
-                ctx.ellipse(x, y + rimH / 2, topW / 2, rimH / 2, 0, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.restore();
-
-                // inner opening
-                ctx.fillStyle = 'rgba(8, 10, 24, 0.85)';
-                ctx.beginPath();
-                ctx.ellipse(x, y + rimH / 2, topW / 2 - 4, rimH / 2 - 2, 0, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            function drawIdleDecor(t) {
-                // small demo cans drifting in the background when idle
-                for (let i = 0; i < 4; i++) {
-                    const x = W * (0.2 + i * 0.2);
-                    const y = ((t * 0.04 + i * 160) % (H + 100)) - 50;
-                    drawBottle({
-                        x, y, rot: Math.sin(t / 600 + i) * 0.4, size: W * 0.06, pick: (i * 0.29) % 1,
-                        color: BOTTLE_COLORS[i % BOTTLE_COLORS.length]
-                    });
-                }
-            }
-
-            /* ---------- Game flow ---------- */
-            function startGame() {
-                state = 'playing';
-                score = 0;
-                lives = MAX_LIVES;
-                items = [];
-                spawnTimer = 0.2;
-                lastTime = 0;
-                hitFlash = 0;
-                freezeTimer = 0;
-                overlay.classList.add('is-hidden');
-            }
-
-            function endGame() {
-                state = 'over';
-                overAt = performance.now();
-                overlayFinger.style.display = '';
-                overlayTitle.textContent = 'GAME OVER';
-                overlaySub.textContent = 'Tap to play again!';
-                overlay.classList.remove('is-hidden');
-            }
-
-            function update(dt) {
-                const follow = freezeTimer > 0 ? 2.5 : 18;
-                if (freezeTimer > 0) freezeTimer = Math.max(0, freezeTimer - dt);
-                bucket.x += (bucket.targetX - bucket.x) * Math.min(1, dt * follow);
-
-                spawnTimer -= dt;
-                if (spawnTimer <= 0) {
-                    spawnItem();
-                    const base = Math.max(0.45, 0.95 - score / 260);
-                    spawnTimer = rand(base * 0.75, base * 1.2);
-                }
-
-                const catchTop = bucket.y;
-                const halfOpen = bucket.w / 2 - 6;
-
-                for (let i = items.length - 1; i >= 0; i--) {
-                    const it = items[i];
-                    it.y += it.vy * dt;
-                    it.rot += it.vr * dt;
-
-                    const reach = it.type === 'bottle' ? it.size * 1.4 : it.size;
-                    const inRange = it.y + reach >= catchTop && it.y - reach <= catchTop + bucket.h * 0.45;
-                    if (inRange && Math.abs(it.x - bucket.x) < halfOpen) {
-                        if (it.type === 'bottle') {
-                            score += 10;
-                        } else if (it.type === 'ice') {
-                            // Ice freezes the bucket: it moves slowly for a moment
-                            freezeTimer = FREEZE_SECONDS;
-                            flashRGB = '120, 200, 255';
-                            hitFlash = 0.45;
-                        } else if (it.type === 'bomb') {
-                            // Only bombs cost a heart
-                            lives -= 1;
-                            flashRGB = '255, 70, 40';
-                            hitFlash = 0.7;
-                        }
-                        items.splice(i, 1);
-                        if (lives <= 0) { endGame(); return; }
-                        continue;
-                    }
-
-                    if (it.y - 60 > H) items.splice(i, 1);
-                }
-            }
-
-            /* ---------- Render loop (pauses while the window is off-screen) ---------- */
-            let visible = true;
-            let running = false;
-
-            function frame(now) {
-                if (!visible) { running = false; return; }
-                if (!W) resize();
-                syncWindow();
-                const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
-                lastTime = now;
-
-                if (state === 'playing') update(dt);
-
-                ctx.clearRect(0, 0, W, H);
-                drawBackground();
-                if (state === 'idle') drawIdleDecor(now);
-                items.forEach((it) => {
-                    if (it.type === 'bottle') drawBottle(it);
-                    else if (it.type === 'bomb') drawBomb(it);
-                    else if (it.type === 'ice') drawIce(it);
-                });
-                drawBucket();
-                if (freezeTimer > 0) {
-                    ctx.fillStyle = 'rgba(150, 220, 255, 0.4)';
-                    ctx.beginPath();
-                    ctx.roundRect(bucket.x - bucket.w / 2, bucket.y, bucket.w, bucket.h, 8);
-                    ctx.fill();
-                }
-                drawHUD();
-
-                if (hitFlash > 0) {
-                    ctx.fillStyle = `rgba(${flashRGB}, ${hitFlash})`;
-                    ctx.fillRect(0, 0, W, H);
-                    hitFlash = Math.max(0, hitFlash - dt * 1.8);
-                }
-
-                requestAnimationFrame(frame);
-            }
-
-            function kick() {
-                if (running || !visible) return;
-                running = true;
-                lastTime = 0; // avoid a big time jump after being off-screen
-                requestAnimationFrame(frame);
-            }
-
-            new IntersectionObserver(([entry]) => {
-                visible = entry.isIntersecting;
-                kick();
-            }, { rootMargin: '120px 0px' }).observe(slot);
-
-            /* ---------- Window sync ----------
-               Clip the fixed layer itself to the slot's on-screen rectangle.
-               This does not depend on the browser clipping fixed children
-               through a parent, which is what failed on some mobile browsers. */
-            const fixedEl = document.querySelector('.underlay-fixed-content');
-
-            function syncWindow() {
-                const r = slot.getBoundingClientRect();
-                const ew = fixedEl.offsetWidth;
-                const eh = fixedEl.offsetHeight;
-                const top = Math.max(0, r.top);
-                const bottom = Math.min(eh, r.bottom);
-                const left = Math.max(0, r.left);
-                const right = Math.min(ew, r.right);
-
-                if (bottom <= top || right <= left) {
-                    fixedEl.style.visibility = 'hidden';
-                    return;
-                }
-                fixedEl.style.clipPath =
-                    'inset(' + top + 'px ' + (ew - right) + 'px ' + (eh - bottom) + 'px ' + left + 'px)';
-                fixedEl.style.visibility = 'visible';
-            }
-
-            window.addEventListener('scroll', syncWindow, { passive: true });
-            window.addEventListener('resize', syncWindow);
-
-            /* ---------- Input ---------- */
-            function pointerX(e) {
-                const r = canvas.getBoundingClientRect();
-                const gx = (e.clientX - r.left) / scale; // screen px -> game units
-                return Math.max(bucket.w / 2, Math.min(W - bucket.w / 2, gx));
-            }
-
-            canvas.addEventListener('pointerdown', (e) => {
-                canvas.setPointerCapture(e.pointerId);
-                if (state === 'idle') { startGame(); }
-                else if (state === 'over' && performance.now() - overAt > 600) { startGame(); }
-                if (state === 'playing') bucket.targetX = pointerX(e);
-            });
-
-            canvas.addEventListener('pointermove', (e) => {
-                if (state !== 'playing') return;
-                if (e.pointerType === 'mouse' || e.buttons) bucket.targetX = pointerX(e);
-            });
-
-            canvas.addEventListener('keydown', (e) => {
-                if (state !== 'playing' && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault();
-                    if (state === 'idle' || performance.now() - overAt > 600) startGame();
-                    return;
-                }
-                const step = W * 0.08;
-                if (e.key === 'ArrowLeft') bucket.targetX = Math.max(bucket.w / 2, bucket.targetX - step);
-                if (e.key === 'ArrowRight') bucket.targetX = Math.min(W - bucket.w / 2, bucket.targetX + step);
-            });
-
-            /* ---------- Resize ----------
-               On mobile, ignore height-only changes (address bar moving during scroll).
-               Rebuild only when the width changes (rotation / real resize). */
-            let resizeTimer;
-            window.addEventListener('resize', () => {
-                clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(() => {
-                    if (mobileMQ.matches) {
-                        if (window.innerWidth === lockedWidth) return;
-                        lockAppHeight();
-                        // let the new --app-h apply before measuring
-                        requestAnimationFrame(resize);
-                        return;
-                    }
-                    resize();
-                }, 150);
-
-
-            });
-
-            window.addEventListener('orientationchange', () => {
-                setTimeout(() => { lockAppHeight(); resize(); }, 250);
-            });
-
-            resize();
-            syncWindow();
-            kick();
-        })();
-    </script>
-
-    <script>
-        (function () {
-            const slot = document.querySelector('.underlay-slot');
-            const fixedContent = document.querySelector('.underlay-fixed-content');
-            if (!slot || !fixedContent) return;
-
-            function syncUnderlay() {
-                const bounds = slot.getBoundingClientRect();
-                const width = fixedContent.offsetWidth;
-                const height = fixedContent.offsetHeight;
-                const top = Math.max(0, bounds.top);
-                const bottom = Math.min(height, bounds.bottom);
-                const left = Math.max(0, bounds.left);
-                const right = Math.min(width, bounds.right);
-
-                if (bottom <= top || right <= left) {
-                    fixedContent.style.visibility = 'hidden';
-                    return;
-                }
-
-                fixedContent.style.clipPath =
-                    'inset(' + top + 'px ' + (width - right) + 'px ' +
-                    (height - bottom) + 'px ' + left + 'px)';
-                fixedContent.style.visibility = 'visible';
-            }
-
-            window.addEventListener('scroll', syncUnderlay, { passive: true });
-            window.addEventListener('resize', syncUnderlay);
-            syncUnderlay();
+            lock();
+            window.addEventListener('resize', lock);
+            window.addEventListener('orientationchange', () => setTimeout(lock, 250));
         })();
     </script>
 
@@ -2193,25 +1410,78 @@
                 element.setPointerCapture(event.pointerId);
             }
 
+            // ---- Smooth drag for phones ----
+            // The piece is lifted once, then moved with transform (GPU, no layout),
+            // and at most once per screen frame.
+            let dragFrame = 0;
+            let dragPoint = null;
+
+            // The slot the piece would drop into. Uses the piece's CENTRE (not the
+            // fingertip), and the correct slot gets a generous "magnet" area, so a
+            // drop that is roughly right on a small phone screen still counts.
+            function findDropSlot(drag) {
+                const rect = drag.element.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const home = board.querySelector('[data-puzzle-slot="' + drag.pieceIndex + '"]');
+                if (home && placedPieces[drag.pieceIndex] === null) {
+                    const r = home.getBoundingClientRect();
+                    const padX = r.width * 0.35;
+                    const padY = r.height * 0.35;
+                    if (cx > r.left - padX && cx < r.right + padX && cy > r.top - padY && cy < r.bottom + padY) {
+                        return home;
+                    }
+                }
+                const hit = document.elementFromPoint(cx, cy);
+                return hit ? hit.closest('[data-puzzle-slot]') : null;
+            }
+
+            function paintDrag() {
+                dragFrame = 0;
+                if (!activeDrag || !dragPoint) return;
+                const dx = dragPoint.x - activeDrag.startX;
+                const dy = dragPoint.y - activeDrag.startY;
+                activeDrag.element.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(1.06)';
+                const target = findDropSlot(activeDrag);
+                if (target !== activeDrag.target) {
+                    if (activeDrag.target) activeDrag.target.classList.remove('is-drop-target');
+                    if (target) target.classList.add('is-drop-target');
+                    activeDrag.target = target;
+                }
+            }
+
+            function liftPiece(drag) {
+                const el = drag.element;
+                const bounds = el.getBoundingClientRect();
+                // an invisible box of the same size keeps the other pieces still
+                const placeholder = document.createElement('span');
+                placeholder.className = 'beer-puzzle-piece-placeholder';
+                placeholder.style.width = bounds.width + 'px';
+                placeholder.style.height = bounds.height + 'px';
+                el.after(placeholder);
+                el.classList.add('is-dragging');
+                el.style.position = 'fixed';
+                el.style.left = bounds.left + 'px';
+                el.style.top = bounds.top + 'px';
+                el.style.width = bounds.width + 'px';
+                el.style.height = bounds.height + 'px';
+                el.style.margin = '0';
+                drag.target = null;
+            }
+
             function moveDraggedPiece(event) {
                 if (pendingDrag && event.pointerId === pendingDrag.pointerId) {
-                    if (Math.hypot(event.clientX - pendingDrag.startX, event.clientY - pendingDrag.startY) < 8) return;
+                    if (Math.hypot(event.clientX - pendingDrag.startX, event.clientY - pendingDrag.startY) < 6) return;
                     activeDrag = pendingDrag;
                     pendingDrag = null;
                     selectedPiece = null;
-                    activeDrag.element.classList.add('is-dragging');
-                    activeDrag.element.style.width = activeDrag.element.getBoundingClientRect().width + 'px';
-                    activeDrag.element.style.position = 'fixed';
-                    activeDrag.element.style.transform = 'none';
-                    activeDrag.element.style.zIndex = '10';
-                    activeDrag.element.style.left = (event.clientX - activeDrag.offsetX) + 'px';
-                    activeDrag.element.style.top = (event.clientY - activeDrag.offsetY) + 'px';
+                    liftPiece(activeDrag);
                 }
 
                 if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
                 event.preventDefault();
-                activeDrag.element.style.left = (event.clientX - activeDrag.offsetX) + 'px';
-                activeDrag.element.style.top = (event.clientY - activeDrag.offsetY) + 'px';
+                dragPoint = { x: event.clientX, y: event.clientY };
+                if (!dragFrame) dragFrame = requestAnimationFrame(paintDrag);
             }
 
             function dropDraggedPiece(event) {
@@ -2220,14 +1490,19 @@
                     return;
                 }
                 if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
+                if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
+                dragPoint = { x: event.clientX, y: event.clientY };
+                paintDrag();
                 const dragged = activeDrag;
-                const dropTarget = document.elementFromPoint(event.clientX, event.clientY);
-                const slot = dropTarget && dropTarget.closest('[data-puzzle-slot]');
+                const slot = findDropSlot(dragged);
                 activeDrag = null;
+                dragPoint = null;
 
                 if (slot) {
-                    placePiece(dragged.pieceIndex, Number(slot.dataset.puzzleSlot));
-                    if (Number(slot.dataset.puzzleSlot) !== dragged.pieceIndex) renderPuzzle();
+                    const slotIndex = Number(slot.dataset.puzzleSlot);
+                    if (slotIndex === dragged.pieceIndex && navigator.vibrate) navigator.vibrate(15);
+                    placePiece(dragged.pieceIndex, slotIndex);
+                    if (slotIndex !== dragged.pieceIndex) renderPuzzle();
                 } else {
                     renderPuzzle();
                     status.textContent = 'Piece returned to the tray. Drop it on its matching space.';
@@ -2240,7 +1515,9 @@
                     return;
                 }
                 if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
+                if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
                 activeDrag = null;
+                dragPoint = null;
                 renderPuzzle();
                 status.textContent = 'Drag cancelled. The piece is back in the tray.';
             }
@@ -2295,7 +1572,16 @@
                     }
                 });
             });
-            window.addEventListener('resize', fitPuzzleBoard);
+            // Phones fire "resize" every time the address bar slides in or out while
+            // scrolling. Re-fit only when the width really changes (rotation).
+            let fittedWidth = window.innerWidth;
+            let fitTimer = 0;
+            window.addEventListener('resize', () => {
+                if (window.innerWidth === fittedWidth) return;
+                fittedWidth = window.innerWidth;
+                clearTimeout(fitTimer);
+                fitTimer = setTimeout(() => requestAnimationFrame(fitPuzzleBoard), 150);
+            });
             // FIX: second pass once fonts/images settle, so the fit is exact
             window.addEventListener('load', () => { fitPuzzleBoard(); requestAnimationFrame(fitPuzzleBoard); });
             window.addEventListener('pointermove', moveDraggedPiece);
