@@ -92,7 +92,11 @@
             left: 0;
             width: 100%;
             height: 100%;
+            /* The fixed game is clipped to this box by the browser itself (GPU),
+               so the reveal window moves exactly with the scroll: no JS, no jitter. */
             clip: rect(0, auto, auto, 0);
+            -webkit-clip-path: inset(0 0 0 0);
+            clip-path: inset(0 0 0 0);
         }
 
         .underlay-fixed-content {
@@ -106,11 +110,10 @@
             align-items: center;
             pointer-events: none;
             z-index: 3;
-            visibility: hidden;
             /* own GPU layer: scrolling the article doesn't repaint the game */
             -webkit-transform: translateZ(0);
             transform: translateZ(0);
-            will-change: clip-path;
+            will-change: transform;
         }
 
         .underlay-banner {
@@ -152,7 +155,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            /* idle / game over: page can scroll. While playing JS sets this to "none" */
+            /* vertical swipes always scroll the article; sideways drags move the bucket */
             touch-action: pan-y;
             user-select: none;
             -webkit-user-select: none;
@@ -246,9 +249,12 @@
                 background-position: center;
             }
 
+            /* 640 x 1280 (1:2) game, scaled to fit the phone screen without cropping */
             .catch-game {
-                width: 100%;
-                height: 100%;
+                width: 100vw;
+                width: min(100vw, calc(var(--app-h) / 2));
+                height: 200vw;
+                height: min(200vw, var(--app-h));
                 min-width: 0;
                 min-height: 0;
                 max-width: none;
@@ -388,8 +394,8 @@
                 let c = spriteCache.get(key);
                 if (c) return c;
                 c = document.createElement('canvas');
-                c.width = Math.max(1, Math.ceil(dw * scale * dpr));
-                c.height = Math.max(1, Math.ceil(dh * scale * dpr));
+                c.width = Math.max(1, Math.ceil(dw * RS));
+                c.height = Math.max(1, Math.ceil(dh * RS));
                 const g = c.getContext('2d');
                 g.imageSmoothingEnabled = true;
                 g.imageSmoothingQuality = 'high';
@@ -526,9 +532,13 @@
             iceImg.src = ICE_SRC;
             let freezeTimer = 0;
 
+            /* Game is always 640 x 1280. The canvas renders at exactly that size and
+               CSS scales it to the screen, so every phone runs the same, light workload. */
             const DESIGN_W = 640;
-            let scale = 1, u = 640 / 360;
-            let W = 0, H = 0, dpr = 1;
+            const DESIGN_H = 1280;
+            const RS = 1; // canvas pixels per game unit
+            let scale = 1, u = 640 / 360; // scale = CSS px per game unit (for touch input)
+            let W = 0, H = 0;
             let state = 'idle'; // idle | playing | over
             let score = 0;
             let lives = MAX_LIVES;
@@ -540,10 +550,8 @@
 
             const bucket = { x: 0, targetX: 0, w: 0, h: 0, y: 0 };
 
-            // layout values cached on resize so the game loop / touch handlers never force layout
-            const fixedEl = document.querySelector('.underlay-fixed-content');
-            let canvasLeft = 0, fixedW = 0, fixedH = 0;
-            let lastClip = '', lastVisible = null;
+            // cached on resize so touch handlers never force a layout
+            let canvasLeft = 0;
 
             function buildSkyline() {
                 skyline = [];
@@ -566,14 +574,13 @@
                 const rect = game.getBoundingClientRect();
                 if (!rect.width || !rect.height) return;
                 const prevW = W || DESIGN_W;
-                dpr = Math.min(window.devicePixelRatio || 1, 2);
                 scale = rect.width / DESIGN_W;
                 W = DESIGN_W;
-                H = rect.height / scale;
+                H = DESIGN_H;
                 u = W / 360;
-                canvas.width = Math.round(rect.width * dpr);
-                canvas.height = Math.round(rect.height * dpr);
-                ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+                if (canvas.width !== W * RS) canvas.width = W * RS;
+                if (canvas.height !== H * RS) canvas.height = H * RS;
+                ctx.setTransform(RS, 0, 0, RS, 0, 0);
 
                 const ratio = prevW ? bucket.x / prevW : 0.5;
                 bucket.w = W * 0.38;
@@ -588,9 +595,6 @@
                 bgCanvas = null;
                 bucketCanvas = null;
                 canvasLeft = rect.left;
-                fixedW = fixedEl.offsetWidth;
-                fixedH = fixedEl.offsetHeight;
-                lastClip = '';
             }
 
             /* ---------- Spawning ---------- */
@@ -645,7 +649,7 @@
                 bgCanvas.width = canvas.width;
                 bgCanvas.height = canvas.height;
                 const g = bgCanvas.getContext('2d', { alpha: false }) || bgCanvas.getContext('2d');
-                g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+                g.setTransform(RS, 0, 0, RS, 0, 0);
                 paintBackground(g);
             }
 
@@ -871,10 +875,10 @@
             function buildBucket() {
                 const pw = bucket.w + BUCKET_PAD * 2, ph = bucket.h + BUCKET_PAD * 2;
                 bucketCanvas = document.createElement('canvas');
-                bucketCanvas.width = Math.ceil(pw * scale * dpr);
-                bucketCanvas.height = Math.ceil(ph * scale * dpr);
+                bucketCanvas.width = Math.ceil(pw * RS);
+                bucketCanvas.height = Math.ceil(ph * RS);
                 const g = bucketCanvas.getContext('2d');
-                g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+                g.setTransform(RS, 0, 0, RS, 0, 0);
                 paintBucket(g, BUCKET_PAD + bucket.w / 2, BUCKET_PAD, bucket.w, bucket.h);
             }
 
@@ -907,8 +911,6 @@
                 hitFlash = 0;
                 freezeTimer = 0;
                 overlay.classList.add('is-hidden');
-                // FIX 2: while playing, the browser must not steal the finger for page scrolling
-                canvas.style.touchAction = 'none';
             }
 
             function endGame() {
@@ -918,8 +920,6 @@
                 overlayTitle.textContent = 'GAME OVER';
                 overlaySub.textContent = 'Score: ' + score + ' — Tap to play again!';
                 overlay.classList.remove('is-hidden');
-                // let the visitor scroll the article again
-                canvas.style.touchAction = 'pan-y';
             }
 
             function update(dt) {
@@ -1004,7 +1004,6 @@
                 try {
                     if (!W) resize();
                     if (!W) return;
-                    syncWindow();
                     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
                     lastTime = now;
                     draw(now, dt);
@@ -1020,50 +1019,13 @@
                 requestAnimationFrame(frame);
             }
 
+            // the game pauses by itself when scrolled off-screen and resumes where it left off
             if ('IntersectionObserver' in window) {
                 new IntersectionObserver(([entry]) => {
                     visible = entry.isIntersecting;
                     kick();
                 }, { rootMargin: '120px 0px' }).observe(slot);
             }
-
-            /* ---------- Window sync ---------- */
-            function setVisible(v) {
-                if (v === lastVisible) return;
-                lastVisible = v;
-                fixedEl.style.visibility = v ? 'visible' : 'hidden';
-            }
-
-            function syncWindow() {
-                const r = slot.getBoundingClientRect();
-                const ew = fixedW || fixedEl.offsetWidth;
-                const eh = fixedH || fixedEl.offsetHeight;
-                // whole pixels: sub-pixel values change on every scroll tick and cause needless repaints
-                const top = Math.round(Math.max(0, r.top));
-                const bottom = Math.round(Math.min(eh, r.bottom));
-                const left = Math.round(Math.max(0, r.left));
-                const right = Math.round(Math.min(ew, r.right));
-
-                if (bottom <= top || right <= left) {
-                    setVisible(false);
-                    return;
-                }
-                const inset = 'inset(' + top + 'px ' + (ew - right) + 'px ' + (eh - bottom) + 'px ' + left + 'px)';
-                if (inset !== lastClip) {
-                    lastClip = inset;
-                    fixedEl.style.clipPath = inset;
-                    fixedEl.style.webkitClipPath = inset;
-                }
-                setVisible(true);
-            }
-
-            // while the game loop runs, it syncs every frame; scroll only needs to cover the stopped case
-            let scrollQueued = false;
-            window.addEventListener('scroll', () => {
-                if (running || scrollQueued) return;
-                scrollQueued = true;
-                requestAnimationFrame(() => { scrollQueued = false; syncWindow(); });
-            }, { passive: true });
 
             // pause completely when the tab / app is in the background
             document.addEventListener('visibilitychange', () => {
@@ -1091,11 +1053,6 @@
                 if (e.pointerType === 'mouse' && !e.buttons) return;
                 bucket.targetX = pointerX(e);
             });
-
-            // Older iOS ignores touch-action:none, so also block the scroll gesture while playing
-            canvas.addEventListener('touchmove', (e) => {
-                if (state === 'playing' && e.cancelable) e.preventDefault();
-            }, { passive: false });
 
             canvas.addEventListener('keydown', (e) => {
                 if (state !== 'playing' && (e.key === 'Enter' || e.key === ' ')) {
@@ -1128,7 +1085,6 @@
             });
 
             resize();
-            syncWindow();
             kick();
         })();
     </script>
