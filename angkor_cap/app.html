@@ -243,19 +243,46 @@
             left: 50%;
             top: 8%;
             width: 92%;
-            transform: translate3d(-50%, 18px, 0) scale(0.96);
+            transform-origin: center center;
+            transform: translate3d(-50%, 16px, 0) scale(0.15);
             text-align: center;
             pointer-events: none;
             z-index: 5;
             opacity: 0;
-            filter: blur(6px);
-            transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease;
         }
 
+        /* Scale pop animation (small -> big -> small), driven by CSS so it always plays */
         .ad-quote.is-shown {
             opacity: 1;
-            filter: blur(0);
             transform: translate3d(-50%, 0, 0) scale(1);
+            animation: quotePop 1s ease-out both;
+        }
+
+        @keyframes quotePop {
+            0% {
+                opacity: 0;
+                transform: translate3d(-50%, 16px, 0) scale(0.15);
+            }
+
+            35% {
+                opacity: 1;
+                transform: translate3d(-50%, -6px, 0) scale(1.28);
+            }
+
+            65% {
+                opacity: 1;
+                transform: translate3d(-50%, 0, 0) scale(0.88);
+            }
+
+            85% {
+                opacity: 1;
+                transform: translate3d(-50%, 0, 0) scale(1.05);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translate3d(-50%, 0, 0) scale(1);
+            }
         }
 
         .ad-quote .q-km {
@@ -280,7 +307,7 @@
             height: 1px;
             margin: 8px auto 10px;
             background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .9), transparent);
-            transition: width 0.9s 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: width 0.6s 0.15s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .ad-quote.is-shown .q-line {
@@ -298,7 +325,7 @@
             color: #fff;
             text-shadow: 0 1px 8px rgba(0, 0, 0, .6);
             opacity: 0;
-            transition: opacity 0.7s 0.45s ease;
+            transition: opacity 0.4s 0.15s ease;
         }
 
         .ad-quote.is-shown .q-en {
@@ -553,6 +580,10 @@
             .ad-quote .q-en {
                 transition: none;
             }
+
+            .ad-quote.is-shown {
+                animation: none;
+            }
         }
 
         /* =========================================================
@@ -628,7 +659,9 @@
             <div class="underlay-slot" id="dxSlot">
                 <div class="underlay-track">
                     <div class="underlay-fixed" id="dxAd">
+
                         <div>
+
                             <img class="ad-bg" src="./images/ank-bg3.png" alt="Advertisement">
 
                             <!-- Quote popup (edit the text here) -->
@@ -1084,11 +1117,15 @@
 
                 burstBeerSplash();
 
-                // Show the quote just after the cap pops
+                // Show the quote just after the cap pops (small -> big -> small)
+                // The scale animation is a CSS @keyframes (quotePop) that plays
+                // every time the .is-shown class is added.
                 clearTimeout(quoteTimer);
+                adQuote.classList.remove("is-shown");
+                void adQuote.offsetWidth; // force reflow so the animation restarts on re-tap
                 quoteTimer = setTimeout(function () {
                     adQuote.classList.add("is-shown");
-                }, reduceMotion ? 0 : 450);
+                }, 350);
             }
 
             bottleWrap.addEventListener("pointerdown", function (e) {
@@ -1156,6 +1193,7 @@
                     resizeSplashCanvas();
                 }
             });
+
         })();
     </script>
 

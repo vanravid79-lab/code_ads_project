@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>Khmer Daily News</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700;800&display=swap"
+        rel="stylesheet" />
+
+    <link rel="preload" as="image" href="./image/new1.png" fetchpriority="high" />
+
+    <!-- Detect Android -->
+    <script>
+        (function () {
+            if (/Android/i.test(navigator.userAgent)) {
+                document.documentElement.classList.add("is-android");
+            }
+        })();
+    </script>
+
+    <style>
+        :root {
+            --page-w: 800px;
+            --ad-bg: #000;
+            --font: 'Kantumruy Pro', Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            overscroll-behavior-y: none;
+        }
+
+        body {
+            font-family: var(--font);
+            margin: 0;
+            background: #f0f2f5;
+        }
+
+        /* =================================
+           FIXED ADVERTISEMENT CONTAINER
+        ================================= */
+
+        .underlay-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 0;
+            margin: 0 auto;
+
+            width: 100%;
+            max-width: 640px;
+            aspect-ratio: 640 / 1280;
+            height: auto;
+
+            background: var(--ad-bg);
+            pointer-events: none;
+        }
+
+        /* Android positioning */
+        .is-android .underlay-fixed {
+            top: auto;
+            bottom: 0;
+        }
+
+        /* All advertisement images */
+        .underlay-fixed img {
+            display: block;
+            position: absolute;
+            height: auto;
+
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        /* Background image */
+        #dxImg {
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            z-index: 1;
+        }
+
+        /* First overlay image - smaller and centered */
+        .overlay-v1 {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: auto;
+            z-index: 2;
+        }
+
+        /* Second overlay image - smaller and centered */
+        .overlay-v2 {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: auto;
+            z-index: 2;
+        }
+
+        /* =================================
+           NEWS CONTAINER
+        ================================= */
+
+        .container {
+            position: relative;
+            z-index: 1;
+
+            max-width: var(--page-w);
+            width: 100%;
+
+            margin: 0 auto;
+            background: transparent;
+
+            box-shadow: 0 0 15px rgba(0, 0, 0, .05);
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 3px solid #0056b3;
+            background: #fff;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #0056b3;
+            font-size: 28px;
+        }
+
+        /* Article */
+        .post {
+            display: flow-root;
+            padding: 0 20px;
+            background: #fff;
+        }
+
+        .post h2 {
+            color: #1a1a1a;
+            line-height: 1.4;
+            font-size: 24px;
+        }
+
+        .post p {
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .date-meta {
+            color: #888;
+            font-size: .9em;
+            margin: 15px 0;
+        }
+
+        .sknteam_image {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .sknteam_image img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 4px;
+        }
+
+        /* Transparent advertisement hole */
+        .underlay-slot {
+            height: 1000px;
+            background: transparent;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid #ddd;
+            color: #777;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+
+            header h1 {
+                font-size: 23px;
+            }
+
+            .post {
+                padding: 0 12px;
+            }
+
+            .post h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================================
+         ADVERTISEMENT: THREE IMAGE LAYERS
+    ========================================== -->
+
+    <div class="underlay-fixed" id="dxAd">
+
+        <!-- Background image -->
+        <img id="dxImg" src="./image/new1.png" width="640" height="1280" decoding="sync" fetchpriority="high"
+            loading="eager" alt="Advertisement background">
+
+        <!-- Overlay image 1 -->
+        <img class="overlay-v1" src="./image/v1.png" alt="Advertisement overlay 1">
+
+        <!-- Overlay image 2 -->
+        <img class="overlay-v2" src="./image/v2.png" alt="Advertisement overlay 2">
+
+    </div>
+
+    <!-- =========================================
+         NEWS WEBSITE
+    ========================================== -->
+
+    <div class="container">
+
+        <header>
+            <h1>សារព័ត៌មាន Khmer Daily</h1>
+        </header>
+
+        <!-- Article part 1 -->
+
+        <div class="post">
+
+            <div class="date-meta">
+                ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦
+            </div>
+
+            <h2>
+                ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប
+                ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី
+            </h2>
+
+            <div class="sknteam_image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image">
+            </div>
+
+            <p>
+                <strong>ខេត្តសៀមរាប៖</strong>
+                អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា
+                ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍
+                "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។
+                ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប
+                ល្បែងប្រជាប្រិយ និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ
+                និងអន្តរជាតិ។
+            </p>
+
+        </div>
+
+        <!-- Transparent advertisement hole -->
+
+        <div class="underlay-slot" id="dxSlot"></div>
+
+        <!-- Article part 2 -->
+
+        <div class="post">
+
+            <p>
+                លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ
+                ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ
+                និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។
+                នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព
+                និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។
+            </p>
+
+            <p>
+                ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច
+                ដើម្បីការពារសន្តិសុខ និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។
+                អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+                កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។
+            </p>
+
+            <p>
+                គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+                ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+                និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។
+            </p>
+
+            <div class="sknteam_image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Khmer Daily News">
+            </div>
+
+        </div>
+
+        <footer>
+            រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News
+        </footer>
+
+    </div>
+
+    <!-- =========================================
+         IMAGE PRELOADING
+    ========================================== -->
+
+    <script>
+        (function () {
+            "use strict";
+
+            var images = [
+                document.getElementById("dxImg"),
+                document.querySelector(".overlay-v1"),
+                document.querySelector(".overlay-v2")
+            ];
+
+            images.forEach(function (img) {
+                if (img && img.decode) {
+                    img.decode().catch(function () { });
+                }
+            });
+
+        })();
+    </script>
+
+</body>
+
+</html>
