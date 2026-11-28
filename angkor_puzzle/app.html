@@ -1474,34 +1474,43 @@
                 }));
             }
 
-            // The slot the piece would drop into. Uses the piece's CENTRE (not the
-            // fingertip), and the correct slot gets a generous "magnet" area.
-            function findDropSlot(drag, x, y) {
-                const cx = drag.left + (x - drag.startX) + drag.width / 2;
-                const cy = drag.top + (y - drag.startY) + drag.height / 2;
-                const home = drag.slots[drag.pieceIndex];
+            // Centre of the piece AS IT IS DRAWN on screen right now. Measuring the real
+            // piece (instead of guessing from the finger) means what the player sees
+            // is exactly what is checked, even inside the sticky underlay on iPhone.
+            function pieceCentre(drag) {
+                const r = drag.element.getBoundingClientRect();
+                return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            }
+
+            // The slot the piece would drop into. The correct slot gets a big "magnet".
+            function findDropSlot(drag) {
+                const c = pieceCentre(drag);
+                const home = drag.slots.find((item) => item.index === drag.pieceIndex);
                 if (home && placedPieces[drag.pieceIndex] === null) {
                     const r = home.rect;
-                    const padX = r.width * 0.35;
-                    const padY = r.height * 0.35;
-                    if (cx > r.left - padX && cx < r.right + padX && cy > r.top - padY && cy < r.bottom + padY) {
+                    const padX = r.width * 0.6;
+                    const padY = r.height * 0.6;
+                    if (c.x > r.left - padX && c.x < r.right + padX && c.y > r.top - padY && c.y < r.bottom + padY) {
                         return home.slot;
                     }
                 }
                 for (const item of drag.slots) {
                     const r = item.rect;
-                    if (cx >= r.left && cx < r.right && cy >= r.top && cy < r.bottom) return item.slot;
+                    if (c.x >= r.left && c.x < r.right && c.y >= r.top && c.y < r.bottom) return item.slot;
                 }
                 return null;
+            }
+
+            function setDragTransform(drag, dx, dy, scale) {
+                drag.dx = dx; drag.dy = dy;
+                drag.element.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + scale + ')';
             }
 
             function paintDrag() {
                 dragFrame = 0;
                 if (!activeDrag || !dragPoint) return;
-                const dx = dragPoint.x - activeDrag.startX;
-                const dy = dragPoint.y - activeDrag.startY;
-                activeDrag.element.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(1.06)';
-                const target = findDropSlot(activeDrag, dragPoint.x, dragPoint.y);
+                setDragTransform(activeDrag, dragPoint.x - activeDrag.startX, dragPoint.y - activeDrag.startY, 1.06);
+                const target = findDropSlot(activeDrag);
                 if (target !== activeDrag.target) {
                     if (activeDrag.target) activeDrag.target.classList.remove('is-drop-target');
                     if (target) target.classList.add('is-drop-target');
@@ -1509,32 +1518,23 @@
                 }
             }
 
+            // The piece stays where it is in the tray and is only moved with transform.
+            // (No "position: fixed": on iPhone that drew the piece in a different place
+            // from where the game thought it was, so drops did not match.)
             function liftPiece(drag) {
-                const el = drag.element;
-                const placeholder = document.createElement('span');
-                placeholder.className = 'beer-puzzle-piece-placeholder';
-                placeholder.style.width = drag.width + 'px';
-                placeholder.style.height = drag.height + 'px';
-                el.after(placeholder);
-                drag.placeholder = placeholder;
-                el.classList.add('is-dragging');
-                el.style.position = 'fixed';
-                el.style.left = drag.left + 'px';
-                el.style.top = drag.top + 'px';
-                el.style.width = drag.width + 'px';
-                el.style.height = drag.height + 'px';
-                el.style.margin = '0';
-                el.style.transform = 'translate3d(0,0,0) scale(1.06)';
+                drag.element.classList.add('is-dragging');
                 drag.target = null;
                 drag.slots = measureSlots();
+                setDragTransform(drag, 0, 0, 1.06);
             }
 
-            // Glide the lifted piece to (dx, dy) from where it was lifted, then call done.
-            function glide(drag, dx, dy, duration, done) {
+            // Glide the piece so its centre lands on (toX, toY) on screen, then call done.
+            function glideTo(drag, toX, toY, duration, done) {
+                const c = pieceCentre(drag);
                 const el = drag.element;
-                const to = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(1)';
-                const from = el.style.transform || to;
-                el.style.transform = to;
+                const from = el.style.transform;
+                setDragTransform(drag, drag.dx + (toX - c.x), drag.dy + (toY - c.y), 1);
+                const to = el.style.transform;
                 if (motionQuery.matches || !el.animate) { done(); return; }
                 const animation = el.animate([{ transform: from }, { transform: to }],
                     { duration, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
@@ -1544,22 +1544,24 @@
                 animation.oncancel = finish;
             }
 
-            // Put a lifted piece back into the tray (no redraw needed)
+            // Put a moved piece back to normal in the tray (no redraw needed)
             function restorePiece(drag) {
-                const el = drag.element;
-                el.classList.remove('is-dragging');
-                ['position', 'left', 'top', 'width', 'height', 'margin', 'transform']
-                    .forEach((prop) => el.style.removeProperty(prop));
-                if (drag.placeholder) drag.placeholder.remove();
+                drag.element.classList.remove('is-dragging');
+                drag.element.style.removeProperty('transform');
             }
 
             function returnToTray(drag, message) {
                 const token = renderId;
                 status.textContent = message;
-                const home = drag.placeholder.getBoundingClientRect();
-                glide(drag, home.left - drag.left, home.top - drag.top, 220, () => {
-                    if (token === renderId) restorePiece(drag);
-                });
+                const el = drag.element;
+                const from = el.style.transform;
+                setDragTransform(drag, 0, 0, 1);
+                const done = () => { if (token === renderId) restorePiece(drag); };
+                if (motionQuery.matches || !el.animate) { done(); return; }
+                const animation = el.animate([{ transform: from }, { transform: el.style.transform }],
+                    { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+                animation.onfinish = done;
+                animation.oncancel = done;
             }
 
             function moveDraggedPiece(event) {
@@ -1592,11 +1594,14 @@
                 if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
                 const drag = activeDrag;
                 activeDrag = null;
-                dragPoint = null;
                 lastDragEnd = performance.now();
                 if (drag.target) drag.target.classList.remove('is-drop-target');
 
-                const slot = findDropSlot(drag, event.clientX, event.clientY);
+                // final position = where the finger let go
+                setDragTransform(drag, event.clientX - drag.startX, event.clientY - drag.startY, 1.06);
+                dragPoint = null;
+                drag.slots = measureSlots(); // fresh: the phone may have scrolled/resized
+                const slot = findDropSlot(drag);
                 const slotIndex = slot ? Number(slot.dataset.puzzleSlot) : -1;
 
                 if (slotIndex === drag.pieceIndex && placedPieces[slotIndex] === null) {
@@ -1604,9 +1609,8 @@
                     const token = renderId;
                     const guide = slot.querySelector('.beer-puzzle-piece-image') || slot;
                     const r = guide.getBoundingClientRect();
-                    glide(drag, r.left - drag.left, r.top - drag.top, 140, () => {
+                    glideTo(drag, r.left + r.width / 2, r.top + r.height / 2, 140, () => {
                         if (token !== renderId) return;
-                        if (drag.placeholder) drag.placeholder.remove();
                         placePiece(drag.pieceIndex, slotIndex, false);
                     });
                 } else if (slot) {
