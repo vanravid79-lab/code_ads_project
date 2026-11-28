@@ -528,6 +528,26 @@
             filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
         }
 
+        /* SMOOTH: only one shadow filter while moving (two stacked filters are slow on phones) */
+        .beer-puzzle-piece.is-dragging svg {
+            filter: none;
+        }
+
+        /* SMOOTH: little "snap" when a piece lands on the board */
+        .beer-puzzle-piece-image.is-new {
+            animation: puzzle-piece-snap 260ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+        }
+
+        @keyframes puzzle-piece-snap {
+            0% {
+                transform: scale(1.12);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
         /* keeps the tray from jumping while a piece is being dragged */
         .beer-puzzle-piece-placeholder {
             visibility: hidden;
@@ -617,7 +637,8 @@
             .beer-puzzle-button,
             .beer-puzzle-win-card,
             .beer-puzzle-win-icon,
-            .beer-puzzle-confetti {
+            .beer-puzzle-confetti,
+            .beer-puzzle-piece-image.is-new {
                 transition: none;
                 animation: none;
             }
@@ -726,7 +747,8 @@
             }
 
             .beer-puzzle-status {
-                min-height: 0;
+                /* SMOOTH: always room for 2 lines, so a longer message never pushes the board */
+                min-height: 30px;
                 margin-bottom: 6px;
                 font-size: 11px;
                 line-height: 15px;
@@ -819,6 +841,8 @@
             <h1>សារព័ត៌មាន Khmer Daily</h1>
         </header>
 
+
+
         <main class="post">
             <div class="date-meta">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
 
@@ -839,7 +863,10 @@
                 <div class="underlay-clip">
                     <div class="underlay-fixed-content">
                         <div class="underlay-banner">
-                            <section class="beer-puzzle" aria-labelledby="beer-puzzle-title">
+                            <!-- IMAGE SETTING: put the FULL web address of your images folder here, e.g.
+                                 data-image-base="https://sknteam.com/ads/angkor-puzzle/images/"
+                                 Leave it empty to use the "images" folder next to this HTML file. -->
+                            <section class="beer-puzzle" aria-labelledby="beer-puzzle-title" data-image-base="">
                                 <header class="beer-puzzle-header">
                                     <p class="beer-puzzle-kicker">CHOOSE A PICTURE</p>
                                     <h2 class="beer-puzzle-title" id="beer-puzzle-title">Picture Puzzle</h2>
@@ -878,27 +905,27 @@
                                 <div class="beer-puzzle-choices" role="group" aria-label="Choose a beer picture">
                                     <button class="beer-puzzle-choice is-selected" type="button" data-puzzle-choice="0"
                                         aria-pressed="true">
-                                        <img src="./images/img_3.png" alt="" />
+                                        <img data-puzzle-file="img1.png" alt="" decoding="async" />
                                         <span>Angkor Classic</span>
                                     </button>
                                     <button class="beer-puzzle-choice" type="button" data-puzzle-choice="1"
                                         aria-pressed="false">
-                                        <img src="./images/img_4.png" alt="" />
+                                        <img data-puzzle-file="img2.png" alt="" decoding="async" />
                                         <span>Angkor Sky</span>
                                     </button>
                                     <button class="beer-puzzle-choice" type="button" data-puzzle-choice="2"
                                         aria-pressed="false">
-                                        <img src="./images/img_5.png" alt="" />
+                                        <img data-puzzle-file="img3.png" alt="" decoding="async" />
                                         <span>Sky Can</span>
                                     </button>
                                     <button class="beer-puzzle-choice" type="button" data-puzzle-choice="3"
                                         aria-pressed="false">
-                                        <img src="./images/img_6.png" alt="" />
+                                        <img data-puzzle-file="img4.png" alt="" decoding="async" />
                                         <span>Extra Stout</span>
                                     </button>
                                     <button class="beer-puzzle-choice" type="button" data-puzzle-choice="4"
                                         aria-pressed="false">
-                                        <img src="./images/img_7.png" alt="" />
+                                        <img data-puzzle-file="img5.png" alt="" decoding="async" />
                                         <span>Angkor Can</span>
                                     </button>
                                 </div>
@@ -977,11 +1004,11 @@
     <script>
         (function () {
             const puzzleImages = [
-                { src: './images/img_3.png', name: 'Angkor Classic', crop: [28, 25, 170, 536] },
-                { src: './images/img_4.png', name: 'Angkor Sky', crop: [39, 4, 272, 554] },
-                { src: './images/img_5.png', name: 'Sky Can', crop: [59, 0, 300, 474] },
-                { src: './images/img_6.png', name: 'Extra Stout', crop: [50, 0, 262, 587] },
-                { src: './images/img_7.png', name: 'Angkor Can', crop: [74, 59, 279, 404] }
+                { file: 'img1.png', src: '', name: 'Angkor Classic', crop: [28, 25, 170, 536] },
+                { file: 'img2.png', src: '', name: 'Angkor Sky', crop: [39, 4, 272, 554] },
+                { file: 'img3.png', src: '', name: 'Sky Can', crop: [59, 0, 300, 474] },
+                { file: 'img4.png', src: '', name: 'Extra Stout', crop: [50, 0, 262, 587] },
+                { file: 'img5.png', src: '', name: 'Angkor Can', crop: [74, 59, 279, 404] }
             ];
             const choices = document.querySelectorAll('[data-puzzle-choice]');
             const board = document.querySelector('[data-puzzle-board]');
@@ -1075,17 +1102,29 @@
             let previewVisible = false;
             let pendingDrag = null;
             let activeDrag = null;
+            let renderId = 0;        // changes on every full redraw; stops old animations from acting
+            let clipCounter = 0;     // unique clip-path ids (duplicate ids are invalid)
+            let lastDragEnd = 0;     // ignore the "click" a browser fires right after a drag
+            const motionQuery = window.matchMedia
+                ? window.matchMedia('(prefers-reduced-motion: reduce)')
+                : { matches: false };
+
+            // SMOOTH: focus() normally scrolls the page to the element, which made the
+            // article jump under the ad. preventScroll keeps the page still.
+            function focusNoScroll(element) {
+                try { element.focus({ preventScroll: true }); } catch (e) { element.focus(); }
+            }
 
             function closeWinPopup() {
                 winPopup.hidden = true;
-                shuffleButton.focus();
+                focusNoScroll(shuffleButton);
             }
 
             function showWinPopup() {
                 winMessage.textContent = 'You completed ' + puzzleImages[selectedImage].name +
                     ' in ' + moves + (moves === 1 ? ' move. Great job!' : ' moves. Great job!');
                 winPopup.hidden = false;
-                winDismissButton.focus();
+                focusNoScroll(winDismissButton);
             }
 
             // FIX: board size and tray size depend on each other, so fit a few times
@@ -1138,9 +1177,16 @@
                 const outerPieceScale = (100 + margin * 2) / 100;
                 // FIX: all loose pieces fit in ONE row, so the tray stays short
                 // tray pieces = exactly the board piece size
-                tray.style.setProperty('--puzzle-piece-width', (cellWidth * outerPieceScale) + 'px');
-                tray.style.setProperty('--piece-ratio',
-                    String((100 + margin * 2) / (cellHeight + margin * 2)));
+                const pieceWidth = cellWidth * outerPieceScale;
+                const pieceRatio = (100 + margin * 2) / (cellHeight + margin * 2);
+                tray.style.setProperty('--puzzle-piece-width', pieceWidth + 'px');
+                tray.style.setProperty('--piece-ratio', String(pieceRatio));
+                // SMOOTH: the tray keeps its full 2-row height even when pieces leave it,
+                // so the board no longer jumps up / grows every time a piece is placed.
+                const trayGap = parseFloat(window.getComputedStyle(tray).rowGap) || 0;
+                const trayRows = Math.ceil((TILE_COUNT - STARTER_PIECES.length) / PIECES_PER_ROW);
+                tray.style.minHeight = Math.ceil(trayRows * pieceWidth / pieceRatio +
+                    (trayRows - 1) * trayGap) + 'px';
                 board.style.setProperty('--piece-margin-x', (margin / 100 * 100) + '%');
                 board.style.setProperty('--piece-margin-y', (margin / cellHeight * 100) + '%');
                 board.style.setProperty('--piece-outer-width', (100 + margin * 2) + '%');
@@ -1222,7 +1268,7 @@
                 const pieceBase = document.createElementNS(SVG_NS, 'path');
                 const image = document.createElementNS(SVG_NS, 'image');
                 const outline = document.createElementNS(SVG_NS, 'path');
-                const clipId = 'beer-puzzle-piece-' + selectedImage + '-' + pieceIndex;
+                const clipId = 'beer-puzzle-piece-' + selectedImage + '-' + pieceIndex + '-' + (++clipCounter);
                 const path = getPiecePath(pieceIndex, cellHeight);
 
                 svg.setAttribute('viewBox',
@@ -1274,13 +1320,16 @@
                 if (!selectedImageElement.naturalWidth || !selectedImageElement.naturalHeight) {
                     board.replaceChildren();
                     tray.replaceChildren();
-                    status.textContent = 'Loading ' + puzzleImages[selectedImage].name + ' picture...';
+                    status.textContent = selectedImageElement.dataset.failed
+                        ? 'Could not load ' + puzzleImages[selectedImage].name + '. Check the image address.'
+                        : 'Loading ' + puzzleImages[selectedImage].name + ' picture...';
                     return;
                 }
 
                 const imageSource = 'url("' + puzzleImages[selectedImage].src + '")';
                 board.style.setProperty('--puzzle-image', imageSource);
                 tray.style.setProperty('--puzzle-image', imageSource);
+                renderId += 1;
                 board.classList.toggle('is-previewing', previewVisible);
                 board.replaceChildren();
                 tray.replaceChildren();
@@ -1316,7 +1365,10 @@
                         (selectedPiece === pieceIndex ? ', selected' : ', drag or select to place'));
                     piece.setAttribute('aria-pressed', String(selectedPiece === pieceIndex));
                     piece.appendChild(createPieceImage(pieceIndex, false));
-                    piece.addEventListener('click', () => selectPiece(pieceIndex));
+                    piece.addEventListener('click', () => {
+                        if (performance.now() - lastDragEnd < 400) return; // was a drag, not a tap
+                        selectPiece(pieceIndex);
+                    });
                     piece.addEventListener('pointerdown', (event) => startDragging(event, piece, pieceIndex));
                     tray.appendChild(piece);
                 });
@@ -1336,17 +1388,40 @@
                 }
             }
 
-            function placePiece(pieceIndex, slotIndex) {
+            // SMOOTH: placing a piece now updates only that one space and removes only
+            // that one tray piece. Before, every placement rebuilt all 16 SVG pieces and
+            // re-measured the layout 4 times, which caused a visible stutter on phones.
+            function fillSlot(slotIndex, pop) {
+                const slot = board.querySelector('[data-puzzle-slot="' + slotIndex + '"]');
+                if (!slot) return;
+                slot.classList.add('is-filled');
+                slot.classList.remove('is-drop-target');
+                slot.disabled = true;
+                slot.setAttribute('aria-label', 'Space ' + (slotIndex + 1) + ', piece placed');
+                const pieceImage = createPieceImage(slotIndex, true, false);
+                if (pop) pieceImage.classList.add('is-new');
+                slot.replaceChildren(pieceImage);
+            }
+
+            function placePiece(pieceIndex, slotIndex, pop = true) {
                 if (pieceIndex !== slotIndex || placedPieces[slotIndex] !== null) {
                     status.textContent = 'That piece does not fit there. Try another space.';
-                    return;
+                    return false;
                 }
 
                 placedPieces[slotIndex] = pieceIndex;
                 selectedPiece = null;
                 moves += 1;
-                renderPuzzle();
+                fillSlot(slotIndex, pop);
+                const trayPiece = tray.querySelector('[data-puzzle-piece="' + pieceIndex + '"]');
+                if (trayPiece) trayPiece.remove();
+                tray.querySelectorAll('.is-selected').forEach((piece) => {
+                    piece.classList.remove('is-selected');
+                    piece.setAttribute('aria-pressed', 'false');
+                });
+                updateMoves();
                 finishPuzzle();
+                return true;
             }
 
             function placeSelectedPiece(slotIndex) {
@@ -1396,6 +1471,7 @@
 
             function startDragging(event, element, pieceIndex) {
                 if (event.button !== 0 || event.isPrimary === false) return;
+                if (pendingDrag || activeDrag) return; // one piece at a time
                 event.preventDefault();
                 const bounds = element.getBoundingClientRect();
                 pendingDrag = {
@@ -1404,36 +1480,50 @@
                     pointerId: event.pointerId,
                     startX: event.clientX,
                     startY: event.clientY,
-                    offsetX: event.clientX - bounds.left,
-                    offsetY: event.clientY - bounds.top
+                    left: bounds.left,
+                    top: bounds.top,
+                    width: bounds.width,
+                    height: bounds.height
                 };
                 element.setPointerCapture(event.pointerId);
             }
 
             // ---- Smooth drag for phones ----
-            // The piece is lifted once, then moved with transform (GPU, no layout),
-            // and at most once per screen frame.
+            // The piece is lifted once, then moved with transform only (GPU, no layout),
+            // at most once per screen frame. The board spaces are measured ONCE when the
+            // drag starts, so nothing in the frame loop forces the browser to re-layout
+            // (getBoundingClientRect / elementFromPoint every frame was the main stutter).
             let dragFrame = 0;
             let dragPoint = null;
+
+            function measureSlots() {
+                return Array.from(board.querySelectorAll('[data-puzzle-slot]'), (slot) => ({
+                    slot,
+                    index: Number(slot.dataset.puzzleSlot),
+                    rect: slot.getBoundingClientRect()
+                }));
+            }
 
             // The slot the piece would drop into. Uses the piece's CENTRE (not the
             // fingertip), and the correct slot gets a generous "magnet" area, so a
             // drop that is roughly right on a small phone screen still counts.
-            function findDropSlot(drag) {
-                const rect = drag.element.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
-                const home = board.querySelector('[data-puzzle-slot="' + drag.pieceIndex + '"]');
+            function findDropSlot(drag, x, y) {
+                const cx = drag.left + (x - drag.startX) + drag.width / 2;
+                const cy = drag.top + (y - drag.startY) + drag.height / 2;
+                const home = drag.slots[drag.pieceIndex];
                 if (home && placedPieces[drag.pieceIndex] === null) {
-                    const r = home.getBoundingClientRect();
+                    const r = home.rect;
                     const padX = r.width * 0.35;
                     const padY = r.height * 0.35;
                     if (cx > r.left - padX && cx < r.right + padX && cy > r.top - padY && cy < r.bottom + padY) {
-                        return home;
+                        return home.slot;
                     }
                 }
-                const hit = document.elementFromPoint(cx, cy);
-                return hit ? hit.closest('[data-puzzle-slot]') : null;
+                for (const item of drag.slots) {
+                    const r = item.rect;
+                    if (cx >= r.left && cx < r.right && cy >= r.top && cy < r.bottom) return item.slot;
+                }
+                return null;
             }
 
             function paintDrag() {
@@ -1442,7 +1532,7 @@
                 const dx = dragPoint.x - activeDrag.startX;
                 const dy = dragPoint.y - activeDrag.startY;
                 activeDrag.element.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(1.06)';
-                const target = findDropSlot(activeDrag);
+                const target = findDropSlot(activeDrag, dragPoint.x, dragPoint.y);
                 if (target !== activeDrag.target) {
                     if (activeDrag.target) activeDrag.target.classList.remove('is-drop-target');
                     if (target) target.classList.add('is-drop-target');
@@ -1452,21 +1542,56 @@
 
             function liftPiece(drag) {
                 const el = drag.element;
-                const bounds = el.getBoundingClientRect();
                 // an invisible box of the same size keeps the other pieces still
                 const placeholder = document.createElement('span');
                 placeholder.className = 'beer-puzzle-piece-placeholder';
-                placeholder.style.width = bounds.width + 'px';
-                placeholder.style.height = bounds.height + 'px';
+                placeholder.style.width = drag.width + 'px';
+                placeholder.style.height = drag.height + 'px';
                 el.after(placeholder);
+                drag.placeholder = placeholder;
                 el.classList.add('is-dragging');
                 el.style.position = 'fixed';
-                el.style.left = bounds.left + 'px';
-                el.style.top = bounds.top + 'px';
-                el.style.width = bounds.width + 'px';
-                el.style.height = bounds.height + 'px';
+                el.style.left = drag.left + 'px';
+                el.style.top = drag.top + 'px';
+                el.style.width = drag.width + 'px';
+                el.style.height = drag.height + 'px';
                 el.style.margin = '0';
+                el.style.transform = 'translate3d(0,0,0) scale(1.06)';
                 drag.target = null;
+                drag.slots = measureSlots();
+            }
+
+            // Glide the lifted piece to (dx, dy) from where it was lifted, then call done.
+            function glide(drag, dx, dy, duration, done) {
+                const el = drag.element;
+                const to = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(1)';
+                const from = el.style.transform || to;
+                el.style.transform = to;
+                if (motionQuery.matches || !el.animate) { done(); return; }
+                const animation = el.animate([{ transform: from }, { transform: to }],
+                    { duration, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+                let finished = false;
+                const finish = () => { if (!finished) { finished = true; done(); } };
+                animation.onfinish = finish;
+                animation.oncancel = finish;
+            }
+
+            // Put a lifted piece back into the tray (no redraw needed)
+            function restorePiece(drag) {
+                const el = drag.element;
+                el.classList.remove('is-dragging');
+                ['position', 'left', 'top', 'width', 'height', 'margin', 'transform']
+                    .forEach((prop) => el.style.removeProperty(prop));
+                if (drag.placeholder) drag.placeholder.remove();
+            }
+
+            function returnToTray(drag, message) {
+                const token = renderId;
+                status.textContent = message;
+                const home = drag.placeholder.getBoundingClientRect();
+                glide(drag, home.left - drag.left, home.top - drag.top, 220, () => {
+                    if (token === renderId) restorePiece(drag);
+                });
             }
 
             function moveDraggedPiece(event) {
@@ -1491,21 +1616,30 @@
                 }
                 if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
                 if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
-                dragPoint = { x: event.clientX, y: event.clientY };
-                paintDrag();
-                const dragged = activeDrag;
-                const slot = findDropSlot(dragged);
+                const drag = activeDrag;
                 activeDrag = null;
                 dragPoint = null;
+                lastDragEnd = performance.now();
+                if (drag.target) drag.target.classList.remove('is-drop-target');
 
-                if (slot) {
-                    const slotIndex = Number(slot.dataset.puzzleSlot);
-                    if (slotIndex === dragged.pieceIndex && navigator.vibrate) navigator.vibrate(15);
-                    placePiece(dragged.pieceIndex, slotIndex);
-                    if (slotIndex !== dragged.pieceIndex) renderPuzzle();
+                const slot = findDropSlot(drag, event.clientX, event.clientY);
+                const slotIndex = slot ? Number(slot.dataset.puzzleSlot) : -1;
+
+                if (slotIndex === drag.pieceIndex && placedPieces[slotIndex] === null) {
+                    // correct: glide exactly onto its space, then swap in the board piece
+                    if (navigator.vibrate) navigator.vibrate(15);
+                    const token = renderId;
+                    const guide = slot.querySelector('.beer-puzzle-piece-image') || slot;
+                    const r = guide.getBoundingClientRect();
+                    glide(drag, r.left - drag.left, r.top - drag.top, 140, () => {
+                        if (token !== renderId) return;
+                        if (drag.placeholder) drag.placeholder.remove();
+                        placePiece(drag.pieceIndex, slotIndex, false);
+                    });
+                } else if (slot) {
+                    returnToTray(drag, 'That piece does not fit there. Try another space.');
                 } else {
-                    renderPuzzle();
-                    status.textContent = 'Piece returned to the tray. Drop it on its matching space.';
+                    returnToTray(drag, 'Piece returned to the tray. Drop it on its matching space.');
                 }
             }
 
@@ -1516,12 +1650,13 @@
                 }
                 if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
                 if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
+                const drag = activeDrag;
                 activeDrag = null;
                 dragPoint = null;
-                renderPuzzle();
-                status.textContent = 'Drag cancelled. The piece is back in the tray.';
+                lastDragEnd = performance.now();
+                if (drag.target) drag.target.classList.remove('is-drop-target');
+                returnToTray(drag, 'Drag cancelled. The piece is back in the tray.');
             }
-
             choices.forEach((choice) => {
                 choice.addEventListener('click', () => {
                     selectedImage = Number(choice.dataset.puzzleChoice);
@@ -1548,14 +1683,14 @@
                     closeWinPopup();
                 } else if (event.key === 'Tab') {
                     event.preventDefault();
-                    winDismissButton.focus();
+                    focusNoScroll(winDismissButton);
                 }
             });
             previewButton.addEventListener('click', () => {
                 previewVisible = !previewVisible;
                 previewButton.setAttribute('aria-pressed', String(previewVisible));
                 previewButton.textContent = previewVisible ? 'Hide picture guide' : 'Show picture guide';
-                renderPuzzle();
+                board.classList.toggle('is-previewing', previewVisible); // no full redraw needed
                 status.textContent = previewVisible
                     ? 'Picture guide shown. Hide it any time for a challenge.'
                     : 'Guide hidden. Place pieces to reveal the picture.';
@@ -1563,15 +1698,64 @@
             choiceImages.forEach((image, index) => {
                 image.addEventListener('load', () => {
                     if (index !== selectedImage) return;
-                    fitPuzzleBoard();
-                    renderPuzzle();
-                });
-                image.addEventListener('error', () => {
-                    if (index === selectedImage) {
-                        status.textContent = 'Could not load ' + puzzleImages[index].name + '. Check that its image file exists.';
-                    }
+                    renderPuzzle(); // renderPuzzle already fits the board
                 });
             });
+
+            // ================================================================
+            // IMAGE LOADING (fix for "image not display")
+            // "./images/img1.png" is read relative to the PAGE that shows the ad.
+            // When the ad runs inside a publisher's site (Revive), that is the
+            // publisher's domain, so the file is not found. Now:
+            //  1. data-image-base on .beer-puzzle sets the full images folder address.
+            //  2. If that fails, the "images" folder next to this HTML is tried.
+            //  3. Images from another domain are first requested with CORS (so the
+            //     bottle edges can be measured automatically). If that server does not
+            //     allow CORS, the image is loaded again without it, so it STILL shows
+            //     (the typed crop numbers are then used instead).
+            // ================================================================
+            const puzzleSection = document.querySelector('.beer-puzzle');
+            const imageBases = [];
+            const configuredBase = (puzzleSection.getAttribute('data-image-base') || '').trim();
+            if (configuredBase) imageBases.push(configuredBase.replace(/\/?$/, '/'));
+            imageBases.push('./images/');
+
+            function imageAttempts(file) {
+                const attempts = [];
+                imageBases.forEach((base) => {
+                    let url;
+                    try { url = new URL(base + file, document.baseURI).href; } catch (e) { return; }
+                    const otherDomain = new URL(url).origin !== window.location.origin;
+                    if (otherDomain) attempts.push({ url, cors: true });
+                    attempts.push({ url, cors: false });
+                });
+                return attempts;
+            }
+
+            function loadChoiceImage(index) {
+                const img = choiceImages[index];
+                const attempts = imageAttempts(puzzleImages[index].file);
+                let next = 0;
+                function tryNext() {
+                    const attempt = attempts[next++];
+                    if (!attempt) {
+                        img.dataset.failed = 'true';
+                        if (index === selectedImage) {
+                            status.textContent = 'Could not load ' + puzzleImages[index].name +
+                                '. Check the data-image-base address and the file name ' +
+                                puzzleImages[index].file + '.';
+                        }
+                        if (window.console) console.warn('Puzzle image failed:', puzzleImages[index].file, attempts);
+                        return;
+                    }
+                    if (attempt.cors) img.crossOrigin = 'anonymous';
+                    else img.removeAttribute('crossorigin');
+                    puzzleImages[index].src = attempt.url; // the puzzle pieces use the same address
+                    img.src = attempt.url;
+                }
+                img.addEventListener('error', tryNext);
+                tryNext();
+            }
             // Phones fire "resize" every time the address bar slides in or out while
             // scrolling. Re-fit only when the width really changes (rotation).
             let fittedWidth = window.innerWidth;
@@ -1587,7 +1771,13 @@
             window.addEventListener('pointermove', moveDraggedPiece);
             window.addEventListener('pointerup', dropDraggedPiece);
             window.addEventListener('pointercancel', cancelDragging);
+            // if the page scrolls mid-drag (mouse wheel), re-measure the spaces once
+            window.addEventListener('scroll', () => {
+                if (activeDrag) activeDrag.slots = measureSlots();
+            }, { passive: true });
             shufflePuzzle();
+            // start loading the pictures (after all listeners are ready)
+            choiceImages.forEach((image, index) => loadChoiceImage(index));
         })();
     </script>
 
