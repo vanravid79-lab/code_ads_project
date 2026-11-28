@@ -1322,6 +1322,13 @@
                         selectPiece(pieceIndex);
                     });
                     piece.addEventListener('pointerdown', (event) => startDragging(event, piece, pieceIndex));
+                    // iPHONE FIX: Safari can ignore "touch-action: none" inside the sticky,
+                    // clip-path underlay and start scrolling the page instead of dragging.
+                    // Cancelling touchstart on the piece itself always stops that.
+                    // (This also stops the phone's "click", so taps are handled on pointerup.)
+                    piece.addEventListener('touchstart', (event) => {
+                        if (event.cancelable) event.preventDefault();
+                    }, { passive: false });
                     // block the phone's long-press menu on pieces
                     piece.addEventListener('contextmenu', (event) => event.preventDefault());
                     tray.appendChild(piece);
@@ -1572,7 +1579,13 @@
 
             function dropDraggedPiece(event) {
                 if (pendingDrag && event.pointerId === pendingDrag.pointerId) {
+                    const tapped = pendingDrag;
                     pendingDrag = null;
+                    // finger tap without moving = select the piece (touch gives no click now)
+                    if (event.pointerType !== 'mouse') {
+                        lastDragEnd = performance.now();
+                        selectPiece(tapped.pieceIndex);
+                    }
                     return;
                 }
                 if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
