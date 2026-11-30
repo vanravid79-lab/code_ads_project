@@ -154,6 +154,18 @@
             justify-content: center;
         }
 
+        /* --- ARTICLE TEXT THAT SCROLLS UP OVER THE PINNED PUZZLE --- */
+        .article-after {
+            position: relative;
+            z-index: 4;
+            /* above the puzzle (.underlay-clip is z-index 3) */
+            background: #fff;
+            margin: calc(var(--underlay-h) * -1) -24px 0;
+            /* pull it up over the puzzle */
+            padding: 24px 24px 0;
+            box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.25);
+        }
+
         .beer-puzzle {
             max-width: 500px;
             margin: 0 auto;
@@ -169,6 +181,8 @@
             user-select: none;
             -webkit-touch-callout: none;
             -webkit-tap-highlight-color: transparent;
+            /* swiping on the puzzle (outside loose pieces) scrolls the page */
+            touch-action: pan-y;
         }
 
         .beer-puzzle button {
@@ -668,6 +682,11 @@
                 box-sizing: border-box;
                 max-width: 500px;
             }
+
+            .article-after {
+                margin: calc(var(--underlay-h) * -1) -16px 0;
+                padding: 24px 16px 0;
+            }
         }
 
         /* keep all puzzle text white (the article rules made it dark) */
@@ -810,6 +829,8 @@
             color: #777;
             font-size: 14px;
             background-color: #ffffff;
+            position: relative;
+            z-index: 4;
         }
     </style>
 </head>
@@ -934,27 +955,30 @@
                 </div>
             </div>
 
-            <p>
-                លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ
-                ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ
-                និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។ នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព
-                និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។
-            </p>
+            <!-- Everything below scrolls UP OVER the pinned puzzle -->
+            <div class="article-after">
+                <p>
+                    លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ
+                    ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ
+                    និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។ នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព
+                    និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។
+                </p>
 
-            <p>
-                ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
-                និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
-                កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។
-            </p>
+                <p>
+                    ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
+                    និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+                    កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។
+                </p>
 
-            <p>
-                គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
-                ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
-                និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។
-            </p>
+                <p>
+                    គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+                    ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+                    និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។
+                </p>
 
-            <div class="sknteam_image">
-                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Khmer Daily News" />
+                <div class="sknteam_image">
+                    <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Khmer Daily News" />
+                </div>
             </div>
         </main>
 
@@ -1723,6 +1747,7 @@
                         if (window.console) console.warn('Puzzle image failed:', puzzleImages[index].file, attempts);
                         return;
                     }
+
                     if (attempt.cors) img.crossOrigin = 'anonymous';
                     else img.removeAttribute('crossorigin');
                     puzzleImages[index].src = attempt.url;
@@ -1758,6 +1783,7 @@
             shufflePuzzle();
             choiceImages.forEach((image, index) => loadChoiceImage(index));
         })();
+
     </script>
 
 </body>
