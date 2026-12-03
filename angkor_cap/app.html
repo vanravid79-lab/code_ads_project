@@ -26,6 +26,8 @@
             --page-w: 800px;
             --ad-bg: #000;
             --font: 'Kantumruy Pro', Arial, sans-serif;
+            --ad-gold: #f6c544;
+            --ad-gold-deep: #d99a0b;
         }
 
         * {
@@ -105,6 +107,34 @@
         }
 
         /* =========================================================
+           AD AWARENESS: labels above / below the ad slot
+           Tells readers clearly "this is an ad" and "you can play with it"
+        ========================================================= */
+        .ad-edge-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 30px 0 -22px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #9a9a9a;
+        }
+
+        .ad-edge-label::before,
+        .ad-edge-label::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e3e3e3;
+        }
+
+        .ad-edge-label.is-bottom {
+            margin: -22px 0 30px;
+        }
+
+        /* =========================================================
            AD SLOT (underlay effect)
            The ad stays still (sticky) while the page scrolls over it
            and is only visible through this slot.
@@ -154,6 +184,84 @@
             object-position: center center;
         }
 
+        /* ---------- In-ad badges (stay pinned while ad is visible) ---------- */
+        .ad-badges {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            z-index: 9;
+            pointer-events: none;
+        }
+
+        .ad-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px 6px 10px;
+            border-radius: 999px;
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: clamp(11px, 2.9cqw, 13px);
+            line-height: 1.2;
+            color: #fff;
+            background: rgba(0, 0, 0, .55);
+            border: 1px solid rgba(255, 255, 255, .28);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            white-space: nowrap;
+        }
+
+        .ad-badge .dot {
+            position: relative;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--ad-gold);
+            flex: none;
+        }
+
+        .ad-badge .dot::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: var(--ad-gold);
+            animation: dotPing 1.6s ease-out infinite;
+        }
+
+        .ad-badge .sep {
+            opacity: .45;
+            font-weight: 400;
+        }
+
+        .ad-badge.age {
+            padding: 6px 10px;
+            color: #111;
+            background: rgba(255, 255, 255, .88);
+            border-color: transparent;
+        }
+
+        .ad-disclaimer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 14px;
+            text-align: center;
+            z-index: 9;
+            pointer-events: none;
+            font-family: var(--font);
+            font-size: clamp(10px, 2.7cqw, 12px);
+            font-weight: 600;
+            letter-spacing: .04em;
+            color: rgba(255, 255, 255, .78);
+            text-shadow: 0 1px 6px rgba(0, 0, 0, .7);
+        }
+
         /* Bottle wrapper floats smoothly and accepts touch/tap */
         .ad-bottle-wrap {
             position: absolute;
@@ -168,6 +276,210 @@
             -webkit-tap-highlight-color: transparent;
             animation: adFloat 1.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
             will-change: transform;
+        }
+
+        /* Golden spotlight behind the bottle: "this object is alive, touch me" */
+        .ad-glow {
+            position: absolute;
+            left: 50%;
+            top: 45%;
+            width: 190%;
+            aspect-ratio: 1;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(246, 197, 68, .42) 0%, rgba(246, 197, 68, .14) 38%, rgba(246, 197, 68, 0) 68%);
+            pointer-events: none;
+            z-index: -1;
+            animation: glowPulse 2.2s ease-in-out infinite;
+            transition: opacity .6s ease;
+        }
+
+        .ad-bottle-wrap.is-opened .ad-glow {
+            opacity: .35;
+            animation: none;
+        }
+
+        /* =========================================================
+           ATTRACTION LAYER
+        ========================================================= */
+        /* Slowly rotating golden light rays behind the bottle */
+        .ad-rays {
+            position: absolute;
+            left: 50%;
+            top: 45%;
+            width: 320%;
+            aspect-ratio: 1;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -2;
+            background: repeating-conic-gradient(from 0deg,
+                    rgba(255, 214, 110, .22) 0deg 5deg,
+                    rgba(255, 214, 110, 0) 5deg 15deg);
+            -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .55) 28%, transparent 66%);
+            mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .55) 28%, transparent 66%);
+            opacity: .75;
+            animation: raysSpin 40s linear infinite;
+            transition: opacity .6s ease;
+        }
+
+        .ad-bottle-wrap.is-opened .ad-rays {
+            opacity: 1;
+        }
+
+        /* Light shine sweeping across the glass (masked to the bottle shape) */
+        .bottle-shine {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+            -webkit-mask-image: url("./images/Angkor_lager_330ml(new).png");
+            mask-image: url("./images/Angkor_lager_330ml(new).png");
+            -webkit-mask-size: 100% 100%;
+            mask-size: 100% 100%;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .6) 48%, rgba(255, 255, 255, 0) 58%);
+            background-size: 260% 100%;
+            background-position: 160% 0;
+            animation: shineSweep 3.6s ease-in-out infinite;
+            transition: opacity .2s ease;
+        }
+
+        .ad-bottle-wrap.is-opened .bottle-shine,
+        .ad-bottle-wrap.is-nudging .bottle-shine,
+        .ad-bottle-wrap.is-dragging .bottle-shine {
+            opacity: 0;
+        }
+
+        /* Floating gold sparkles over the background, and confetti on top */
+        .ad-sparkle,
+        .ad-confetti {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .ad-sparkle {
+            z-index: 1;
+        }
+
+        .ad-confetti {
+            z-index: 10;
+        }
+
+        /* Sound toggle in the badge row */
+        .ad-badge-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ad-sound {
+            pointer-events: auto;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: inline-grid;
+            place-items: center;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 15px;
+            line-height: 1;
+            background: rgba(0, 0, 0, .55);
+            border: 1px solid rgba(255, 255, 255, .28);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            color: #fff;
+        }
+
+        .ad-sound:focus-visible {
+            outline: 2px solid var(--ad-gold);
+            outline-offset: 2px;
+        }
+
+        /* After-open call-to-action row */
+        .ad-cta {
+            position: absolute;
+            left: 50%;
+            bottom: 52px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            width: 92%;
+            z-index: 11;
+            transform: translate3d(-50%, 20px, 0);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .45s ease, transform .55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ad-cta.is-shown {
+            opacity: 1;
+            transform: translate3d(-50%, 0, 0);
+            pointer-events: auto;
+        }
+
+        .ad-cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: clamp(13px, 3.4cqw, 15px);
+            line-height: 1.3;
+            white-space: nowrap;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .ad-cta-btn:active {
+            transform: scale(.96);
+        }
+
+        .ad-cta-btn.primary {
+            color: #1a1200;
+            border: 1px solid rgba(255, 255, 255, .7);
+            background: linear-gradient(180deg, #ffe08a 0%, var(--ad-gold) 45%, var(--ad-gold-deep) 100%);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+            animation: ctaGlow 1.8s ease-out infinite;
+        }
+
+        .ad-cta-btn.ghost {
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, .45);
+            background: rgba(0, 0, 0, .45);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+        }
+
+        .ad-cta-btn:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
+        }
+
+        @keyframes raysSpin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @keyframes shineSweep {
+
+            0%,
+            55% {
+                background-position: 160% 0;
+            }
+
+            100% {
+                background-position: -60% 0;
+            }
         }
 
         .underlay-fixed .ad-overlay {
@@ -188,6 +500,12 @@
 
         .ad-bottle-wrap.is-dragging .ad-overlay {
             transition: opacity 0.2s ease;
+        }
+
+        /* Periodic "wiggle" nudge while the bottle is still closed */
+        .ad-bottle-wrap.is-nudging:not(.is-opened):not(.is-dragging) .ad-overlay-closed {
+            animation: bottleWiggle 0.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            transform-origin: 50% 90%;
         }
 
         /* Pre-decoded opened bottle hidden until touched */
@@ -359,7 +677,7 @@
             left: 50%;
             top: 25%;
             width: 340%;
-            height: 200%;
+            height: 220%;
             transform: translate(-50%, -50%);
             pointer-events: none;
             z-index: 4;
@@ -381,6 +699,12 @@
             touch-action: none;
             -webkit-tap-highlight-color: transparent;
             z-index: 7;
+        }
+
+        .cap-hotspot:focus-visible {
+            outline: 3px solid var(--ad-gold);
+            outline-offset: 4px;
+            border-radius: 50%;
         }
 
         /* "Tap to open" hint on the cap */
@@ -413,9 +737,9 @@
             top: 42%;
             width: 80%;
             aspect-ratio: 1;
-            border: 2px solid rgba(255, 255, 255, .9);
+            border: 2px solid rgba(246, 197, 68, .95);
             border-radius: 50%;
-            box-shadow: 0 0 12px rgba(255, 255, 255, .35);
+            box-shadow: 0 0 14px rgba(246, 197, 68, .55);
             opacity: 0;
             transform: translate(-50%, -50%) scale(.6);
             animation: pryRing 1.8s ease-out infinite;
@@ -439,24 +763,49 @@
             animation: pryTap 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
         }
 
+        /* Gold call-to-action pill above the cap */
         .pry-label {
             position: absolute;
             bottom: 100%;
             left: 50%;
             transform: translate(-50%, -10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             white-space: nowrap;
             font-family: var(--font);
-            font-weight: 700;
-            font-size: clamp(13px, 3.6cqw, 17px);
-            color: #fff;
-            padding: 6px 16px;
+            color: #1a1200;
+            padding: 7px 18px 8px;
             border-radius: 999px;
-            background: rgba(0, 0, 0, .5);
-            border: 1px solid rgba(255, 255, 255, .4);
-            -webkit-backdrop-filter: blur(6px);
-            backdrop-filter: blur(6px);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
-            animation: pryBob 1.8s ease-in-out infinite;
+            background: linear-gradient(180deg, #ffe08a 0%, var(--ad-gold) 45%, var(--ad-gold-deep) 100%);
+            border: 1px solid rgba(255, 255, 255, .7);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 0 rgba(246, 197, 68, .6);
+            animation: pryBob 1.8s ease-in-out infinite, ctaGlow 1.8s ease-out infinite;
+        }
+
+        .pry-label .l-km {
+            font-weight: 800;
+            font-size: clamp(14px, 3.9cqw, 18px);
+            line-height: 1.35;
+        }
+
+        .pry-label .l-en {
+            font-weight: 700;
+            font-size: clamp(9px, 2.3cqw, 11px);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            opacity: .75;
+        }
+
+        /* little arrow pointing down to the cap */
+        .pry-label::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 7px solid transparent;
+            border-top-color: var(--ad-gold-deep);
         }
 
         @keyframes pryRing {
@@ -513,6 +862,70 @@
             }
         }
 
+        @keyframes ctaGlow {
+            0% {
+                box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 0 rgba(246, 197, 68, .6);
+            }
+
+            100% {
+                box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 14px rgba(246, 197, 68, 0);
+            }
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                opacity: .65;
+                transform: translate(-50%, -50%) scale(.92);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.06);
+            }
+        }
+
+        @keyframes dotPing {
+            0% {
+                opacity: .8;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(2.6);
+            }
+        }
+
+        @keyframes bottleWiggle {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            15% {
+                transform: rotate(-6deg);
+            }
+
+            30% {
+                transform: rotate(5deg);
+            }
+
+            45% {
+                transform: rotate(-4deg);
+            }
+
+            60% {
+                transform: rotate(3deg);
+            }
+
+            75% {
+                transform: rotate(-1.5deg);
+            }
+        }
+
         @keyframes adFloat {
             from {
                 transform: translate3d(-50%, -50%, 0);
@@ -555,8 +968,20 @@
             .ad-bottle-wrap,
             .popped-cap.is-popped,
             .pry-hand,
-            .pry-label {
+            .pry-label,
+            .ad-glow,
+            .ad-badge .dot::after,
+            .ad-rays,
+            .ad-cta-btn.primary {
                 animation: none;
+            }
+
+            .bottle-shine {
+                display: none;
+            }
+
+            .ad-bottle-wrap.is-nudging .ad-overlay-closed {
+                animation: none !important;
             }
 
             .pry-ring {
@@ -604,6 +1029,12 @@
 
             .underlay-slot {
                 margin: 30px -12px;
+            }
+
+            .ad-badges {
+                top: 10px;
+                left: 10px;
+                right: 10px;
             }
 
             .underlay-fixed .ad-bg {
@@ -656,13 +1087,28 @@
             </p>
 
             <!-- ================= ADVERTISEMENT ================= -->
-            <div class="underlay-slot" id="dxSlot">
+            <div class="ad-edge-label" aria-hidden="true">ពាណិជ្ជកម្ម · Advertisement</div>
+
+            <div class="underlay-slot" id="dxSlot" role="region" aria-label="Advertisement (interactive)">
                 <div class="underlay-track">
                     <div class="underlay-fixed" id="dxAd">
 
                         <div>
 
                             <img class="ad-bg" src="./images/ank-bg3.png" alt="Advertisement">
+
+                            <!-- Floating gold sparkles -->
+                            <canvas class="ad-sparkle" id="adSparkle" aria-hidden="true"></canvas>
+
+                            <!-- Awareness badges: "Interactive ad" + age notice (edit text here) -->
+                            <div class="ad-badges">
+
+                                <span class="ad-badge-group">
+                                    <button class="ad-sound" id="adSound" type="button" aria-pressed="true"
+                                        aria-label="Sound on">🔊</button>
+                                    <span class="ad-badge age">18+</span>
+                                </span>
+                            </div>
 
                             <!-- Quote popup (edit the text here) -->
                             <div class="ad-quote" id="adQuote" aria-live="polite">
@@ -672,8 +1118,12 @@
                             </div>
                             <div style="margin-top: 12rem;" class="ad-bottle-wrap" id="bottleWrap">
 
+                                <span class="ad-rays" aria-hidden="true"></span>
+                                <span class="ad-glow" aria-hidden="true"></span>
+
                                 <img class="ad-overlay ad-overlay-closed" id="bottleImg"
                                     src="./images/Angkor_lager_330ml(new).png" alt="Angkor Lager 330ml">
+                                <span class="bottle-shine" aria-hidden="true"></span>
                                 <img class="ad-overlay ad-overlay-open" id="bottleOpenedImg"
                                     src="./images/Gemini_Generated_Image_annlpwannlpwannl-removebg-preview.png"
                                     alt="Angkor Lager Opened">
@@ -685,7 +1135,10 @@
 
                                 <!-- "Tap to open" hint (edit label text here) -->
                                 <div class="pry-hint" id="pryHint" aria-hidden="true">
-                                    <span class="pry-label">ចុចគម្របដើម្បីគាស់</span>
+                                    <span class="pry-label">
+                                        <span class="l-km">ចុចគម្របដើម្បីគាស់</span>
+                                        <span class="l-en">Tap the cap</span>
+                                    </span>
                                     <span class="pry-ring"></span>
                                     <span class="pry-ring r2"></span>
                                     <svg class="pry-hand" viewBox="0 0 24 24" fill="#fff">
@@ -694,10 +1147,30 @@
                                     </svg>
                                 </div>
                             </div>
+
+                            <!-- Confetti burst when the cap pops -->
+                            <canvas class="ad-confetti" id="adConfetti" aria-hidden="true"></canvas>
+
+                            <!-- Buttons shown after opening (put the brand's link in href) -->
+                            <div class="ad-cta" id="adCta">
+                                <a class="ad-cta-btn primary" href="#" target="_blank"
+                                    rel="noopener sponsored">ស្វែងយល់បន្ថែម · Learn more</a>
+                                <button class="ad-cta-btn ghost" id="adReplay" type="button"><svg width="15" height="15"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 12a9 9 0 1 0 3-6.7" />
+                                        <path d="M3 3v6h6" />
+                                    </svg>គាស់ម្ដងទៀត</button>
+                            </div>
+
+                            <!-- Responsible-drinking notice (edit text here) -->
+                            <div class="ad-disclaimer">សូមផឹកដោយការទទួលខុសត្រូវ · Please drink responsibly</div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <div class="ad-edge-label is-bottom" aria-hidden="true">បន្តអានអត្ថបទ · Continue reading</div>
             <!-- ================================================== -->
 
             <p>
@@ -737,10 +1210,6 @@
             var adQuote = document.getElementById("adQuote");
             var pryHint = document.getElementById("pryHint");
 
-            // Show the "tap to open" hint shortly after the page loads
-            setTimeout(function () {
-                if (!bottleWrap.classList.contains("is-opened")) pryHint.classList.add("is-ready");
-            }, 900);
             var quoteTimer = null;
             var splashCanvas = document.getElementById("beerSplash");
             var splashCtx = splashCanvas.getContext("2d");
@@ -758,6 +1227,42 @@
 
             var reduceMotion = window.matchMedia &&
                 window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            /* =====================================================
+               AWARENESS CUES
+               - "Tap the cap" hint appears when the ad scrolls into view
+               - Bottle gives a small wiggle every few seconds until opened
+            ===================================================== */
+            var hintShown = false;
+            var nudgeTimer = null;
+
+            function showHint() {
+                if (hintShown || bottleWrap.classList.contains("is-opened")) return;
+                hintShown = true;
+                setTimeout(function () {
+                    if (!bottleWrap.classList.contains("is-opened")) pryHint.classList.add("is-ready");
+                }, 500);
+            }
+
+            function nudgeOnce() {
+                if (bottleWrap.classList.contains("is-opened") || isTracking) return;
+                bottleWrap.classList.remove("is-nudging");
+                void bottleImg.offsetWidth;
+                bottleWrap.classList.add("is-nudging");
+                setTimeout(function () { bottleWrap.classList.remove("is-nudging"); }, 850);
+            }
+
+            function startNudging() {
+                if (reduceMotion || nudgeTimer || bottleWrap.classList.contains("is-opened")) return;
+                setTimeout(nudgeOnce, 1200);
+                nudgeTimer = setInterval(nudgeOnce, 3800);
+            }
+
+            function stopNudging() {
+                clearInterval(nudgeTimer);
+                nudgeTimer = null;
+                bottleWrap.classList.remove("is-nudging");
+            }
 
             /* =====================================================
                ICE-COLD BOTTLE
@@ -810,6 +1315,201 @@
                 x.fillStyle = g;
                 x.fillRect(0, 0, n, n);
             });
+
+            /* =====================================================
+               ATTRACTION LAYER
+               1. Gold sparkles drifting up behind the bottle
+               2. Confetti burst when the cap pops
+               3. Pop + fizz sound (only after a tap, can be muted)
+               4. Learn more / open again buttons
+            ===================================================== */
+            var glowSprite = makeSprite(64, function (x, n) {
+                var g = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+                g.addColorStop(0, "rgba(255, 250, 225, 1)");
+                g.addColorStop(0.18, "rgba(255, 218, 120, 0.85)");
+                g.addColorStop(0.5, "rgba(246, 180, 40, 0.22)");
+                g.addColorStop(1, "rgba(246, 180, 40, 0)");
+                x.fillStyle = g;
+                x.fillRect(0, 0, n, n);
+            });
+
+            var sparkCanvas = document.getElementById("adSparkle");
+            var sctx = sparkCanvas.getContext("2d");
+            var sparks = [], sW = 0, sH = 0, sparkRaf = null;
+
+            function sizeSparks() {
+                var r = sparkCanvas.getBoundingClientRect();
+                if (!r.width || !r.height) return false;
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                sW = r.width; sH = r.height;
+                sparkCanvas.width = Math.round(sW * dpr);
+                sparkCanvas.height = Math.round(sH * dpr);
+                sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                return true;
+            }
+
+            function newSpark(anywhere) {
+                return {
+                    x: Math.random() * sW,
+                    y: anywhere ? Math.random() * sH : sH + 10,
+                    r: 1 + Math.random() * 2.4,
+                    vy: 0.25 + Math.random() * 0.6,
+                    drift: Math.random() * Math.PI * 2,
+                    tw: Math.random() * Math.PI * 2,
+                    tws: 0.03 + Math.random() * 0.06
+                };
+            }
+
+            function sparkLoop() {
+                if (!sW && !sizeSparks()) { sparkRaf = null; return; }
+                if (!sparks.length) for (var i = 0; i < 45; i++) sparks.push(newSpark(true));
+                var boost = 1;
+                sctx.clearRect(0, 0, sW, sH);
+                sctx.globalCompositeOperation = "lighter";
+                for (var k = 0; k < sparks.length; k++) {
+                    var s = sparks[k];
+                    s.y -= s.vy * boost;
+                    s.drift += 0.02;
+                    s.x += Math.sin(s.drift) * 0.3;
+                    s.tw += s.tws;
+                    if (s.y < -10) { sparks[k] = newSpark(false); continue; }
+                    sctx.globalAlpha = 0.2 + 0.6 * (0.5 + 0.5 * Math.sin(s.tw));
+                    var size = s.r * 6;
+                    sctx.drawImage(glowSprite, s.x - size / 2, s.y - size / 2, size, size);
+                }
+                sctx.globalAlpha = 1;
+                sctx.globalCompositeOperation = "source-over";
+                sparkRaf = condVisible ? requestAnimationFrame(sparkLoop) : null;
+            }
+
+            function startSparks() {
+                if (reduceMotion || sparkRaf) return;
+                sparkRaf = requestAnimationFrame(sparkLoop);
+            }
+
+            // Confetti
+            var confCanvas = document.getElementById("adConfetti");
+            var confCtx = confCanvas.getContext("2d");
+            var confetti = [], confRaf = null, confLast = 0, confW = 0, confH = 0;
+            var CONF_COLORS = ["#f6c544", "#ffe08a", "#d99a0b", "#ffffff", "#c8102e"];
+
+            function burstConfetti() {
+                if (reduceMotion) return;
+                var r = confCanvas.getBoundingClientRect();
+                if (!r.width || !r.height) return;
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                confW = r.width; confH = r.height;
+                confCanvas.width = Math.round(confW * dpr);
+                confCanvas.height = Math.round(confH * dpr);
+                confCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                var h = capHotspot.getBoundingClientRect();
+                var ox = h.left + h.width / 2 - r.left;
+                var oy = h.top + h.height / 2 - r.top;
+                for (var i = 0; i < 90; i++) {
+                    var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+                    var sp = 6 + Math.random() * 10;
+                    confetti.push({
+                        x: ox, y: oy,
+                        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                        w: 5 + Math.random() * 6, h: 3 + Math.random() * 4,
+                        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4,
+                        flip: Math.random() * 6.28, vf: 0.1 + Math.random() * 0.2,
+                        c: CONF_COLORS[(Math.random() * CONF_COLORS.length) | 0],
+                        life: 0, max: 110 + Math.random() * 60
+                    });
+                }
+                if (!confRaf) { confLast = 0; confRaf = requestAnimationFrame(confFrame); }
+            }
+
+            function confFrame(now) {
+                var dt = confLast ? Math.min(2, (now - confLast) / 16.67) : 1;
+                confLast = now;
+                confCtx.clearRect(0, 0, confW, confH);
+                for (var i = confetti.length - 1; i >= 0; i--) {
+                    var p = confetti[i];
+                    p.life += dt;
+                    p.vx *= Math.pow(0.97, dt);
+                    p.vy = p.vy * Math.pow(0.97, dt) + 0.32 * dt;
+                    p.x += p.vx * dt + Math.sin(p.flip) * 0.4;
+                    p.y += p.vy * dt;
+                    p.rot += p.vr * dt;
+                    p.flip += p.vf * dt;
+                    if (p.life > p.max || p.y > confH + 20) { confetti.splice(i, 1); continue; }
+                    var t = p.life / p.max;
+                    confCtx.globalAlpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
+                    confCtx.save();
+                    confCtx.translate(p.x, p.y);
+                    confCtx.rotate(p.rot);
+                    confCtx.scale(1, Math.cos(p.flip));
+                    confCtx.fillStyle = p.c;
+                    confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    confCtx.restore();
+                }
+                confCtx.globalAlpha = 1;
+                if (confetti.length) {
+                    confRaf = requestAnimationFrame(confFrame);
+                } else {
+                    confRaf = null;
+                }
+            }
+
+            // Pop + fizz sound, made in the browser (no audio file needed)
+            var soundOn = true;
+            var audioCtx = null;
+            var soundBtn = document.getElementById("adSound");
+
+            soundBtn.addEventListener("click", function () {
+                soundOn = !soundOn;
+                soundBtn.textContent = soundOn ? "🔊" : "🔇";
+                soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+                soundBtn.setAttribute("aria-label", soundOn ? "Sound on" : "Sound off");
+            });
+
+            function playPop() {
+                if (!soundOn) return;
+                try {
+                    var AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return;
+                    audioCtx = audioCtx || new AC();
+                    var ctx = audioCtx;
+                    if (ctx.state === "suspended") ctx.resume();
+                    var t = ctx.currentTime;
+
+                    // "pop"
+                    var o = ctx.createOscillator();
+                    var g = ctx.createGain();
+                    o.type = "sine";
+                    o.frequency.setValueAtTime(900, t);
+                    o.frequency.exponentialRampToValueAtTime(140, t + 0.08);
+                    g.gain.setValueAtTime(0.0001, t);
+                    g.gain.exponentialRampToValueAtTime(0.35, t + 0.005);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+                    o.connect(g);
+                    g.connect(ctx.destination);
+                    o.start(t);
+                    o.stop(t + 0.15);
+
+                    // "pssst" fizz
+                    var len = Math.floor(ctx.sampleRate * 0.9);
+                    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                    var d = buf.getChannelData(0);
+                    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+                    var src = ctx.createBufferSource();
+                    src.buffer = buf;
+                    var f = ctx.createBiquadFilter();
+                    f.type = "highpass";
+                    f.frequency.value = 3500;
+                    var ng = ctx.createGain();
+                    ng.gain.setValueAtTime(0.0001, t + 0.03);
+                    ng.gain.exponentialRampToValueAtTime(0.12, t + 0.06);
+                    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+                    src.connect(f);
+                    f.connect(ng);
+                    ng.connect(ctx.destination);
+                    src.start(t + 0.03);
+                } catch (err) { }
+            }
 
             function activeBottle() {
                 return bottleWrap.classList.contains("is-opened") ? bottleOpenedImg : bottleImg;
@@ -936,11 +1636,21 @@
             if ("IntersectionObserver" in window) {
                 new IntersectionObserver(function (entries) {
                     condVisible = entries[0].isIntersecting;
-                    if (condVisible) startCondensation();
-                }).observe(document.getElementById("dxSlot"));
+                    if (condVisible) {
+                        startCondensation();
+                        startSparks();
+                        showHint();
+                        startNudging();
+                    } else {
+                        stopNudging();
+                    }
+                }, { threshold: 0.25 }).observe(document.getElementById("dxSlot"));
             } else {
                 condVisible = true;
                 startCondensation();
+                startSparks();
+                showHint();
+                startNudging();
             }
             bottleImg.addEventListener("load", function () { cW = 0; startCondensation(); });
             bottleOpenedImg.addEventListener("load", startCondensation);
@@ -966,15 +1676,42 @@
                 return {
                     x: hRect.left + hRect.width * 0.5 - cRect.left,
                     y: hRect.top + hRect.height * 0.62 - cRect.top,
+                    rim: hRect.width * 0.36,
                     scale: Math.max(0.75, Math.min(1.4, hRect.width / 55))
                 };
+            }
+
+            /* ---------- REAL-LIFE OPENING: cold vapour + a few tiny droplets ---------- */
+            // Tiny glinting mist droplet
+            var sparkDot = makeSprite(32, function (x, n) {
+                var g = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+                g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+                g.addColorStop(0.35, "rgba(235, 245, 255, 0.6)");
+                g.addColorStop(1, "rgba(235, 245, 255, 0)");
+                x.fillStyle = g;
+                x.fillRect(0, 0, n, n);
+            });
+
+            function addDrop(x, y, angle, speed, r, sprite) {
+                particles.push({
+                    kind: "spray",
+                    x: x, y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    r: r,
+                    sprite: sprite,
+                    drag: 0.95,
+                    g: 0.12,
+                    life: 0,
+                    maxLife: 45 + Math.random() * 25
+                });
             }
 
             var emitUntil = 0, emitStart = 0, lastEmit = 0;
 
             function addWisp(em, power) {
                 var a = -Math.PI / 2 + (Math.random() - 0.5) * (0.25 + (1 - power) * 0.6);
-                var s = (3 + power * 6 + Math.random() * 1.5) * em.scale;
+                var s = (2 + power * 4 + Math.random() * 1.2) * em.scale;
                 particles.push({
                     kind: "wisp",
                     x: em.x + (Math.random() - 0.5) * 4 * em.scale,
@@ -983,7 +1720,7 @@
                     vy: Math.sin(a) * s,
                     r: (2.5 + Math.random() * 2.5) * em.scale,
                     grow: (0.18 + Math.random() * 0.22) * em.scale,
-                    alpha: (0.045 + Math.random() * 0.04) * (0.6 + power * 0.6),
+                    alpha: (0.06 + Math.random() * 0.05) * (0.6 + power * 0.6),
                     swirl: (Math.random() - 0.5) * 0.12 * em.scale,
                     freq: 0.06 + Math.random() * 0.06,
                     phase: Math.random() * Math.PI * 2,
@@ -1012,11 +1749,12 @@
                 var dt = lastTime ? Math.min(2, (now - lastTime) / 16.67) : 1;
                 lastTime = now;
 
+                // keep spraying off the rim for a moment, and trail the flying cap
                 if (now < emitUntil && now - lastEmit > 16) {
                     lastEmit = now;
                     var power = 1 - (now - emitStart) / (emitUntil - emitStart);
                     var em = getEmitter();
-                    var n = 3 + Math.round(power * 5);
+                    var n = 1 + Math.round(power * 3);
                     for (var k = 0; k < n; k++) addWisp(em, power);
                 }
 
@@ -1035,24 +1773,20 @@
                         p.x += p.vx * dt;
                         p.y += p.vy * dt;
                         p.r += p.grow * dt * (1 - t * 0.6);
-                        var a = p.alpha * (t < 0.12 ? t / 0.12 : Math.pow(1 - (t - 0.12) / 0.88, 1.6));
-                        if (a <= 0.003) continue;
+                        var wa = p.alpha * (t < 0.12 ? t / 0.12 : Math.pow(1 - (t - 0.12) / 0.88, 1.6));
+                        if (wa <= 0.003) continue;
                         splashCtx.globalCompositeOperation = "lighter";
-                        splashCtx.globalAlpha = a;
+                        splashCtx.globalAlpha = wa;
                         splashCtx.drawImage(mistSprite, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
                     } else {
-                        p.vx *= Math.pow(0.99, dt);
-                        p.vy = p.vy * Math.pow(0.99, dt) + p.g * dt;
+                        p.vx *= Math.pow(p.drag, dt);
+                        p.vy = p.vy * Math.pow(p.drag, dt) + p.g * dt;
                         p.x += p.vx * dt;
                         p.y += p.vy * dt;
-                        var stretch = Math.min(2, 1 + Math.hypot(p.vx, p.vy) * 0.08);
-                        splashCtx.globalCompositeOperation = "source-over";
-                        splashCtx.globalAlpha = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
-                        splashCtx.save();
-                        splashCtx.translate(p.x, p.y);
-                        splashCtx.rotate(Math.atan2(p.vy, p.vx) - Math.PI / 2);
-                        splashCtx.drawImage(beadSprite, -p.r, -p.r * stretch, p.r * 2, p.r * 2 * stretch);
-                        splashCtx.restore();
+                        splashCtx.globalAlpha = t < 0.05 ? t / 0.05 : (t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35);
+                        var sz = p.r * 2.6;
+                        splashCtx.globalCompositeOperation = "lighter";
+                        splashCtx.drawImage(sparkDot, p.x - sz / 2, p.y - sz / 2, sz, sz);
                     }
                 }
                 splashCtx.globalAlpha = 1;
@@ -1077,10 +1811,14 @@
                 if (!size.w || !size.h) return;
 
                 var em = getEmitter();
-                for (var i = 0; i < 20; i++) addWisp(em, 1);
-                for (var j = 0; j < 8; j++) addShakeDrop(em);
+                for (var i = 0; i < 10; i++) addWisp(em, 1);
+                for (var j = 0; j < 7; j++) {
+                    addDrop(em.x + (Math.random() - 0.5) * em.rim, em.y,
+                        -Math.PI / 2 + (Math.random() - 0.5) * 1.2,
+                        (2 + Math.random() * 3) * em.scale, (0.5 + Math.random() * 0.7) * em.scale, sparkDot);
+                }
                 emitStart = performance.now();
-                emitUntil = emitStart + 420;
+                emitUntil = emitStart + 650;
                 lastEmit = 0;
 
                 if (!rafId) {
@@ -1098,9 +1836,35 @@
                 bottleOpenedImg.style.transform = "";
             }
 
+            var adCta = document.getElementById("adCta");
+            var ctaTimer = null;
+
+            // Put the bottle back to closed so readers can open it again
+            function resetBottle() {
+                clearTimeout(ctaTimer);
+                clearTimeout(quoteTimer);
+                adCta.classList.remove("is-shown");
+                adQuote.classList.remove("is-shown");
+                poppedCap.classList.remove("is-popped");
+                bottleWrap.classList.remove("is-opened", "popping");
+                clearTilt();
+                cW = 0; // fresh condensation on the closed bottle
+                hintShown = false;
+                showHint();
+                startNudging();
+            }
+
+            document.getElementById("adReplay").addEventListener("click", resetBottle);
+
             function popBeerCap() {
                 clearTimeout(popTimer);
                 clearTilt();
+                stopNudging();
+
+                // Small haptic "click" on phones that support it
+                if (navigator.vibrate) {
+                    try { navigator.vibrate(25); } catch (err) { }
+                }
 
                 // Switch from closed bottle to opened bottle image
                 bottleWrap.classList.add("is-opened");
@@ -1116,6 +1880,14 @@
                 poppedCap.classList.add("is-popped");
 
                 burstBeerSplash();
+                playPop();
+
+                // Reveal the Learn more / open again buttons
+                clearTimeout(ctaTimer);
+                adCta.classList.remove("is-shown");
+                ctaTimer = setTimeout(function () {
+                    adCta.classList.add("is-shown");
+                }, 1500);
 
                 // Show the quote just after the cap pops (small -> big -> small)
                 // The scale animation is a CSS @keyframes (quotePop) that plays
@@ -1131,6 +1903,7 @@
             bottleWrap.addEventListener("pointerdown", function (e) {
                 isTracking = true;
                 didPop = false;
+                bottleWrap.classList.remove("is-nudging");
                 startedOnCap = !!(e.target && e.target.closest("#capHotspot"));
                 startX = e.clientX;
                 startY = e.clientY;
@@ -1188,6 +1961,7 @@
 
             window.addEventListener("resize", function () {
                 cW = 0;
+                sW = 0;
                 startCondensation();
                 if (rafId) {
                     resizeSplashCanvas();
