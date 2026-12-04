@@ -202,6 +202,31 @@
             pointer-events: none;
         }
 
+        .bgUnderlay {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bgUnderlay img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ad-logo {
+            position: absolute;
+            top: max(42px, 5vh);
+            left: 50%;
+            z-index: 5;
+            width: min(48vw, 260px);
+            height: auto;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
         .bg-snow {
             z-index: 9;
         }
@@ -553,7 +578,7 @@
         .gift-banner {
             --g: min(60vw, 27vh, 300px);
             /* gift box width: everything scales from this */
-            --bottom-bg: rgba(40, 4, 12, .94);
+            --bottom-bg: rgba(40, 4, 12, .45);
             --end-color: #ffe296;
             --cta-bg: #141418;
             --cta-border: #e8be5c;
@@ -562,6 +587,10 @@
                 radial-gradient(circle at 50% 55%, rgba(255, 120, 90, .35), rgba(255, 120, 90, 0) 50%),
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23e8be5c' fill-opacity='.13'%3E%3Cpath d='M30 16l14 14-14 14-14-14z'/%3E%3Cpath d='M90 76l14 14-14 14-14-14z'/%3E%3C/g%3E%3C/svg%3E"),
                 linear-gradient(180deg, #4a0610 0%, #8c1022 55%, #a3162a 100%);
+        }
+
+        .gift-banner .ad-title {
+            margin-top: max(14vh, 112px);
         }
 
         .gift-enter {
@@ -838,8 +867,9 @@
             <div class="underlay-slot">
                 <div class="underlay-fixed-content">
                     <div class="ad-banner gift-banner" id="adBanner">
-                        <span class="ad-label">Ad</span>
+
                         <button class="sound-btn" id="soundBtn" aria-label="Sound on/off">🔇</button>
+                        <img class="ad-logo" src="./images/img_1.png" alt="Angkor Premium Beer">
 
                         <div style="font-size: 2rem;" class="ad-title">Merry Christmas</div>
 
@@ -901,6 +931,11 @@
                             </div>
                             <div class="tap-hint" id="tapHint"><span class="tap-ring"></span><span
                                     class="finger">👆</span></div>
+                        </div>
+
+
+                        <div class="bgUnderlay">
+                            <img src="./images/img_11(new).png" alt="" aria-hidden="true">
                         </div>
 
                         <div class="ad-bottom">
