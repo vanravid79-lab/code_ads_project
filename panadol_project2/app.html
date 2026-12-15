@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Khmer Daily News - Underlay Shake to Celebrate</title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" />
+    <style>
+        @font-face {
+            font-family: "Noto Sans Khmer";
+            font-weight: 700;
+            src: url(./asset/fonts/noto-sans-khmer-700.woff2) format("woff2")
+        }
+
+        /* ---- Shake to celebrate ad (640 x 1280 stage, scaled to fit the ad box) ---- */
+        #stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 640px;
+            height: 1280px;
+            overflow: hidden;
+            background: #2a0509;
+            transform-origin: 0 0;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+        }
+
+        #stage * {
+            -webkit-tap-highlight-color: transparent
+        }
+
+        .abs {
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform-origin: 50% 50%;
+            will-change: transform, opacity
+        }
+
+        .abs img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            pointer-events: none
+        }
+
+        /* dark "lights off" ground and the bright red ground it turns into */
+        #bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(75% 42% at 34% 38%, #8c1a25 0%, #5f1019 48%, rgba(40, 6, 11, 0) 100%),
+                linear-gradient(180deg, #4a0b13 0%, #2a0509 60%, #170205 100%)
+        }
+
+        #bgLit {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            background:
+                radial-gradient(120% 70% at 50% 28%, rgba(255, 92, 96, .38), rgba(255, 92, 96, 0) 62%),
+                radial-gradient(110% 80% at 50% 105%, rgba(80, 0, 10, .5), rgba(80, 0, 10, 0) 60%),
+                #d8202a
+        }
+
+        #dimmer {
+            position: absolute;
+            inset: 0;
+            background: rgba(44, 6, 12, .58);
+            pointer-events: none
+        }
+
+        #fx {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 640px;
+            height: 1280px;
+            pointer-events: none
+        }
+
+        #flash {
+            position: absolute;
+            inset: 0;
+            background: #ffe2dc;
+            opacity: 0;
+            pointer-events: none
+        }
+
+        #greet {
+            font-family: "Noto Sans Khmer", "Khmer OS", sans-serif;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+            background: linear-gradient(180deg, #fff3bd 8%, #ffc94a 55%, #ef8c1c 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 3px 0 rgba(140, 22, 22, .6)) drop-shadow(0 0 14px rgba(255, 196, 80, .5))
+        }
+
+        #prompt {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: 1.5px solid rgba(255, 255, 255, .26);
+            background: rgba(22, 4, 10, .58);
+            border-radius: 40px;
+            color: #fff;
+            font-family: "Noto Sans Khmer", "Khmer OS", sans-serif;
+            font-weight: 700;
+            font-size: 23px;
+            white-space: nowrap
+        }
+
+        #prompt svg {
+            width: 30px;
+            height: 30px;
+            flex: none
+        }
+
+        #phone svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25))
+        }
+
+        #dot {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: rgba(255, 172, 180, .82);
+            box-shadow: 0 0 0 7px rgba(255, 255, 255, .14), 0 6px 18px rgba(80, 0, 10, .35);
+            pointer-events: none
+        }
+
+
+        /* ---- underlay ---- */
+        body {
+            font-family: 'Kantumruy Pro', 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+        }
+
+        /* Outer Wrapper Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 3px solid #0056b3;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #0056b3;
+            font-size: 28px;
+        }
+
+        .post h2 {
+            color: #1a1a1a;
+            line-height: 1.4;
+            font-size: 24px;
+        }
+
+        .post p {
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .date-meta {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .sknteam_image {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .sknteam_image img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 4px;
+        }
+
+        /* --- SCROLL REVEAL UNDERLAY WINDOW (Shake to celebrate) --- */
+        .underlay-slot {
+            height: max(1000px, 125vh);
+            margin: 30px 0;
+            position: relative;
+            clip-path: inset(0 0 0 0);
+        }
+
+        .underlay-fixed-content {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            z-index: 3;
+            background: radial-gradient(90% 60% at 50% 40%, #a8111f, #7a0d19);
+        }
+
+        /* Ad box keeps the 1:2 shape of the ad (640 x 1280) */
+        .underlay-banner {
+            position: relative;
+            width: min(100%, 50vh);
+            aspect-ratio: 1 / 2;
+            pointer-events: auto;
+            overflow: hidden;
+            background: #d8202a;
+        }
+
+
+        .ad-label {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            z-index: 5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid #ddd;
+            color: #777;
+            font-size: 14px;
+            background-color: #ffffff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>សារព័ត៌មាន Khmer Daily</h1>
+        </header>
+
+        <div class="post">
+            <div class="date-meta">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
+
+            <h2>ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី</h2>
+
+            <div class="sknteam_image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image" />
+            </div>
+
+            <p>
+                <strong>ខេត្តសៀមរាប៖</strong> អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា
+                ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍
+                "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។ ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប
+                ល្បែងប្រជាប្រិយ និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ និងអន្តរជាតិ។
+            </p>
+
+            <div class="underlay-slot" id="slot">
+                <div class="underlay-fixed-content">
+                    <div class="underlay-banner" id="adbox">
+                        <div id="stage" role="img"
+                            aria-label="Panadol Christmas ad: shake your phone or tap the screen to celebrate">
+                            <div id="bg"></div>
+                            <div id="bgLit"></div>
+
+                            <!-- Ad layers (your PSD exports) -->
+                            <div class="abs" id="hero"
+                                style="left:-69.61px;top:150.23px;width:689.17px;height:303.53px"><img
+                                    src="./image/img1.png" alt=""></div>
+                            <div class="abs" id="greet"
+                                style="left:0;top:455px;width:640px;font-size:54px;line-height:1.5">រីករាយបុណ្យណូអែល
+                            </div>
+                            <div class="abs" id="pack1" style="left:24.28px;top:535.84px;width:312.88px;height:203.5px">
+                                <img src="./image/pd2.png" alt="">
+                            </div>
+                            <div class="abs" id="pack2"
+                                style="left:298.84px;top:603.33px;width:311.93px;height:205.22px"><img
+                                    src="./image/pd3.png" alt=""></div>
+                            <div class="abs" id="pill2" style="left:85.98px;top:739.76px;width:195.45px;height:59.76px">
+                                <img src="./image/pd6.png" alt="">
+                            </div>
+                            <div class="abs" id="pill1" style="left:355.9px;top:808.37px;width:187.49px;height:60.85px">
+                                <img src="./image/pd5.png" alt="">
+                            </div>
+                            <div class="abs" id="head" style="left:43.85px;top:943.6px;width:526.54px;height:145.67px">
+                                <img src="./image/pd1.png" alt="">
+                            </div>
+                            <div class="abs" id="foot" style="left:86.85px;top:1201.35px;width:483.15px;height:60.47px">
+                                <img src="./image/img2.png" alt="">
+                            </div>
+
+                            <div id="dimmer"></div>
+                            <canvas id="fx"></canvas>
+                            <div id="flash"></div>
+
+                            <!-- "Shake or tap" hints -->
+                            <div class="abs" id="prompt" style="left:104px;top:1083px;width:432px;height:72px">
+                                <svg viewBox="0 0 120 120" aria-hidden="true">
+                                    <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <rect x="40" y="16" width="40" height="80" rx="10" />
+                                        <path
+                                            d="M26 40q-9 18 0 36M12 32q-16 26 0 52M94 40q9 18 0 36M108 32q16 26 0 52" />
+                                    </g>
+                                    <circle cx="60" cy="84" r="3.5" fill="#fff" />
+                                </svg>
+                                <span>អង្រួនទូរស័ព្ទ ឬ ចុចលើអេក្រង់</span>
+                            </div>
+                            <div class="abs" id="phone" style="left:256px;top:564px;width:128px;height:128px">
+                                <svg viewBox="0 0 120 120" aria-hidden="true">
+                                    <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <rect x="40" y="16" width="40" height="80" rx="10" />
+                                        <path
+                                            d="M26 40q-9 18 0 36M12 32q-16 26 0 52M94 40q9 18 0 36M108 32q16 26 0 52" />
+                                    </g>
+                                    <circle cx="60" cy="84" r="3.5" fill="#fff" />
+                                </svg>
+                            </div>
+                            <div class="abs" id="dot" style="left:0;top:0"></div>
+
+                            <!-- Brand logo -->
+                            <div class="abs" id="logo" style="left:29px;top:33px;width:156px;height:141px"><img
+                                    src="./image/logo.webp" alt="Panadol"></div>
+                        </div>
+                        <div class="ad-label">ផ្សាយពាណិជ្ជកម្ម</div>
+                    </div>
+                </div>
+            </div>
+
+            <p>
+                លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ
+                ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ
+                និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។ នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព
+                និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។
+            </p>
+
+            <p>
+                ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
+                និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+                កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។
+            </p>
+
+            <p>
+                គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+                ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+                និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។
+            </p>
+
+            <div class="sknteam_image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Footer Logo" />
+            </div>
+        </div>
+
+        <footer>រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News</footer>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+            /* ------------------------------------------------------------------
+               Shake to celebrate - 12 second loop
+               0.0-2.6  dark scene, unlit lights, "shake or tap" hint
+               2.6      first celebration (flash, lights on, confetti, snow, packs fly in)
+               6.5-7.0  finger hint, then a tap celebration
+               9.0-9.7  phone-shake hint, then a shake celebration
+               Real input restarts / adds celebrations: tap, swipe, or shaking the phone.
+               ------------------------------------------------------------------ */
+            var W = 640, H = 1280, DUR = 12;
+            function $(id) { return document.getElementById(id) }
+            function clamp(x, a, b) { a = a == null ? 0 : a; b = b == null ? 1 : b; return Math.min(b, Math.max(a, x)) }
+            function seg(t, a, b) { return clamp((t - a) / (b - a)) }
+            function eo3(x) { return 1 - Math.pow(1 - x, 3) }
+            function eoBack(x) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2) }
+            function rng(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+            function kf(u, a) { if (u <= a[0][0]) return a[0][1]; for (var i = 1; i < a.length; i++) { if (u <= a[i][0]) { var p = (u - a[i - 1][0]) / (a[i][0] - a[i - 1][0]); return a[i - 1][1] + (a[i][1] - a[i - 1][1]) * p } } return a[a.length - 1][1] }
+
+            var ids = ["bgLit", "dimmer", "hero", "greet", "pack1", "pack2", "pill1", "pill2", "head", "foot", "flash", "prompt", "phone", "dot", "logo"], el = {};
+            ids.forEach(function (k) { el[k] = $(k) });
+            var stage = $("stage"), boxEl = $("adbox"), slotEl = $("slot"), cv = $("fx"), cx = cv.getContext("2d"), dpr = 1;
+
+            function put(e, o) {
+                var s = o.s == null ? 1 : o.s, a = o.a == null ? 1 : o.a;
+                e.style.transform = "translate(" + (o.x || 0).toFixed(2) + "px," + (o.y || 0).toFixed(2) + "px) rotate(" + (o.r || 0).toFixed(3) + "deg) scale(" + s.toFixed(4) + ")";
+                e.style.opacity = a <= 0.002 ? 0 : a.toFixed(3);
+                e.style.visibility = a <= 0.002 ? "hidden" : "visible";
+            }
+            function pop(u, u0, d, o) { o = o || {}; var p = clamp((u - u0) / d), e = (o.ease || eoBack)(p), s0 = o.s == null ? .6 : o.s; return { x: (o.x || 0) * (1 - e), y: (o.y || 0) * (1 - e), s: s0 + (1 - s0) * e, r: (o.r || 0) * (1 - e), a: clamp(p * 4) } }
+
+            /* ---------- celebration events ---------- */
+            var DEMO = [{ t: 2.6, k: "shake" }, { t: 7.0, k: "tap" }, { t: 9.6, k: "shake" }];
+            var EV = DEMO.slice(), user = false, T = 0, lastTrig = -9;
+            function reset() { EV = DEMO.slice(); user = false; lastTrig = -9; T = 0 }
+            function trigger(kind) {
+                var tn = T;
+                if (user && tn - lastTrig < .7) return;
+                lastTrig = tn;
+                if (!user) { user = true; if (tn < EV[0].t) { EV = [{ t: tn, k: kind }] } else { EV = EV.filter(function (e) { return e.t <= tn }); EV.push({ t: tn, k: kind }) } }
+                else EV.push({ t: tn, k: kind });
+            }
+
+            /* ---------- string lights ---------- */
+            var COL = ["#ff4d4d", "#ffa53b", "#ffe45e", "#5fe08a", "#59b6ff", "#fff0d0", "#ff7ad9", "#ff6a3d"];
+            var BULBS = [], WIRES = [];
+            function swag(x0, y0, x1, y1, sag, n, k0) {
+                var pts = []; for (var i = 0; i <= 24; i++) { var u = i / 24; pts.push([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + sag * 4 * u * (1 - u)]) } WIRES.push(pts);
+                for (var j = 1; j <= n; j++) { var q = j / (n + 1), x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q + sag * 4 * q * (1 - q); BULBS.push({ ax: x, ay: y, x: x, y: y + 9, c: COL[(j * 3 + k0) % COL.length], key: .08 + .22 * (x / W), ph: j * 1.7 + k0 }) }
+            }
+            swag(-10, 10, 328, -4, 62, 8, 0); swag(328, -4, 650, 18, 76, 9, 3);
+            function sideX(y, right) { return right ? 628 - 5 * Math.sin(y / 95 + 1) : 12 + 5 * Math.sin(y / 95) }
+            [false, true].forEach(function (right, s) {
+                var pts = []; for (var y = -10; y <= H + 10; y += 20) pts.push([sideX(y, right), y]); WIRES.push(pts);
+                for (var k = 0, y2 = 505; y2 < 1250; k++, y2 += 46) { var ax = sideX(y2, right); BULBS.push({ ax: ax, ay: y2, x: ax + (right ? -2 : 2), y: y2 + 11, c: COL[(k * 5 + s * 3) % COL.length], key: .3 + .6 * (y2 / H), ph: k * 1.3 + s }) }
+            });
+            function drawLights(c, t, u) {
+                c.save(); c.lineCap = "round"; c.strokeStyle = "#240a0d"; c.lineWidth = 1.8;
+                WIRES.forEach(function (w) { c.beginPath(); for (var i = 0; i < w.length; i++) { if (i) c.lineTo(w[i][0], w[i][1]); else c.moveTo(w[i][0], w[i][1]) } c.stroke() });
+                for (var i = 0; i < BULBS.length; i++) {
+                    var b = BULBS[i], lv = seg(u, b.key, b.key + .18), tw = .82 + .18 * Math.sin(t * 5 + b.ph), sw = Math.sin(t * 1.3 + b.ph) * .12;
+                    c.save(); c.translate(b.ax, b.ay); c.rotate(sw);
+                    c.strokeStyle = "#240a0d"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 5); c.stroke();
+                    c.translate(0, 5 + 8);
+                    if (lv > .02) { c.save(); c.globalCompositeOperation = "lighter"; var g = c.createRadialGradient(0, 0, 0, 0, 0, 38); g.addColorStop(0, b.c); g.addColorStop(1, "rgba(255,255,255,0)"); c.globalAlpha = .6 * lv * tw; c.fillStyle = g; c.beginPath(); c.arc(0, 0, 38, 0, 7); c.fill(); c.restore() }
+                    c.globalAlpha = .72 + .28 * lv; c.fillStyle = b.c; c.beginPath(); c.ellipse(0, 0, 6.6, 9.8, 0, 0, 7); c.fill();
+                    if (lv < 1) { c.globalAlpha = (1 - lv) * .38; c.fillStyle = "#1a0508"; c.beginPath(); c.ellipse(0, 0, 6.6, 9.8, 0, 0, 7); c.fill() }
+                    c.globalAlpha = .35 + .5 * lv; c.fillStyle = "#fff"; c.beginPath(); c.ellipse(-2, -3, 2, 3.2, 0, 0, 7); c.fill();
+                    c.restore();
+                }
+                c.restore();
+            }
+
+            /* ---------- snow, confetti, sparkles ---------- */
+            var SNOW = []; (function () { var R = rng(31); for (var i = 0; i < 72; i++) { var d = R(); SNOW.push({ x: R() * (W + 40), y: R() * H, r: 3 + d * 9, sp: 26 + d * 56, am: 6 + R() * 16, fq: .6 + R(), ph: R() * 6.28, rs: (R() - .5) * 1.6, crystal: R() < .5, a: .55 + d * .45 }) } })();
+            function crystal(c, x, y, r, rot, a) {
+                c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = a; c.strokeStyle = "#fff"; c.lineWidth = Math.max(1, r * .2); c.lineCap = "round"; c.beginPath();
+                for (var k = 0; k < 6; k++) { var an = k * Math.PI / 3, ca = Math.cos(an), sa = Math.sin(an); var P = function (px, py) { return [px * ca - py * sa, px * sa + py * ca] }; var p0 = P(0, 0), p1 = P(0, -r), b0 = P(0, -r * .55), b1 = P(r * .3, -r * .82), b2 = P(-r * .3, -r * .82); c.moveTo(p0[0], p0[1]); c.lineTo(p1[0], p1[1]); c.moveTo(b0[0], b0[1]); c.lineTo(b1[0], b1[1]); c.moveTo(b0[0], b0[1]); c.lineTo(b2[0], b2[1]) }
+                c.stroke(); c.restore();
+            }
+            var CC = ["#4db3ff", "#3ddc84", "#ffffff", "#ffe14d", "#ff5c7a", "#b57bff"];
+            function drawConfetti(c, e, idx, t) {
+                var tau = t - e.t; if (tau < 0 || tau > 3) return;
+                var R = rng(500 + idx * 77), n = e.k === "shake" ? 90 : 60;
+                for (var i = 0; i < n; i++) {
+                    var x0 = 60 + R() * 520, y0 = 50 + R() * 200, vx = (R() - .5) * 150, vy = -60 + R() * 90, fq = 2 + R() * 3, ph = R() * 6.28, w = 9 + R() * 7, h = 3.5 + R() * 3, col = CC[(R() * CC.length) | 0], rs = 3 + R() * 6, life = 2 + R() * 1;
+                    if (tau > life) continue;
+                    var x = x0 + vx * tau + Math.sin(tau * fq + ph) * 14, y = y0 + vy * tau + 150 * tau * tau * .5 + 60 * tau;
+                    c.save(); c.translate(x, y); c.rotate(tau * rs + ph); c.scale(1, Math.cos(tau * rs * 1.6 + ph)); c.globalAlpha = clamp((life - tau) / .5); c.fillStyle = col; c.fillRect(-w / 2, -h / 2, w, h); c.restore();
+                }
+            }
+            function spark(c, x, y, r, a) {
+                c.save(); c.translate(x, y); c.globalAlpha = clamp(a); c.globalCompositeOperation = "lighter";
+                var g = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.8); g.addColorStop(0, "rgba(255,236,170,.8)"); g.addColorStop(1, "rgba(255,190,70,0)"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.8, 0, 7); c.fill();
+                c.fillStyle = "#fff"; var k = r * .14; c.beginPath(); c.moveTo(0, -r * 1.7); c.quadraticCurveTo(k, -k, r * 1.7, 0); c.quadraticCurveTo(k, k, 0, r * 1.7); c.quadraticCurveTo(-k, k, -r * 1.7, 0); c.quadraticCurveTo(-k, -k, 0, -r * 1.7); c.fill(); c.restore();
+            }
+            var SPK = []; (function () { var R = rng(77); for (var k = 0; k < 18; k++) SPK.push({ dt: .9 + k * .5, x: 70 + R() * 500, y: 430 + R() * 120, r: 6 + R() * 7 }) })();
+
+            /* ---------- frame ---------- */
+            function render(t) {
+                T = t;
+                var c0 = EV[0].t, u = t - c0, L = seg(u, .1, .35);
+                el.bgLit.style.opacity = L.toFixed(3);
+                el.dimmer.style.opacity = (1 - L).toFixed(3);
+
+                // wiggle after every celebration except the first
+                var w = 0; for (var i = 1; i < EV.length; i++) { var tau = t - EV[i].t; if (tau >= 0 && tau < 1.6) w += Math.exp(-tau * 3.2) * Math.sin(tau * 20) }
+                w = clamp(w, -1.3, 1.3); var aw = Math.abs(w);
+
+                put(el.logo, { a: .12 + .88 * seg(t, .1, .9) });
+                put(el.hero, { a: Math.max(seg(t, .4, 1), L), x: 0, y: -3 * aw, r: .7 * w });
+
+                var p1 = { x: -24 * w, y: kf(u, [[.1, 800], [.4, 350], [.6, -130], [.75, 22], [.9, 0]]) - 9 * aw, r: kf(u, [[.1, -18], [.4, -14], [.6, -6], [.75, 1.5], [.9, 0]]) - 7 * w, a: seg(u, .12, .4) };
+                var p2 = { x: 20 * w, y: kf(u - .12, [[0, 800], [.2, 350], [.38, -30], [.5, 8], [.7, 0]]) - 6 * aw, r: kf(u - .12, [[0, 12], [.4, 4], [.7, 0]]) + 6 * w, a: seg(u, .4, .65) };
+                put(el.pack1, p1); put(el.pack2, p2);
+
+                var g = pop(u, .8, .55, { y: 24, s: .8, ease: eo3 }); g.s *= 1 + .04 * aw; put(el.greet, g);
+                var h = pop(u, .9, .45, { y: 70, s: .96, ease: eo3 }); h.y -= 4 * aw; put(el.head, h);
+                put(el.foot, pop(u, 1.2, .4, { y: 30, s: .97, ease: eo3 }));
+                put(el.pill2, pop(u, 1.0, .45, { s: .3 }));
+                put(el.pill1, pop(u, 1.25, .45, { s: .3 }));
+
+                // intro hints
+                put(el.prompt, { a: seg(t, .5, .9) * (1 - seg(u, -.05, .2)) });
+                var pA = Math.max(seg(t, 1.4, 2.2) * (1 - seg(u, .25, .55)), user ? 0 : seg(t, 8.9, 9.2) * (1 - seg(t, 9.75, 9.9)));
+                var amp = 14 * seg(t, c0 - .35, c0 - .25) * (1 - seg(t, c0 + .1, c0 + .25)) + (user ? 0 : 14 * seg(t, 9.15, 9.25) * (1 - seg(t, 9.7, 9.85)));
+                put(el.phone, { a: pA, r: amp * Math.sin(t * 38) });
+                if (!user && t > 6.4 && t < 7.2) {
+                    var dx = kf(t, [[6.5, 142], [6.6, 142], [6.8, 342], [7.0, 517]]), dy = kf(t, [[6.5, 899], [6.6, 899], [6.8, 864], [7.0, 901]]);
+                    put(el.dot, { x: dx - 29, y: dy - 29, a: seg(t, 6.45, 6.55) * (1 - seg(t, 7.0, 7.12)), s: 1 - .2 * seg(t, 6.95, 7.1) });
+                } else put(el.dot, { a: 0 });
+
+                // flash
+                var fl = 0; for (i = 0; i < EV.length; i++) { var ft = t - EV[i].t, amp2 = EV[i].k === "shake" ? .62 : .2; if (ft >= 0) fl = Math.max(fl, amp2 * (ft < .12 ? ft / .12 : Math.exp(-(ft - .12) * 5.5))) }
+                el.flash.style.opacity = fl.toFixed(3);
+
+                // canvas
+                var c = cx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+                drawLights(c, t, u);
+                var sa = seg(u, .2, .9);
+                if (sa > 0) {
+                    c.save(); c.fillStyle = "#fff";
+                    for (i = 0; i < SNOW.length; i++) {
+                        var f = SNOW[i], y = ((f.y + f.sp * t) % (H + 40) + H + 40) % (H + 40) - 20, x = f.x + Math.sin(t * f.fq + f.ph) * f.am; x = ((x % (W + 40)) + W + 40) % (W + 40) - 20; var al = f.a * sa;
+                        if (f.crystal) crystal(c, x, y, f.r, t * f.rs + f.ph, al); else { c.globalAlpha = al * .85; c.beginPath(); c.arc(x, y, f.r * .45, 0, 7); c.fill() }
+                    }
+                    c.restore();
+                }
+                for (i = 0; i < EV.length; i++) drawConfetti(c, EV[i], i, t);
+                for (i = 0; i < SPK.length; i++) { var s = SPK[i], age = u - s.dt; if (age >= 0 && age < .8) { var q = Math.sin(Math.PI * age / .8); spark(c, s.x, s.y, s.r * (.4 + .6 * q), q) } }
+                // touch-hint ring
+                var ra = 1 - seg(u, -.05, .15);
+                if (ra > .01) { var P = 1.7, ph = (t % P) / P; c.save(); c.strokeStyle = "#fff"; c.lineWidth = 3; c.globalAlpha = .7 * (1 - ph) * ra; c.beginPath(); c.arc(320, 1117, 80 + 190 * ph, 0, 7); c.stroke(); c.restore() }
+            }
+
+            /* ---------- fit + playback ---------- */
+            var t = 0, playing = false, inView = false, lastNow = 0;
+            function fit() { var sc = boxEl.clientWidth / W; stage.style.transform = "scale(" + sc + ")"; fit.sc = sc; dpr = Math.min(window.devicePixelRatio || 1, 2) * Math.max(sc, .6); dpr = Math.min(dpr, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr) }
+            fit.sc = 1;
+            window.addEventListener("resize", fit);
+            if (window.ResizeObserver) new ResizeObserver(fit).observe(boxEl);
+            function frame(now) {
+                var rt = now / 1000, dt = Math.min(.1, rt - (lastNow || rt)); lastNow = rt;
+                if (inView && playing) { t += dt; if (t >= DUR) { reset(); t = 0 } render(t) }
+                requestAnimationFrame(frame);
+            }
+
+            /* ---------- input: tap, swipe, shake ---------- */
+            var motionOn = false, lastM = 0, lastShake = 0;
+            function onMotion(e) {
+                var a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
+                var m = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0), d = Math.abs(m - lastM); lastM = m;
+                var now = Date.now(); if (d > 24 && now - lastShake > 900 && inView) { lastShake = now; trigger("shake") }
+            }
+            function enableMotion() {
+                if (motionOn || !window.DeviceMotionEvent) return;
+                try {
+                    if (typeof DeviceMotionEvent.requestPermission === "function") { DeviceMotionEvent.requestPermission().then(function (r) { if (r === "granted") { motionOn = true; window.addEventListener("devicemotion", onMotion) } }).catch(function () { }) }
+                    else { motionOn = true; window.addEventListener("devicemotion", onMotion) }
+                } catch (_) { }
+            }
+            stage.addEventListener("click", function () { enableMotion(); trigger("tap") });
+            var sx = 0, sy = 0, st = 0;
+            stage.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; st = Date.now() });
+            stage.addEventListener("pointermove", function (e) { if (st && Date.now() - st < 400 && Math.hypot(e.clientX - sx, e.clientY - sy) > 90 * (fit.sc || 1)) { st = 0; trigger("swipe") } });
+            ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { stage.addEventListener(n, function () { st = 0 }) });
+            window.addEventListener("devicemotion", function () { }, { passive: true }); // lets Android start sending events without a prompt
+            if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission !== "function") { motionOn = true; window.addEventListener("devicemotion", onMotion) }
+
+            window.adSeek = function (tt) { reset(); inView = true; playing = false; t = tt; render(tt) };
+            var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+            fit(); render(8.0); /* resting frame before the ad scrolls into view */
+            requestAnimationFrame(frame);
+            if ("IntersectionObserver" in window) {
+                new IntersectionObserver(function (es) {
+                    es.forEach(function (en) {
+                        if (en.isIntersecting && !inView) { inView = true; if (!reduce) { reset(); t = 0; playing = true } }
+                        else if (!en.isIntersecting) { inView = false }
+                    })
+                }, { threshold: .2 }).observe(slotEl);
+            } else { inView = true; playing = !reduce }
+        })();
+
+    </script>
+
+</body>
+
+</html>
