@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>Calcium Corbiere | Khmer Daily</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Layout: mock Khmer news article. */
+        :root {
+            --page-w: 800px;
+            --ad-bg: #fff1b8;
+            --yellow: #ffd84d;
+            --blue: #176bc1;
+            --ink: #173c70;
+            --navy: #13318f;
+            --cyan: #00aeef;
+            --font: 'Kantumruy Pro', Arial, sans-serif;
+        }
+
+        * {
+
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: var(--font);
+            margin: 0;
+            background: #f0f2f5;
+            color: #333
+        }
+
+        .container {
+            max-width: var(--page-w);
+            width: 100%;
+            margin: 0 auto;
+            background: #fff;
+            box-shadow: 0 0 15px rgba(0, 0, 0, .05);
+            position: relative
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 3px solid #0056b3
+        }
+
+        header h1 {
+            margin: 0;
+            color: #0056b3;
+            font-size: 28px
+        }
+
+        .post {
+            padding: 0 20px
+        }
+
+        .post h2 {
+            color: #1a1a1a;
+            line-height: 1.4;
+            font-size: 24px
+        }
+
+        .post p {
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px
+        }
+
+        .date-meta {
+            color: #666;
+            font-size: .9em;
+            margin-bottom: 15px
+        }
+
+        .img-ph {
+            margin: 20px auto;
+            max-width: 500px;
+            aspect-ratio: 16/9;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #dfe7f2, #c4d3e8 55%, #e9eef6)
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 14px;
+            background: #fff
+        }
+
+        .sknteam_image {
+            text-align: center;
+            margin: 20px 0
+        }
+
+        .sknteam_image img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 4px
+        }
+
+        /* Mobile underlay advertisement */
+        .underlay-slot {
+            position: relative;
+            height: 1000px;
+            margin: 30px -20px;
+            overflow: clip;
+            clip-path: inset(0);
+            -webkit-clip-path: inset(0);
+            background: #e0007c
+        }
+
+        .underlay-track {
+            position: absolute;
+            top: -100vh;
+            top: -100svh;
+            right: 0;
+            bottom: -100vh;
+            bottom: -100svh;
+            left: 0;
+        }
+
+        .underlay-fixed {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .underlay-fixed .image-bg {
+            /* always 1:2 like allElement.png, so the headline is never cropped */
+            position: relative;
+            width: min(100%, 50vh, 640px);
+            width: min(100%, 50dvh, 640px);
+            aspect-ratio: 1 / 2;
+            overflow: hidden;
+            container-type: inline-size;
+            color: #fff;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .underlay-fixed .background-image {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .bubble-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+            pointer-events: none
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -8cqw;
+            left: var(--x);
+            width: var(--size);
+            aspect-ratio: 1;
+            border: .45cqw solid rgba(255, 255, 255, .48);
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .3), rgba(255, 255, 255, .04) 58%, rgba(255, 255, 255, .14));
+            box-shadow: inset -.5cqw -.6cqw 1.4cqw rgba(120, 0, 65, .12), 0 0 1.2cqw rgba(255, 255, 255, .12);
+            opacity: 0;
+            animation: bubble-pop var(--duration) linear var(--delay) infinite;
+            will-change: transform, opacity
+        }
+
+        .bubble::before {
+            content: "";
+            position: absolute;
+            top: 17%;
+            left: 21%;
+            width: 18%;
+            height: 18%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .8);
+            filter: blur(.25cqw)
+        }
+
+        .bubble:nth-child(1) {
+            --x: 7%;
+            --size: 4cqw;
+            --duration: 5.2s;
+            --delay: -1.2s;
+            --drift: 4cqw
+        }
+
+        .bubble:nth-child(2) {
+            --x: 15%;
+            --size: 2.4cqw;
+            --duration: 3.8s;
+            --delay: -2.6s;
+            --drift: -2cqw
+        }
+
+        .bubble:nth-child(3) {
+            --x: 26%;
+            --size: 7cqw;
+            --duration: 5.6s;
+            --delay: -4.1s;
+            --drift: 3cqw
+        }
+
+        .bubble:nth-child(4) {
+            --x: 34%;
+            --size: 3cqw;
+            --duration: 4.3s;
+            --delay: -1.5s;
+            --drift: -5cqw
+        }
+
+        .bubble:nth-child(5) {
+            --x: 48%;
+            --size: 4.5cqw;
+            --duration: 4.8s;
+            --delay: -2.7s;
+            --drift: 2cqw
+        }
+
+        .bubble:nth-child(6) {
+            --x: 60%;
+            --size: 2.8cqw;
+            --duration: 4.1s;
+            --delay: -3.1s;
+            --drift: -4cqw
+        }
+
+        .bubble:nth-child(7) {
+            --x: 72%;
+            --size: 5.5cqw;
+            --duration: 5.9s;
+            --delay: -3.4s;
+            --drift: 5cqw
+        }
+
+        .bubble:nth-child(8) {
+            --x: 84%;
+            --size: 3.2cqw;
+            --duration: 4.5s;
+            --delay: -1.2s;
+            --drift: -3cqw
+        }
+
+        .bubble:nth-child(9) {
+            --x: 94%;
+            --size: 7cqw;
+            --duration: 6.1s;
+            --delay: -4.8s;
+            --drift: 2cqw
+        }
+
+        .bubble:nth-child(10) {
+            --x: 4%;
+            --size: 2.8cqw;
+            --duration: 4.1s;
+            --delay: -2.4s;
+            --drift: -2cqw
+        }
+
+        .bubble:nth-child(11) {
+            --x: 21%;
+            --size: 3.8cqw;
+            --duration: 5s;
+            --delay: -1.2s;
+            --drift: 4cqw
+        }
+
+        .bubble:nth-child(12) {
+            --x: 39%;
+            --size: 2.5cqw;
+            --duration: 3.7s;
+            --delay: -1.6s;
+            --drift: -3cqw
+        }
+
+        .bubble:nth-child(13) {
+            --x: 54%;
+            --size: 6cqw;
+            --duration: 5.7s;
+            --delay: -3.8s;
+            --drift: 4cqw
+        }
+
+        .bubble:nth-child(14) {
+            --x: 67%;
+            --size: 3.3cqw;
+            --duration: 4.4s;
+            --delay: -3s;
+            --drift: -2cqw
+        }
+
+        .bubble:nth-child(15) {
+            --x: 79%;
+            --size: 4.4cqw;
+            --duration: 5.1s;
+            --delay: -3.6s;
+            --drift: 3cqw
+        }
+
+        .bubble:nth-child(16) {
+            --x: 91%;
+            --size: 2.6cqw;
+            --duration: 3.9s;
+            --delay: -1.4s;
+            --drift: -5cqw
+        }
+
+        @keyframes bubble-pop {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 0, 0) scale(.55)
+            }
+
+            10% {
+                opacity: .72;
+                transform: translate3d(0, -20cqw, 0) scale(1)
+            }
+
+            70% {
+                opacity: .62;
+                transform: translate3d(var(--drift), -140cqw, 0) scale(1.02)
+            }
+
+            80% {
+                opacity: .82;
+                transform: translate3d(var(--drift), -160cqw, 0) scale(1.12)
+            }
+
+            84%,
+            100% {
+                opacity: 0;
+                transform: translate3d(var(--drift), -168cqw, 0) scale(1.7)
+            }
+        }
+
+        .image-bg button {
+            font-family: var(--font);
+            border: 0;
+            cursor: pointer;
+            z-index: 2
+        }
+
+        .image-bg .panel,
+        .image-bg .legal {
+            z-index: 2
+        }
+
+        .image-bg .popup {
+            z-index: 3
+        }
+
+        /* the two products: all positions are % of the ad width (cqw) */
+        .calPro1,
+        .calPro2 {
+            position: absolute;
+            left: 50%;
+            padding: 0;
+            background: none;
+            translate: -50% 0;
+            transition: top .7s cubic-bezier(.3, 1.3, .5, 1), width .7s cubic-bezier(.3, 1.3, .5, 1), left .6s ease, opacity .4s;
+        }
+
+        .calPro1 {
+            top: 42cqw;
+            width: 94cqw
+        }
+
+        .calPro2 {
+            top: 105cqw;
+            width: 66cqw
+        }
+
+        .image-bg .calPro1 img,
+        .image-bg .calPro2 img {
+            display: block;
+            width: 100%;
+            filter: drop-shadow(0 3cqw 3.5cqw rgba(70, 0, 40, .45));
+            animation: product-float 3.2s ease-in-out infinite
+        }
+
+        .image-bg .calPro2 img {
+            animation-delay: -1.6s
+        }
+
+        [data-view="1"] .calPro1 {
+            top: 37cqw;
+            width: 100cqw
+        }
+
+        [data-view="1"] .calPro2 {
+            left: 170%;
+            opacity: 0;
+            pointer-events: none
+        }
+
+        [data-view="2"] .calPro2 {
+            top: 40cqw;
+            width: 88cqw
+        }
+
+        [data-view="2"] .calPro1 {
+            left: -70%;
+            opacity: 0;
+            pointer-events: none
+        }
+
+        .panel {
+            position: absolute;
+            left: 0;
+            right: 0;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            translate: 0 6cqw;
+            transition: .4s;
+        }
+
+        [data-view="0"] .home,
+        [data-view="1"] .info1,
+        [data-view="2"] .info2 {
+            opacity: 1;
+            visibility: visible;
+            translate: 0 0;
+            transition-delay: .25s
+        }
+
+        [data-view="1"] .info1 {
+            transition-delay: 0s;
+            transition-duration: .2s
+        }
+
+        .home {
+            top: 170cqw
+        }
+
+        .info1 {
+            top: 101cqw
+        }
+
+        .info2 {
+            top: 130cqw;
+            font-size: 3.8cqw;
+            line-height: 1.9
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 1.2cqw 5cqw;
+            border-radius: 99px;
+            background: var(--yellow);
+            color: #5a0033;
+            font-size: 4.2cqw;
+            font-weight: 800;
+            line-height: 1.7;
+            animation: pulse 1.4s ease-in-out infinite
+        }
+
+        .info1 h3 {
+            margin: 0;
+            color: var(--yellow);
+            font-size: 6.4cqw;
+            line-height: 1.6
+        }
+
+        .image-bg .info1 p {
+            color: #fff;
+            margin: 0;
+            font-size: 3.4cqw;
+            line-height: 1.8
+        }
+
+        .circles {
+            display: flex;
+            justify-content: space-evenly;
+            margin-top: 3cqw
+        }
+
+        .circles button {
+            width: 29cqw;
+            padding: 0;
+            background: none;
+            color: #fff;
+            font-size: 3.8cqw;
+            font-weight: 700;
+            line-height: 1.8
+        }
+
+        .circles b {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 26cqw;
+            height: 26cqw;
+            margin: 0 auto 1cqw;
+            border: 1cqw solid var(--c);
+            border-radius: 50%;
+            background: #fff;
+            color: var(--c);
+            font-size: 7.4cqw;
+            line-height: 1.1;
+            box-shadow: 0 2cqw 3cqw rgba(90, 0, 50, .3)
+        }
+
+        .circles small {
+            font-size: 3.2cqw;
+            font-weight: 600
+        }
+
+        [data-view="1"] .circles button {
+            animation: ingredient-emerge .35s cubic-bezier(.2, .8, .25, 1.1) both
+        }
+
+        [data-view="1"] .circles button:nth-child(2) {
+            animation-delay: .04s
+        }
+
+        [data-view="1"] .circles button:nth-child(3) {
+            animation-delay: .08s
+        }
+
+        @keyframes ingredient-emerge {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, -36cqw, 0) scale(.4)
+            }
+
+            70% {
+                opacity: 1;
+                transform: translate3d(0, 1cqw, 0) scale(1.05)
+            }
+
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1)
+            }
+        }
+
+        .back {
+            position: absolute;
+            top: 6cqw;
+            right: 6cqw;
+            width: 11cqw;
+            height: 11cqw;
+            border-radius: 50%;
+            background: #fff;
+            color: #c4006c;
+            font-size: 7cqw;
+            line-height: 1;
+        }
+
+        [data-view="0"] .back {
+            display: none
+        }
+
+        .image-bg .legal {
+            position: absolute;
+            left: 3cqw;
+            right: 3cqw;
+            bottom: 2cqw;
+            margin: 0;
+            border-radius: 3cqw;
+            color: #fff;
+            padding: 2cqw 3cqw;
+            background: rgba(80, 0, 45, .6);
+            font-size: 2.8cqw;
+            line-height: 1.8;
+            text-align: center
+        }
+
+        .image-bg .popup {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            padding: 6cqw;
+            background: rgba(30, 0, 18, .65);
+            cursor: pointer
+        }
+
+        .popup.open {
+            display: flex
+        }
+
+        .popup div {
+            width: 100%;
+            padding: 7cqw 5cqw;
+            border-radius: 5cqw;
+            background: #5a0033;
+            text-align: center;
+            font-size: 4.4cqw;
+            line-height: 1.9
+        }
+
+        .popup h4 {
+            margin: 0 0 2cqw;
+            color: var(--yellow);
+            font-size: 6cqw
+        }
+
+        @keyframes pulse {
+            50% {
+                transform: scale(1.05)
+            }
+        }
+
+        @keyframes product-float {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-7px)
+            }
+        }
+
+        @media (max-width: 600px) {
+            .post {
+                padding: 0 12px;
+            }
+
+            .underlay-slot {
+                height: 200vh;
+                height: 200dvh;
+                margin: 30px -12px;
+            }
+
+            .underlay-fixed {
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bubble {
+                display: none
+            }
+
+            [data-view="1"] .circles button {
+                animation: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>សារព័ត៌មាន Khmer Daily</h1>
+        </header>
+        <div class="post">
+            <div class="date-meta">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
+            <h2>ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី</h2>
+            <div class="sknteam_image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image">
+            </div>
+            <p><strong>ខេត្តសៀមរាប៖</strong> អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា
+                ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។
+                ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប ល្បែងប្រជាប្រិយ
+                និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ និងអន្តរជាតិ។</p>
+            <p>លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ
+                ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។
+                នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។</p>
+
+
+            <div class="underlay-slot" id="corbiereAd">
+                <div class="underlay-track">
+                    <div class="underlay-fixed">
+                        <div class="image-bg" data-view="0">
+                            <img class="background-image" src="./images/allElement.png" width="640" height="1280"
+                                alt="កាល់ស្យូម ក័រប៊ីយែរ">
+                            <div class="bubble-layer" aria-hidden="true">
+                                <span class="bubble"></span><span class="bubble"></span>
+                                <span class="bubble"></span><span class="bubble"></span>
+                                <span class="bubble"></span><span class="bubble"></span>
+                                <span class="bubble"></span><span class="bubble"></span>
+                                <span class="bubble"></span><span class="bubble"></span>
+                                <span class="bubble"></span><span class="bubble"></span>
+                                <span class="bubble"></span><span class="bubble"></span>
+                                <span class="bubble"></span><span class="bubble"></span>
+                            </div>
+
+                            <button type="button" class="calPro1" data-go="1">
+                                <img src="./images/calP1.png" alt="Calcium Corbiere 10ml">
+                            </button>
+
+                            <button type="button" class="calPro2" data-go="2">
+                                <img src="./images/calP2.png" alt="Calcium Corbiere Extra Kids">
+                            </button>
+
+
+
+                            <div class="panel info1">
+                                <h3>សារធាតុផ្សំ</h3>
+                                <p>ក្នុង ១ អំពូល (១០ មីលីលីត្រ) • មានជាតិស្ករ</p>
+                                <div class="circles">
+                                    <button type="button" style="--c:#e0007c"
+                                        data-info="Calcium glucoheptonate ១១០០ mg ជាធាតុសំខាន់សម្រាប់ឆ្អឹង និងធ្មេញ">
+                                        <b>1,100<small>mg</small></b>កាល់ស្យូម</button>
+                                    <button type="button" style="--c:#e07b00"
+                                        data-info="Ascorbic acid ១០០ mg ជួយដល់ការបង្កើតកូឡាជែន">
+                                        <b>100<small>mg</small></b>វីតាមីន C</button>
+                                    <button type="button" style="--c:#2455b8"
+                                        data-info="Nicotinamide ៥០ mg ជួយដល់ការបំប្លែងថាមពលរបស់កោសិកា">
+                                        <b>50<small>mg</small></b>វីតាមីន PP</button>
+                                </div>
+                            </div>
+
+                            <div class="panel info2">
+                                <span class="pill">Extra សម្រាប់កុមារ</span><br>
+                                សារធាតុផ្សំ៖ សូមអានក្រដាសណែនាំ<br>ឬសួរឱសថការី
+                            </div>
+
+                            <button type="button" class="back" data-go="0" aria-label="ត្រឡប់ក្រោយ">‹</button>
+
+                            <p class="legal">សូមអានក្រដាសណែនាំមុនប្រើ<br>និងពិគ្រោះជាមួយគ្រូពេទ្យ ឬឱសថការី</p>
+
+                            <div class="popup">
+                                <div>
+                                    <h4></h4><span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <p>ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
+                និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+                កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។</p>
+            <p>គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+                ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+                និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។</p>
+
+
+            <div class="sknteam_image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Khmer Daily News">
+            </div>
+
+        </div>
+        <footer>រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News</footer>
+    </div>
+
+
+    <script>
+        (function () {
+            var slot = document.getElementById('corbiereAd'),
+                ad = slot.querySelector('.image-bg'),
+                popup = ad.querySelector('.popup'),
+                // auto play: [view, milliseconds]
+                tour = [[0, 2200], [1, 3200], [0, 1000], [2, 2400]],
+                step = 0, timer = null;
+
+            function show(view) { ad.dataset.view = view; }
+
+            function play() {
+                show(tour[step][0]);
+                timer = setTimeout(function () {
+                    step = (step + 1) % tour.length;
+                    play();
+                }, tour[step][1]);
+            }
+
+            function stop() { clearTimeout(timer); timer = null; }
+
+            // Taps can explore the ad, but never stop the automatic tour.
+            ad.addEventListener('click', function (e) {
+                if (popup.classList.contains('open')) { popup.classList.remove('open'); return; }
+                var go = e.target.closest('[data-go]'), info = e.target.closest('[data-info]');
+                if (go) show(go.dataset.go);
+                if (info) {
+                    popup.querySelector('h4').textContent = info.lastChild.textContent.trim();
+                    popup.querySelector('span').textContent = info.dataset.info;
+                    popup.classList.add('open');
+                }
+            });
+
+            // Automatically play the tour whenever the ad is visible.
+            new IntersectionObserver(function (entries) {
+                if (!entries[0].isIntersecting) {
+                    stop();
+                    step = 0;
+                    show(0);
+                    return;
+                }
+
+                if (timer === null && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+            }, { threshold: .1 }).observe(slot);
+        })();
+    </script>
+
+</body>
+
+</html>

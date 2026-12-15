@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Khmer Daily News - Panadol Christmas Underlay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Kantumruy+Pro:wght@400;600;700;900&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        :root {
+            --ad-width: 640px;
+            --ad-height: 1280px;
+            --red: #c8102e;
+            --gold: #ffe58a;
+            --white: #fff;
+            --font-kh: "Battambang", "Kantumruy Pro", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f0f2f5;
+            color: #252525;
+            font-family: "Kantumruy Pro", var(--font-kh), sans-serif;
+        }
+
+        .page {
+            width: min(100%, 800px);
+            margin: 0 auto;
+            background: #fff;
+            box-shadow: 0 0 18px rgba(0, 0, 0, .06);
+        }
+
+        .site-header {
+            padding: 20px 16px;
+            border-bottom: 3px solid #0756a5;
+            text-align: center;
+        }
+
+        .site-header h1 {
+            margin: 0;
+            color: #0756a5;
+            font-size: 27px;
+        }
+
+        .article {
+            padding: 0 20px 24px;
+        }
+
+        .article-date {
+            margin: 18px 0 8px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .article h2 {
+            margin: 10px 0 18px;
+            font-size: 23px;
+            line-height: 1.55;
+        }
+
+        .article p {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.9;
+        }
+
+        .article-image {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .article-image img {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            margin: auto;
+            border-radius: 4px;
+        }
+
+        /* 640 x 1280 interactive mobile underlay */
+        .underlay-slot {
+            position: relative;
+            width: min(100%, var(--ad-width));
+            aspect-ratio: 1 / 2;
+            margin: 30px auto;
+            overflow: hidden;
+            border-radius: 16px;
+            background: #10294d;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, .22);
+            isolation: isolate;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;
+        }
+
+        .ad-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            color: var(--white);
+            font-family: var(--font-kh);
+        }
+
+        .ad-stage img {
+            display: block;
+            max-width: 100%;
+            pointer-events: none;
+        }
+
+        .brand-logo {
+            position: absolute;
+            z-index: 30;
+            top: 20px;
+            left: 20px;
+            width: 112px;
+            height: auto;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .4));
+        }
+
+        /* The red product scene stays underneath the winter reveal. */
+        .reveal-scene {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 112px 28px 38px;
+            background: #b90820;
+            opacity: 0;
+            transform: scale(1.035);
+            transition: opacity .8s ease, transform 1.1s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .reveal-scene::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(180deg, rgba(70, 0, 10, .08), rgba(80, 0, 12, .22));
+            pointer-events: none;
+        }
+
+        .promo-background {
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-wrap {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 100%;
+            margin-top: 10px;
+            opacity: 0;
+            transform: translateY(24px) scale(.92);
+            transition: opacity .7s ease .2s, transform .85s cubic-bezier(.2, .8, .2, 1) .2s;
+        }
+
+        .hero-product {
+            width: 88%;
+            max-height: 270px;
+            object-fit: contain;
+            filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .38));
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            object-fit: contain;
+            mix-blend-mode: screen;
+            opacity: .72;
+            transform: translate(-50%, -50%);
+            animation: glow-pulse 3.2s ease-in-out infinite;
+        }
+
+        .christmas-title {
+            margin: 12px 0 4px;
+            color: var(--gold);
+            font-size: 39px;
+            font-weight: 900;
+            line-height: 1.4;
+            text-align: center;
+            text-shadow: 0 4px 14px rgba(0, 0, 0, .5);
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity .65s ease .38s, transform .65s ease .38s;
+        }
+
+        .products-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+            margin: 8px 0;
+            opacity: 0;
+            transform: translateY(26px);
+            transition: opacity .7s ease .55s, transform .8s cubic-bezier(.2, .8, .2, 1) .55s;
+        }
+
+        .product-card {
+            display: flex;
+            flex: 1;
+            min-width: 0;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 190px;
+            object-fit: contain;
+            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .42));
+        }
+
+        .product-label {
+            max-width: 100%;
+            padding: 6px 10px;
+            border-radius: 7px;
+            background: #0756a5;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .product-card:last-child .product-label {
+            background: #8f1022;
+        }
+
+        .awareness-copy {
+            width: 100%;
+            margin-top: 8px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity .7s ease .72s, transform .7s ease .72s;
+        }
+
+        .awareness-title {
+            margin: 0;
+            color: #fff4bd;
+            font-size: 25px;
+            font-weight: 900;
+            line-height: 1.5;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, .48);
+        }
+
+        .claim-line {
+            margin-top: 5px;
+            color: #ffe34f;
+            font-size: 28px;
+            font-weight: 900;
+            line-height: 1.35;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, .5);
+        }
+
+        .claim-number {
+            display: inline-block;
+            font-size: 52px;
+        }
+
+        .disclaimer {
+            margin: 8px 0 0;
+            color: #fff4c7;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.55;
+            text-shadow: 0 2px 7px rgba(0, 0, 0, .55);
+        }
+
+        /* Winter cover: user taps or swipes to reveal the product scene. */
+        .winter-cover {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            overflow: hidden;
+            cursor: pointer;
+            background: #122d54;
+            clip-path: circle(150% at 50% 50%);
+            transition: clip-path 1.15s cubic-bezier(.2, .75, .2, 1), opacity .9s ease 0s;
+        }
+
+        .winter-background {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .snowflake-wrap {
+            position: absolute;
+            top: 43%;
+            left: 50%;
+            width: 310px;
+            height: 310px;
+            display: grid;
+            place-items: center;
+            transform: translate(-50%, -50%);
+            animation: snowflake-float 3.5s ease-in-out infinite;
+        }
+
+        .snowflake-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, .35));
+        }
+
+        .tap-prompt {
+            position: absolute;
+            top: 61%;
+            left: 50%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            border: 1px solid rgba(255, 255, 255, .35);
+            border-radius: 999px;
+            background: rgba(10, 28, 55, .72);
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, .3);
+            transform: translate(-50%, -50%);
+            animation: prompt-bob 1.8s ease-in-out infinite;
+            transition: opacity .35s ease, transform .35s ease;
+        }
+
+        .tap-icon {
+            font-size: 25px;
+        }
+
+        .fx-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .is-revealed .reveal-scene {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .is-revealed .hero-wrap,
+        .is-revealed .christmas-title,
+        .is-revealed .products-row,
+        .is-revealed .awareness-copy {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .is-revealed .winter-cover {
+            clip-path: circle(0% at var(--reveal-x, 50%) var(--reveal-y, 45%));
+            opacity: .15;
+            pointer-events: none;
+        }
+
+        .is-revealed .tap-prompt {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(.8);
+        }
+
+        @keyframes glow-pulse {
+
+            0%,
+            100% {
+                opacity: .5;
+                transform: translate(-50%, -50%) scale(.96);
+            }
+
+            50% {
+                opacity: .9;
+                transform: translate(-50%, -50%) scale(1.04);
+            }
+        }
+
+        @keyframes snowflake-float {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%) rotate(-5deg) scale(.98);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) rotate(5deg) scale(1.04);
+            }
+        }
+
+        @keyframes prompt-bob {
+
+            0%,
+            100% {
+                margin-top: 0;
+            }
+
+            50% {
+                margin-top: 9px;
+            }
+        }
+
+        .site-footer {
+            padding: 20px 12px;
+            border-top: 1px solid #ddd;
+            background: #fff;
+            color: #777;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        @media (max-width: 660px) {
+            .article {
+                padding-right: 14px;
+                padding-left: 14px;
+            }
+
+            .brand-logo {
+                top: 14px;
+                left: 14px;
+                width: 88px;
+            }
+
+            .reveal-scene {
+                padding: 88px 16px 24px;
+            }
+
+            .hero-product {
+                max-height: 205px;
+            }
+
+            .christmas-title {
+                font-size: clamp(23px, 6vw, 30px);
+            }
+
+            .product-image {
+                height: clamp(115px, 30vw, 145px);
+            }
+
+            .product-label {
+                padding: 4px 6px;
+                font-size: clamp(10px, 2.8vw, 12px);
+            }
+
+            .products-row {
+                gap: 8px;
+            }
+
+            .awareness-title {
+                font-size: clamp(17px, 4.4vw, 22px);
+            }
+
+            .claim-line {
+                font-size: clamp(19px, 5vw, 25px);
+            }
+
+            .claim-number {
+                font-size: clamp(38px, 10vw, 48px);
+            }
+
+            .disclaimer {
+                font-size: clamp(11px, 3vw, 13px);
+            }
+
+            .snowflake-wrap {
+                width: 52%;
+                height: auto;
+                aspect-ratio: 1;
+            }
+
+            .tap-prompt {
+                padding: 9px 16px;
+                font-size: clamp(14px, 4vw, 17px);
+            }
+
+            .tap-icon {
+                font-size: 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <header class="site-header">
+            <h1>សារព័ត៌មាន Khmer Daily</h1>
+        </header>
+
+        <article class="article">
+            <div class="article-date">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
+            <h2>ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី</h2>
+
+            <div class="article-image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News image" />
+            </div>
+
+            <p><strong>ខេត្តសៀមរាប៖</strong> អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា
+                ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។
+                ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប ល្បែងប្រជាប្រិយ
+                និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ និងអន្តរជាតិ។</p>
+
+            <section class="underlay-slot" id="underlaySlot" aria-label="Panadol Christmas interactive advertisement">
+                <div class="ad-stage" id="adStage">
+                    <img class="brand-logo" src="./image/pd1.png" alt="Panadol logo" />
+
+                    <div class="reveal-scene" id="revealScene">
+                        <img class="promo-background" src="./image/img2.png" alt="" />
+
+                        <div class="hero-wrap">
+                            <img class="hero-product" src="./image/pd3.png" alt="Panadol Extra product" />
+                            <img class="hero-glow" src="./image/pd6.png" alt="" />
+                        </div>
+
+                        <h2 class="christmas-title">រីករាយបុណ្យណូអែល</h2>
+
+                        <div class="products-row">
+                            <div class="product-card">
+                                <img class="product-image" src="./image/pd4.png" alt="Panadol product pack" />
+                                <div class="product-label">ថ្នាំបំបាត់ការឈឺចាប់</div>
+                            </div>
+                            <div class="product-card">
+                                <img class="product-image" src="./image/pd5.png" alt="Panadol Extra product pack" />
+                                <div class="product-label">បន្ថែមសារធាតុបំបាត់ការឈឺចាប់</div>
+                            </div>
+                        </div>
+
+                        <div class="awareness-copy">
+                            <p class="awareness-title">អានុភាពបន្ថែមការឈឺចាប់ចាប់តាំងពី</p>
+                            <div class="claim-line">ធម្មតាដល់ទៅ <span class="claim-number">37%</span></div>
+                            <p class="disclaimer">ប្រើសំរាប់ករណីឈឺចាប់ដែលលំបាកជាង 10 ប្រភេទ</p>
+                        </div>
+                    </div>
+
+                    <div class="winter-cover" id="winterCover" role="button" tabindex="0"
+                        aria-label="Tap to reveal the Christmas message">
+                        <img class="winter-background" src="./image/img1.png" alt="Winter Christmas background" />
+                        <div class="snowflake-wrap">
+                            <img class="snowflake-image" src="./image/pd2.png" alt="Snowflake" />
+                        </div>
+                        <div class="tap-prompt" id="tapPrompt">
+                            <span class="tap-icon">👆</span>
+                            <span>ចុច ឬ អូសដើម្បីបង្ហាញ</span>
+                        </div>
+                    </div>
+
+                    <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+                </div>
+            </section>
+
+            <p>លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ
+                ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។
+                នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។</p>
+            <p>ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
+                និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+                កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។</p>
+            <p>គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+                ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+                និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។</p>
+
+            <div class="article-image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Khmer Daily image" />
+            </div>
+        </article>
+
+        <footer class="site-footer">រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News</footer>
+    </main>
+
+    <script>
+        (() => {
+            const slot = document.getElementById("underlaySlot");
+            const stage = document.getElementById("adStage");
+            const cover = document.getElementById("winterCover");
+            const canvas = document.getElementById("fxCanvas");
+            const ctx = canvas.getContext("2d");
+
+            let revealed = false;
+            let dragging = false;
+            let lastFrame = 0;
+            let width = 0;
+            let height = 0;
+
+            const snowflakes = Array.from({ length: 58 }, () => ({
+                x: Math.random(),
+                y: Math.random(),
+                radius: 1 + Math.random() * 2.6,
+                speed: 18 + Math.random() * 32,
+                drift: (Math.random() - 0.5) * 12
+            }));
+
+            const sparkles = [];
+
+            function resizeCanvas() {
+                const rect = slot.getBoundingClientRect();
+                const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+                width = rect.width;
+                height = rect.height;
+                canvas.width = Math.round(width * pixelRatio);
+                canvas.height = Math.round(height * pixelRatio);
+                ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+            }
+
+            function addSparkles(x, y, amount = 24) {
+                for (let i = 0; i < amount; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 35 + Math.random() * 180;
+                    sparkles.push({
+                        x, y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: 1.5 + Math.random() * 4,
+                        life: .8 + Math.random() * .6,
+                        maxLife: 1.4
+                    });
+                }
+            }
+
+            function revealAt(clientX, clientY) {
+                if (revealed) return;
+                const rect = slot.getBoundingClientRect();
+                const x = Math.max(0, Math.min(width, clientX - rect.left));
+                const y = Math.max(0, Math.min(height, clientY - rect.top));
+
+                stage.style.setProperty("--reveal-x", `${(x / width) * 100}%`);
+                stage.style.setProperty("--reveal-y", `${(y / height) * 100}%`);
+                stage.classList.add("is-revealed");
+                revealed = true;
+                addSparkles(x, y, 70);
+            }
+
+            function getPoint(event) {
+                return { x: event.clientX, y: event.clientY };
+            }
+
+            cover.addEventListener("pointerdown", (event) => {
+                dragging = true;
+                if (cover.setPointerCapture) cover.setPointerCapture(event.pointerId);
+                const point = getPoint(event);
+                revealAt(point.x, point.y);
+            });
+
+            cover.addEventListener("pointermove", (event) => {
+                if (!dragging || !revealed) return;
+                const rect = slot.getBoundingClientRect();
+                addSparkles(event.clientX - rect.left, event.clientY - rect.top, 2);
+            });
+
+            cover.addEventListener("pointerup", () => { dragging = false; });
+            cover.addEventListener("pointercancel", () => { dragging = false; });
+            cover.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    const rect = slot.getBoundingClientRect();
+                    revealAt(rect.left + rect.width / 2, rect.top + rect.height * .45);
+                }
+            });
+
+            function drawParticles(timestamp) {
+                const delta = lastFrame ? Math.min((timestamp - lastFrame) / 1000, .05) : 0;
+                lastFrame = timestamp;
+                ctx.clearRect(0, 0, width, height);
+
+                snowflakes.forEach((flake) => {
+                    flake.y += (flake.speed * delta) / height;
+                    flake.x += (flake.drift * delta) / width;
+                    if (flake.y > 1.02) { flake.y = -.02; flake.x = Math.random(); }
+                    if (flake.x > 1.02) flake.x = -.02;
+                    if (flake.x < -.02) flake.x = 1.02;
+
+                    ctx.beginPath();
+                    ctx.arc(flake.x * width, flake.y * height, flake.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(255,255,255,.78)";
+                    ctx.fill();
+                });
+
+                for (let i = sparkles.length - 1; i >= 0; i--) {
+                    const particle = sparkles[i];
+                    particle.x += particle.vx * delta;
+                    particle.y += particle.vy * delta;
+                    particle.vy += 85 * delta;
+                    particle.life -= delta;
+
+                    if (particle.life <= 0) {
+                        sparkles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife);
+                    ctx.fillStyle = "#fff8ce";
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(drawParticles);
+            }
+
+            resizeCanvas();
+            window.addEventListener("resize", resizeCanvas, { passive: true });
+            requestAnimationFrame(drawParticles);
+        })();
+    </script>
+
+</body>
+
+</html>
