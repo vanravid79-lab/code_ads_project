@@ -4,733 +4,784 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Khmer Daily News - Panadol Christmas Underlay</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Kantumruy+Pro:wght@400;600;700;900&display=swap"
-        rel="stylesheet" />
-
+    <title>Khmer Daily News - Underlay Christmas</title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" />
     <style>
+        @font-face {
+            font-family: "Mountains of Christmas";
+            font-weight: 700;
+            src: url(./asset/fonts/mountains-of-christmas-700.woff2) format("woff2")
+        }
+
+        @font-face {
+            font-family: "Poppins";
+            font-weight: 600;
+            src: url(./asset/fonts/poppins-600.woff2) format("woff2")
+        }
+
+        @font-face {
+            font-family: "Poppins";
+            font-weight: 800;
+            src: url(./asset/fonts/poppins-800.woff2) format("woff2")
+        }
+
+        @font-face {
+            font-family: "Noto Sans Khmer";
+            font-weight: 700;
+            src: url(./asset/fonts/noto-sans-khmer-700.woff2) format("woff2")
+        }
+
         :root {
-            --ad-width: 640px;
-            --ad-height: 1280px;
-            --red: #c8102e;
-            --gold: #ffe58a;
-            --white: #fff;
-            --font-kh: "Battambang", "Kantumruy Pro", sans-serif;
+            --ad-red: #d8202a;
+            --ad-deep: #6e0a16;
+            --gold: #ffd36a;
+            --gold-deep: #f0a93a;
+            --pine: #1e7a4a;
+            --snow: #fff
         }
 
-        * {
-            box-sizing: border-box;
+        #stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 640px;
+            height: 1280px;
+            overflow: hidden;
+            background: var(--ad-red);
+            transform-origin: 0 0;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+            border-radius: 0;
         }
 
-        body {
-            margin: 0;
-            padding: 0;
-            background: #f0f2f5;
-            color: #252525;
-            font-family: "Kantumruy Pro", var(--font-kh), sans-serif;
+        #stage * {
+            -webkit-tap-highlight-color: transparent
         }
 
-        .page {
-            width: min(100%, 800px);
-            margin: 0 auto;
-            background: #fff;
-            box-shadow: 0 0 18px rgba(0, 0, 0, .06);
+        .abs {
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform-origin: 50% 50%;
+            will-change: transform, opacity
         }
 
-        .site-header {
-            padding: 20px 16px;
-            border-bottom: 3px solid #0756a5;
-            text-align: center;
-        }
-
-        .site-header h1 {
-            margin: 0;
-            color: #0756a5;
-            font-size: 27px;
-        }
-
-        .article {
-            padding: 0 20px 24px;
-        }
-
-        .article-date {
-            margin: 18px 0 8px;
-            color: #888;
-            font-size: 14px;
-        }
-
-        .article h2 {
-            margin: 10px 0 18px;
-            font-size: 23px;
-            line-height: 1.55;
-        }
-
-        .article p {
-            color: #333;
-            font-size: 16px;
-            line-height: 1.9;
-        }
-
-        .article-image {
-            margin: 20px 0;
-            text-align: center;
-        }
-
-        .article-image img {
+        .abs img {
             display: block;
             width: 100%;
+            height: 100%;
+            pointer-events: none
+        }
+
+        #bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(120% 70% at 50% 28%, rgba(255, 92, 96, .38), rgba(255, 92, 96, 0) 62%),
+                radial-gradient(110% 80% at 50% 105%, rgba(80, 0, 10, .55), rgba(80, 0, 10, 0) 60%),
+                var(--ad-red)
+        }
+
+        #fx {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 640px;
+            height: 1280px;
+            pointer-events: none
+        }
+
+        .scene {
+            position: absolute;
+            inset: 0;
+            pointer-events: none
+        }
+
+        #dim {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(90% 60% at 50% 42%, rgba(120, 14, 30, .78), rgba(36, 2, 12, .94));
+            opacity: 0;
+            pointer-events: none
+        }
+
+        .ttl {
+            font-family: "Mountains of Christmas", "Poppins", cursive;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            line-height: 1;
+            white-space: nowrap;
+            text-shadow: 0 5px 0 #8f0e1a, 0 14px 34px rgba(60, 0, 10, .45)
+        }
+
+        .kh {
+            font-family: "Noto Sans Khmer", "Khmer OS", sans-serif;
+            font-weight: 700;
+            color: var(--gold);
+            text-align: center;
+            white-space: nowrap;
+            text-shadow: 0 3px 14px rgba(60, 0, 10, .5)
+        }
+
+        .eng {
+            font-family: "Poppins", sans-serif;
+            font-weight: 600;
+            color: #fff;
+            text-align: center;
+            white-space: nowrap
+        }
+
+        .orn {
+            pointer-events: auto;
+            cursor: pointer
+        }
+
+        #count {
+            font-family: "Poppins", sans-serif;
+            font-weight: 800;
+            color: #fff;
+            text-align: center;
+            line-height: 1;
+            font-size: 300px;
+            text-shadow: 0 0 50px rgba(255, 211, 106, .7), 0 8px 0 rgba(0, 0, 0, .18)
+        }
+
+        .year {
+            display: flex;
+            justify-content: center;
+            font-family: "Poppins", sans-serif;
+            font-weight: 800;
+            font-size: 230px;
+            line-height: 1;
+            letter-spacing: -.02em
+        }
+
+        .dg {
+            display: block;
+            height: 1em;
+            overflow: hidden;
+            position: relative
+        }
+
+        .dg>span:not(.st),
+        .dg .st>span {
+            display: block;
+            height: 1em;
+            line-height: 1;
+            background: linear-gradient(180deg, #fff7d6 5%, #ffd36a 45%, #e8942a 95%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 6px 18px rgba(255, 170, 40, .45))
+        }
+
+        .dg .st {
+            display: block;
+            will-change: transform
+        }
+
+        #banner {
+            background: linear-gradient(180deg, #8f0e1a, #5e0712);
+            border: 2px solid var(--gold);
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(60, 0, 10, .45), inset 0 0 0 3px rgba(255, 211, 106, .18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Mountains of Christmas", "Poppins", cursive;
+            font-weight: 700;
+            font-size: 32px;
+            color: var(--gold);
+            white-space: nowrap;
+            letter-spacing: .01em;
+            text-shadow: 0 2px 0 rgba(0, 0, 0, .35)
+        }
+
+        #banner b {
+            color: #fff;
+            font-weight: 700
+        }
+
+
+        /* ---- underlay ---- */
+        body {
+            font-family: 'Kantumruy Pro', 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+        }
+
+        /* Outer Wrapper Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 3px solid #0056b3;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #0056b3;
+            font-size: 28px;
+        }
+
+        .post h2 {
+            color: #1a1a1a;
+            line-height: 1.4;
+            font-size: 24px;
+        }
+
+        .post p {
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .date-meta {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .sknteam_image {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .sknteam_image img {
+            width: 100%;
             max-width: 500px;
-            margin: auto;
             border-radius: 4px;
         }
 
-        /* 640 x 1280 interactive mobile underlay */
+        /* --- SCROLL REVEAL UNDERLAY WINDOW (Christmas) --- */
         .underlay-slot {
+            height: max(1000px, 125vh);
+            margin: 30px 0;
             position: relative;
-            width: min(100%, var(--ad-width));
-            aspect-ratio: 1 / 2;
-            margin: 30px auto;
-            overflow: hidden;
-            border-radius: 16px;
-            background: #10294d;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, .22);
-            isolation: isolate;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: pan-y;
+            clip-path: inset(0 0 0 0);
         }
 
-        .ad-stage {
-            position: absolute;
-            inset: 0;
-            overflow: hidden;
-            color: var(--white);
-            font-family: var(--font-kh);
-        }
-
-        .ad-stage img {
-            display: block;
-            max-width: 100%;
-            pointer-events: none;
-        }
-
-        .brand-logo {
-            position: absolute;
-            z-index: 30;
-            top: 20px;
-            left: 20px;
-            width: 112px;
-            height: auto;
-            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .4));
-        }
-
-        /* The red product scene stays underneath the winter reveal. */
-        .reveal-scene {
-            position: absolute;
-            inset: 0;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            padding: 112px 28px 38px;
-            background: #b90820;
-            opacity: 0;
-            transform: scale(1.035);
-            transition: opacity .8s ease, transform 1.1s cubic-bezier(.2, .8, .2, 1);
-        }
-
-        .reveal-scene::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            background: linear-gradient(180deg, rgba(70, 0, 10, .08), rgba(80, 0, 12, .22));
-            pointer-events: none;
-        }
-
-        .promo-background {
-            position: absolute;
-            inset: 0;
-            z-index: -2;
+        .underlay-fixed-content {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
-            object-fit: cover;
-        }
-
-        .hero-wrap {
-            position: relative;
-            display: grid;
-            place-items: center;
-            width: 100%;
-            margin-top: 10px;
-            opacity: 0;
-            transform: translateY(24px) scale(.92);
-            transition: opacity .7s ease .2s, transform .85s cubic-bezier(.2, .8, .2, 1) .2s;
-        }
-
-        .hero-product {
-            width: 88%;
-            max-height: 270px;
-            object-fit: contain;
-            filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .38));
-        }
-
-        .hero-glow {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 100%;
-            object-fit: contain;
-            mix-blend-mode: screen;
-            opacity: .72;
-            transform: translate(-50%, -50%);
-            animation: glow-pulse 3.2s ease-in-out infinite;
-        }
-
-        .christmas-title {
-            margin: 12px 0 4px;
-            color: var(--gold);
-            font-size: 39px;
-            font-weight: 900;
-            line-height: 1.4;
-            text-align: center;
-            text-shadow: 0 4px 14px rgba(0, 0, 0, .5);
-            opacity: 0;
-            transform: translateY(18px);
-            transition: opacity .65s ease .38s, transform .65s ease .38s;
-        }
-
-        .products-row {
             display: flex;
-            align-items: flex-end;
             justify-content: center;
-            gap: 14px;
-            width: 100%;
-            margin: 8px 0;
-            opacity: 0;
-            transform: translateY(26px);
-            transition: opacity .7s ease .55s, transform .8s cubic-bezier(.2, .8, .2, 1) .55s;
-        }
-
-        .product-card {
-            display: flex;
-            flex: 1;
-            min-width: 0;
-            flex-direction: column;
             align-items: center;
-            gap: 8px;
+            pointer-events: none;
+            z-index: 3;
+            background: radial-gradient(90% 60% at 50% 40%, #a8111f, #7a0d19);
         }
 
-        .product-image {
-            width: 100%;
-            height: 190px;
-            object-fit: contain;
-            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .42));
-        }
-
-        .product-label {
-            max-width: 100%;
-            padding: 6px 10px;
-            border-radius: 7px;
-            background: #0756a5;
-            color: #fff;
-            font-size: 14px;
-            font-weight: 700;
-            line-height: 1.5;
-            text-align: center;
-        }
-
-        .product-card:last-child .product-label {
-            background: #8f1022;
-        }
-
-        .awareness-copy {
-            width: 100%;
-            margin-top: 8px;
-            text-align: center;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity .7s ease .72s, transform .7s ease .72s;
-        }
-
-        .awareness-title {
-            margin: 0;
-            color: #fff4bd;
-            font-size: 25px;
-            font-weight: 900;
-            line-height: 1.5;
-            text-shadow: 0 3px 10px rgba(0, 0, 0, .48);
-        }
-
-        .claim-line {
-            margin-top: 5px;
-            color: #ffe34f;
-            font-size: 28px;
-            font-weight: 900;
-            line-height: 1.35;
-            text-shadow: 0 3px 10px rgba(0, 0, 0, .5);
-        }
-
-        .claim-number {
-            display: inline-block;
-            font-size: 52px;
-        }
-
-        .disclaimer {
-            margin: 8px 0 0;
-            color: #fff4c7;
-            font-size: 15px;
-            font-weight: 700;
-            line-height: 1.55;
-            text-shadow: 0 2px 7px rgba(0, 0, 0, .55);
-        }
-
-        /* Winter cover: user taps or swipes to reveal the product scene. */
-        .winter-cover {
-            position: absolute;
-            inset: 0;
-            z-index: 10;
+        /* Ad box keeps the 1:2 shape of the ad (640 x 1280) */
+        .underlay-banner {
+            position: relative;
+            width: min(100%, 50vh);
+            aspect-ratio: 1 / 2;
+            pointer-events: auto;
             overflow: hidden;
-            cursor: pointer;
-            background: #122d54;
-            clip-path: circle(150% at 50% 50%);
-            transition: clip-path 1.15s cubic-bezier(.2, .75, .2, 1), opacity .9s ease 0s;
+            background: #d8202a;
         }
 
-        .winter-background {
+        .underlay-banner #stage {
+            box-shadow: none;
+        }
+
+        .ad-label {
             position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .snowflake-wrap {
-            position: absolute;
-            top: 43%;
-            left: 50%;
-            width: 310px;
-            height: 310px;
-            display: grid;
-            place-items: center;
-            transform: translate(-50%, -50%);
-            animation: snowflake-float 3.5s ease-in-out infinite;
-        }
-
-        .snowflake-image {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: drop-shadow(0 0 20px rgba(255, 255, 255, .35));
-        }
-
-        .tap-prompt {
-            position: absolute;
-            top: 61%;
-            left: 50%;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 24px;
-            border: 1px solid rgba(255, 255, 255, .35);
-            border-radius: 999px;
-            background: rgba(10, 28, 55, .72);
+            top: 5px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.5);
             color: #fff;
-            font-size: 22px;
-            font-weight: 700;
-            white-space: nowrap;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, .3);
-            transform: translate(-50%, -50%);
-            animation: prompt-bob 1.8s ease-in-out infinite;
-            transition: opacity .35s ease, transform .35s ease;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            z-index: 5;
         }
 
-        .tap-icon {
-            font-size: 25px;
-        }
-
-        .fx-canvas {
-            position: absolute;
-            inset: 0;
-            z-index: 20;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-
-        .is-revealed .reveal-scene {
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        .is-revealed .hero-wrap,
-        .is-revealed .christmas-title,
-        .is-revealed .products-row,
-        .is-revealed .awareness-copy {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        .is-revealed .winter-cover {
-            clip-path: circle(0% at var(--reveal-x, 50%) var(--reveal-y, 45%));
-            opacity: .15;
-            pointer-events: none;
-        }
-
-        .is-revealed .tap-prompt {
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(.8);
-        }
-
-        @keyframes glow-pulse {
-
-            0%,
-            100% {
-                opacity: .5;
-                transform: translate(-50%, -50%) scale(.96);
-            }
-
-            50% {
-                opacity: .9;
-                transform: translate(-50%, -50%) scale(1.04);
-            }
-        }
-
-        @keyframes snowflake-float {
-
-            0%,
-            100% {
-                transform: translate(-50%, -50%) rotate(-5deg) scale(.98);
-            }
-
-            50% {
-                transform: translate(-50%, -50%) rotate(5deg) scale(1.04);
-            }
-        }
-
-        @keyframes prompt-bob {
-
-            0%,
-            100% {
-                margin-top: 0;
-            }
-
-            50% {
-                margin-top: 9px;
-            }
-        }
-
-        .site-footer {
-            padding: 20px 12px;
+        footer {
+            text-align: center;
+            padding: 20px 0;
             border-top: 1px solid #ddd;
-            background: #fff;
             color: #777;
             font-size: 14px;
-            text-align: center;
-        }
-
-        @media (max-width: 660px) {
-            .article {
-                padding-right: 14px;
-                padding-left: 14px;
-            }
-
-            .brand-logo {
-                top: 14px;
-                left: 14px;
-                width: 88px;
-            }
-
-            .reveal-scene {
-                padding: 88px 16px 24px;
-            }
-
-            .hero-product {
-                max-height: 205px;
-            }
-
-            .christmas-title {
-                font-size: clamp(23px, 6vw, 30px);
-            }
-
-            .product-image {
-                height: clamp(115px, 30vw, 145px);
-            }
-
-            .product-label {
-                padding: 4px 6px;
-                font-size: clamp(10px, 2.8vw, 12px);
-            }
-
-            .products-row {
-                gap: 8px;
-            }
-
-            .awareness-title {
-                font-size: clamp(17px, 4.4vw, 22px);
-            }
-
-            .claim-line {
-                font-size: clamp(19px, 5vw, 25px);
-            }
-
-            .claim-number {
-                font-size: clamp(38px, 10vw, 48px);
-            }
-
-            .disclaimer {
-                font-size: clamp(11px, 3vw, 13px);
-            }
-
-            .snowflake-wrap {
-                width: 52%;
-                height: auto;
-                aspect-ratio: 1;
-            }
-
-            .tap-prompt {
-                padding: 9px 16px;
-                font-size: clamp(14px, 4vw, 17px);
-            }
-
-            .tap-icon {
-                font-size: 20px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-
-            *,
-            *::before,
-            *::after {
-                animation-duration: .01ms !important;
-                transition-duration: .01ms !important;
-            }
+            background-color: #ffffff;
         }
     </style>
 </head>
 
 <body>
-    <main class="page">
-        <header class="site-header">
+
+    <div class="container">
+        <header>
             <h1>សារព័ត៌មាន Khmer Daily</h1>
         </header>
 
-        <article class="article">
-            <div class="article-date">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
+        <div class="post">
+            <div class="date-meta">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
+
             <h2>ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី</h2>
 
-            <div class="article-image">
-                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News image" />
+            <div class="sknteam_image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image" />
             </div>
 
-            <p><strong>ខេត្តសៀមរាប៖</strong> អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា
-                ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។
-                ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប ល្បែងប្រជាប្រិយ
-                និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ និងអន្តរជាតិ។</p>
+            <p>
+                <strong>ខេត្តសៀមរាប៖</strong> អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា
+                ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍
+                "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។ ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប
+                ល្បែងប្រជាប្រិយ និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ និងអន្តរជាតិ។
+            </p>
 
-            <section class="underlay-slot" id="underlaySlot" aria-label="Panadol Christmas interactive advertisement">
-                <div class="ad-stage" id="adStage">
-                    <img class="brand-logo" src="./image/pd1.png" alt="Panadol logo" />
+            <div class="underlay-slot" id="slot">
+                <div class="underlay-fixed-content">
+                    <div class="underlay-banner" id="adbox">
+                        <div id="stage" aria-label="Animated Panadol Christmas and New Year 2027 ad" role="img">
 
-                    <div class="reveal-scene" id="revealScene">
-                        <img class="promo-background" src="./image/img2.png" alt="" />
+                            <div id="bg"></div>
 
-                        <div class="hero-wrap">
-                            <img class="hero-product" src="./image/pd3.png" alt="Panadol Extra product" />
-                            <img class="hero-glow" src="./image/pd6.png" alt="" />
-                        </div>
+                            <!-- Ad layers from the PSD -->
+                            <div class="abs" id="hero"
+                                style="left:-69.61px;top:150.23px;width:689.17px;height:303.53px">
+                                <img src="./image/img1.png" alt="">
+                                <div id="heroHat" class="abs" style="left:69.6px;top:44.2px;width:118px;height:98px">
+                                </div>
 
-                        <h2 class="christmas-title">រីករាយបុណ្យណូអែល</h2>
-
-                        <div class="products-row">
-                            <div class="product-card">
-                                <img class="product-image" src="./image/pd4.png" alt="Panadol product pack" />
-                                <div class="product-label">ថ្នាំបំបាត់ការឈឺចាប់</div>
                             </div>
-                            <div class="product-card">
-                                <img class="product-image" src="./image/pd5.png" alt="Panadol Extra product pack" />
-                                <div class="product-label">បន្ថែមសារធាតុបំបាត់ការឈឺចាប់</div>
+                            <div class="abs" id="pack1" style="left:24.28px;top:535.84px;width:312.88px;height:203.5px">
+                                <img src="./image/pd2.png" alt="">
                             </div>
-                        </div>
+                            <div class="abs" id="pack2"
+                                style="left:298.84px;top:603.33px;width:311.93px;height:205.22px"><img
+                                    src="./image/pd3.png" alt=""></div>
+                            <div class="abs" id="hat1" style="left:20px;top:498px;width:104px;height:86px"></div>
+                            <div class="abs" id="hat2" style="left:516px;top:566px;width:104px;height:86px"></div>
+                            <div class="abs" id="pill2" style="left:85.98px;top:739.76px;width:195.45px;height:59.76px">
+                                <img src="./image/pd6.png" alt="">
+                            </div>
+                            <div class="abs" id="pill1" style="left:355.9px;top:808.37px;width:187.49px;height:60.85px">
+                                <img src="./image/pd5.png" alt="">
+                            </div>
+                            <div class="abs" id="head" style="left:43.85px;top:943.6px;width:526.54px;height:145.67px">
+                                <img src="./image/pd1.png" alt="">
+                            </div>
+                            <div class="abs" id="foot" style="left:86.85px;top:1201.35px;width:483.15px;height:60.47px">
+                                <img src="./image/img2.png" alt="">
+                            </div>
+                            <div class="abs" id="giftL" style="left:8px;top:1120px;width:78px;height:84px"></div>
+                            <div class="abs" id="giftR" style="left:548px;top:1130px;width:80px;height:78px"></div>
 
-                        <div class="awareness-copy">
-                            <p class="awareness-title">អានុភាពបន្ថែមការឈឺចាប់ចាប់តាំងពី</p>
-                            <div class="claim-line">ធម្មតាដល់ទៅ <span class="claim-number">37%</span></div>
-                            <p class="disclaimer">ប្រើសំរាប់ករណីឈឺចាប់ដែលលំបាកជាង 10 ប្រភេទ</p>
+                            <div id="dim"></div>
+
+                            <!-- Scene A: Merry Christmas -->
+                            <div class="scene" id="sceneA">
+                                <div class="abs ttl" id="tMerry" style="left:0;width:640px;top:196px;font-size:150px">
+                                    Merry</div>
+                                <div class="abs ttl" id="tXmas" style="left:0;width:640px;top:322px;font-size:132px">
+                                    Christmas</div>
+                                <div class="abs kh" id="tKhA"
+                                    style="left:0;width:640px;top:482px;font-size:44px;line-height:1.5">រីករាយបុណ្យណូអែល
+                                </div>
+                                <div class="abs" id="tree"
+                                    style="left:100px;top:566px;width:440px;height:616px;transform-origin:50% 100%">
+                                </div>
+                                <div class="abs" id="gA1" style="left:30px;top:1062px;width:104px;height:110px"></div>
+                                <div class="abs" id="gA2" style="left:500px;top:1084px;width:112px;height:92px"></div>
+                                <div class="abs" id="gA3" style="left:142px;top:1114px;width:70px;height:68px"></div>
+                                <div class="abs eng" id="tFrom"
+                                    style="left:0;width:640px;top:1218px;font-size:24px;letter-spacing:.04em">Warm
+                                    wishes from Panadol</div>
+                            </div>
+
+                            <!-- Scene C: countdown -->
+                            <div class="scene" id="sceneC">
+                                <div class="abs eng" id="cTop"
+                                    style="left:0;width:640px;top:330px;font-size:26px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)">
+                                    Counting down to 2027</div>
+                                <div class="abs" id="count" style="left:0;width:640px;top:430px;height:300px"></div>
+                                <svg class="abs" id="ring" style="left:170px;top:420px" width="300" height="300"
+                                    viewBox="0 0 300 300">
+                                    <circle cx="150" cy="150" r="140" fill="none" stroke="rgba(255,211,106,.25)"
+                                        stroke-width="4" />
+                                    <circle id="ringArc" cx="150" cy="150" r="140" fill="none" stroke="#ffd36a"
+                                        stroke-width="6" stroke-linecap="round" transform="rotate(-90 150 150)"
+                                        stroke-dasharray="880" stroke-dashoffset="880" />
+                                </svg>
+                            </div>
+
+                            <!-- Scene D: Happy New Year 2027 -->
+                            <div class="scene" id="sceneD">
+                                <div class="abs ttl" id="dHappy" style="left:0;width:640px;top:272px;font-size:88px">
+                                    Happy New Year</div>
+                                <div class="abs year" id="dYear" style="left:0;width:640px;top:400px"></div>
+                                <div class="abs kh" id="dKh"
+                                    style="left:0;width:640px;top:668px;font-size:46px;line-height:1.5">រីករាយឆ្នាំថ្មី
+                                    ២០២៧</div>
+                                <div class="abs eng" id="dWish"
+                                    style="left:0;width:640px;top:760px;font-size:25px;line-height:1.5">Wishing you
+                                    health &amp; happiness<br>in the new year</div>
+                            </div>
+
+                            <div class="abs" id="banner" style="left:28px;top:446px;width:584px;height:58px">Merry
+                                Christmas <b>&nbsp;from Panadol</b></div>
+
+                            <!-- Brand logo stays on top of every scene -->
+                            <div class="abs" id="logo" style="left:29px;top:33px;width:156px;height:141px"><img
+                                    src="./image/logo.webp" alt="Panadol"></div>
+
+                            <canvas id="fx"></canvas>
                         </div>
+                        <div class="ad-label">ផ្សាយពាណិជ្ជកម្ម</div>
                     </div>
-
-                    <div class="winter-cover" id="winterCover" role="button" tabindex="0"
-                        aria-label="Tap to reveal the Christmas message">
-                        <img class="winter-background" src="./image/img1.png" alt="Winter Christmas background" />
-                        <div class="snowflake-wrap">
-                            <img class="snowflake-image" src="./image/pd2.png" alt="Snowflake" />
-                        </div>
-                        <div class="tap-prompt" id="tapPrompt">
-                            <span class="tap-icon">👆</span>
-                            <span>ចុច ឬ អូសដើម្បីបង្ហាញ</span>
-                        </div>
-                    </div>
-
-                    <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
                 </div>
-            </section>
-
-            <p>លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ
-                ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។
-                នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។</p>
-            <p>ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
-                និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
-                កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។</p>
-            <p>គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
-                ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
-                និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។</p>
-
-            <div class="article-image">
-                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Khmer Daily image" />
             </div>
-        </article>
 
-        <footer class="site-footer">រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News</footer>
-    </main>
+            <p>
+                លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ
+                ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ
+                និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។ នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព
+                និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។
+            </p>
+
+            <p>
+                ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
+                និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+                កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។
+            </p>
+
+            <p>
+                គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+                ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+                និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។
+            </p>
+
+            <div class="sknteam_image">
+                <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Footer Logo" />
+            </div>
+        </div>
+
+        <footer>រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News</footer>
+    </div>
 
     <script>
-        (() => {
-            const slot = document.getElementById("underlaySlot");
-            const stage = document.getElementById("adStage");
-            const cover = document.getElementById("winterCover");
-            const canvas = document.getElementById("fxCanvas");
-            const ctx = canvas.getContext("2d");
+        (function () {
 
-            let revealed = false;
-            let dragging = false;
-            let lastFrame = 0;
-            let width = 0;
-            let height = 0;
+            "use strict";
+            var V = "xmas", NY = V === "ny", sB = NY ? 2.8 : 0, DUR = NY ? 16 : 13; var W = 640, H = 1280;
+            var $ = function (id) { return document.getElementById(id) };
+            var clamp = function (x, a, b) { a = a == null ? 0 : a; b = b == null ? 1 : b; return Math.min(b, Math.max(a, x)) };
+            var seg = function (t, a, b) { return clamp((t - a) / (b - a)) };
+            var eo3 = function (x) { return 1 - Math.pow(1 - x, 3) };
+            var eio = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 };
+            var eoBack = function (x) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2) };
+            var eoEl = function (x) { return x <= 0 ? 0 : x >= 1 ? 1 : Math.pow(2, -10 * x) * Math.sin((x * 10 - .75) * (2 * Math.PI) / 3) + 1 };
+            function rng(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 
-            const snowflakes = Array.from({ length: 58 }, () => ({
-                x: Math.random(),
-                y: Math.random(),
-                radius: 1 + Math.random() * 2.6,
-                speed: 18 + Math.random() * 32,
-                drift: (Math.random() - 0.5) * 12
-            }));
-
-            const sparkles = [];
-
-            function resizeCanvas() {
-                const rect = slot.getBoundingClientRect();
-                const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-                width = rect.width;
-                height = rect.height;
-                canvas.width = Math.round(width * pixelRatio);
-                canvas.height = Math.round(height * pixelRatio);
-                ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-            }
-
-            function addSparkles(x, y, amount = 24) {
-                for (let i = 0; i < amount; i++) {
-                    const angle = Math.random() * Math.PI * 2;
-                    const speed = 35 + Math.random() * 180;
-                    sparkles.push({
-                        x, y,
-                        vx: Math.cos(angle) * speed,
-                        vy: Math.sin(angle) * speed,
-                        size: 1.5 + Math.random() * 4,
-                        life: .8 + Math.random() * .6,
-                        maxLife: 1.4
-                    });
+            /* ---------- inline art builders ---------- */
+            function partyHat() { var n = (hatSVG.n = (hatSVG.n || 0) + 1); return '<svg viewBox="0 0 120 100" width="100%" height="100%" style="overflow:visible;filter:drop-shadow(0 5px 6px rgba(50,0,10,.4))"><defs><linearGradient id="pg' + n + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#ffd36a"/><stop offset="1" stop-color="#e0891f"/></linearGradient><clipPath id="pc' + n + '"><path d="M60 6L106 92Q60 106 14 92Z"/></clipPath></defs><path d="M60 6L106 92Q60 106 14 92Z" fill="url(#pg' + n + ')" stroke="#b8691a" stroke-width="2"/><g clip-path="url(#pc' + n + ')" stroke="#d8202a" stroke-width="7"><path d="M20 70L96 40M14 92L106 54M40 100L112 72M52 30L84 18"/></g><circle cx="44" cy="58" r="3" fill="#fff"/><circle cx="72" cy="72" r="3" fill="#fff"/><circle cx="62" cy="38" r="3" fill="#fff"/><path d="M14 92Q60 106 106 92" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 9"/><circle cx="60" cy="6" r="10" fill="#fff" stroke="#ffd36a" stroke-width="3"/></svg>' }
+            function balloonSVG(txt, c1, c2, tc) { var n = (hatSVG.n = (hatSVG.n || 0) + 1); return '<svg viewBox="0 0 80 130" width="100%" height="100%" style="overflow:visible;filter:drop-shadow(0 6px 8px rgba(40,0,10,.35))"><defs><radialGradient id="bg' + n + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></radialGradient></defs><path d="M40 90Q30 110 42 128" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/><path d="M40 84l-6 8h12z" fill="' + c2 + '"/><ellipse cx="40" cy="44" rx="36" ry="42" fill="url(#bg' + n + ')"/><ellipse cx="26" cy="26" rx="7" ry="11" fill="rgba(255,255,255,.45)" transform="rotate(25 26 26)"/><text x="40" y="58" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="800" font-size="30" fill="' + tc + '">' + txt + '</text></svg>' }
+            function hatSVG() { if (NY) return partyHat(); return '<svg viewBox="0 0 120 100" width="100%" height="100%" style="overflow:visible;filter:drop-shadow(0 5px 6px rgba(50,0,10,.4))"><defs><linearGradient id="hg' + (hatSVG.n = (hatSVG.n || 0) + 1) + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f04048"/><stop offset="1" stop-color="#a30f1c"/></linearGradient></defs><path d="M14 78C14 40 42 14 80 18c14 2 24 12 20 28-3 12 2 22 6 32z" fill="url(#hg' + hatSVG.n + ')" stroke="#7a0a16" stroke-width="2"/><path d="M30 70C32 46 50 28 74 24" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="5" stroke-linecap="round"/><rect x="4" y="70" width="112" height="26" rx="13" fill="#fff" stroke="#e6dada" stroke-width="2"/><circle cx="100" cy="42" r="14" fill="#fff" stroke="#e6dada" stroke-width="2"/></svg>' }
+            function giftSVG(box, rib, bow) { return '<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible;filter:drop-shadow(0 6px 8px rgba(40,0,10,.4))"><rect x="8" y="38" width="84" height="58" rx="5" fill="' + box + '"/><rect x="8" y="38" width="84" height="12" rx="4" fill="rgba(255,255,255,.22)"/><rect x="2" y="26" width="96" height="18" rx="5" fill="' + box + '" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/><rect x="44" y="26" width="12" height="70" fill="' + rib + '"/><path d="M50 26C36 6 14 10 22 22c6 8 20 5 28 4zM50 26C64 6 86 10 78 22c-6 8-20 5-28 4z" fill="' + bow + '" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/><circle cx="50" cy="25" r="6" fill="' + rib + '"/></svg>' }
+            var ORN = [[170, 178, 0], [200, 112, 1], [232, 190, 2], [120, 312, 1], [200, 268, 3], [268, 300, 0], [165, 235, 2], [240, 226, 1], [90, 442, 1], [160, 420, 2], [235, 446, 0], [305, 426, 1], [150, 366, 0], [255, 360, 2], [205, 330, 3]];
+            var ORNC = ['#ff4d5a', '#ffd36a', '#6cc4ff', '#ffffff', '#c88bff'];
+            var ornState = ORN.map(function (o) { return o[2] });
+            function treeSVG() {
+                var s = '<svg viewBox="0 0 400 560" width="100%" height="100%" style="overflow:visible"><defs>' +
+                    '<linearGradient id="tg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fc57d"/><stop offset="1" stop-color="#176b3f"/></linearGradient>' +
+                    '<linearGradient id="tg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34b571"/><stop offset="1" stop-color="#125c36"/></linearGradient>' +
+                    '<linearGradient id="tg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ca363"/><stop offset="1" stop-color="#0f4f2e"/></linearGradient>' +
+                    '<radialGradient id="sg"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient></defs>' +
+                    '<rect x="172" y="478" width="56" height="62" rx="4" fill="#6b3d1f"/><rect x="172" y="478" width="18" height="62" fill="rgba(255,255,255,.08)"/>' +
+                    '<path d="M200 230L35 470Q200 512 365 470Z" fill="url(#tg3)"/>' +
+                    '<path d="M200 130L60 340Q200 374 340 340Z" fill="url(#tg2)"/>' +
+                    '<path d="M200 40L85 215Q200 242 315 215Z" fill="url(#tg1)"/>' +
+                    '<path d="M52 448Q130 482 200 470Q270 482 348 448" fill="none" stroke="#ffd36a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>' +
+                    '<path d="M78 322Q140 352 200 338Q262 352 322 322" fill="none" stroke="#ffd36a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>' +
+                    '<path d="M112 200Q160 222 200 214Q240 222 288 200" fill="none" stroke="#ffd36a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>' +
+                    '<g id="treeStar"><circle cx="200" cy="38" r="52" fill="url(#sg)"/><polygon points="200,8 208,28 230,29 213,43 219,64 200,52 181,64 187,43 170,29 192,28" fill="#ffd36a" stroke="#f0a93a" stroke-width="2.5" stroke-linejoin="round"/></g>';
+                for (var i = 0; i < ORN.length; i++) {
+                    var o = ORN[i];
+                    s += '<g class="orn" id="o' + i + '"><rect x="' + (o[0] - 5) + '" y="' + (o[1] - 19) + '" width="10" height="7" rx="2" fill="#ffd36a"/><circle class="ob" cx="' + o[0] + '" cy="' + o[1] + '" r="13" fill="' + ORNC[o[2]] + '" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/><ellipse cx="' + (o[0] - 4) + '" cy="' + (o[1] - 5) + '" rx="4" ry="3" fill="rgba(255,255,255,.7)"/></g>';
                 }
+                return s + '</svg>'
             }
 
-            function revealAt(clientX, clientY) {
-                if (revealed) return;
-                const rect = slot.getBoundingClientRect();
-                const x = Math.max(0, Math.min(width, clientX - rect.left));
-                const y = Math.max(0, Math.min(height, clientY - rect.top));
+            /* build art */
+            $("heroHat").innerHTML = hatSVG(); $("hat1").innerHTML = hatSVG(); $("hat2").innerHTML = hatSVG(); $("hat2").firstChild.style.transform = "scaleX(-1)";
+            $("tree").innerHTML = treeSVG();
+            $("gA1").innerHTML = giftSVG("#c9132a", "#ffd36a", "#ffd36a");
+            $("gA2").innerHTML = giftSVG("#1d8a56", "#ffffff", "#ffffff");
+            $("gA3").innerHTML = giftSVG("#2a64c7", "#ffd36a", "#ffd36a");
+            if (NY) { $("giftL").innerHTML = balloonSVG("20", "#fff0b8", "#e0891f", "#8f0e1a"); $("giftR").innerHTML = balloonSVG("27", "#ffffff", "#d9c9cc", "#d8202a"); $("giftL").style.top = "1076px"; $("giftL").style.height = "130px"; $("giftL").style.width = "80px"; $("giftR").style.top = "1076px"; $("giftR").style.height = "130px"; $("giftR").style.width = "80px"; $("giftR").style.left = "552px"; } else {
+                $("giftL").innerHTML = giftSVG("#1d8a56", "#ffd36a", "#ffd36a");
+                $("giftR").innerHTML = giftSVG("#ffffff", "#d8202a", "#d8202a");
+            }
+            var yr = $("dYear"); yr.innerHTML = '<span class="dg"><span>2</span></span><span class="dg"><span>0</span></span><span class="dg"><span>2</span></span><span class="dg"><span class="st" style="display:block"><span>6</span><span>7</span></span></span>';
+            var roller = yr.querySelector(".st");
 
-                stage.style.setProperty("--reveal-x", `${(x / width) * 100}%`);
-                stage.style.setProperty("--reveal-y", `${(y / height) * 100}%`);
-                stage.classList.add("is-revealed");
-                revealed = true;
-                addSparkles(x, y, 70);
+            /* ---------- element helpers ---------- */
+            var els = {};["hero", "pack1", "pack2", "hat1", "hat2", "heroHat", "pill1", "pill2", "head", "foot", "giftL", "giftR", "logo", "tMerry", "tXmas", "tKhA", "tree", "gA1", "gA2", "gA3", "tFrom", "cTop", "count", "ring", "dHappy", "dYear", "dKh", "dWish", "banner", "sceneA", "sceneC", "sceneD", "dim"].forEach(function (k) { els[k] = $(k) });
+            function setT(el, o) { // o: x,y,s,r,a
+                var tx = (o.x || 0).toFixed(2), ty = (o.y || 0).toFixed(2), s = o.s == null ? 1 : o.s, r = o.r || 0;
+                el.style.transform = "translate(" + tx + "px," + ty + "px) rotate(" + r.toFixed(3) + "deg) scale(" + s.toFixed(4) + ")";
+                var a = o.a == null ? 1 : o.a; el.style.opacity = a <= 0.002 ? 0 : a.toFixed(3); el.style.visibility = a <= 0.002 ? "hidden" : "visible"
+            }
+            /* pop-in: progress p -> transform from offsets */
+            function pop(el, t, t0, d, o) {
+                o = o || {}; var p = clamp((t - t0) / d); var e = (o.ease || eoBack)(p); var s0 = o.s == null ? .5 : o.s;
+                var res = { x: (o.x || 0) * (1 - e), y: (o.y || 0) * (1 - e), s: s0 + (1 - s0) * e, r: (o.r || 0) * (1 - e), a: clamp(p * (o.fa || 4)) }; return res
+            }
+            function add(res, ex) { res.x += ex.x || 0; res.y += ex.y || 0; res.s *= ex.s == null ? 1 : ex.s; res.r += ex.r || 0; res.a *= ex.a == null ? 1 : ex.a; return res }
+
+            /* ---------- state ---------- */
+            var live = { ev: [], wind: 0, windV: 0, lights: 0, lastRt: 0 };
+            var PAL = [["#ffd36a", "#fff3c4", "#ffb347"], ["#ffffff", "#ffd9de", "#ff8aa0"], ["#7fe3ff", "#bff3ff", "#ffffff"], ["#9cffb4", "#e5ffe9", "#ffd36a"], ["#ff7a85", "#ffd36a", "#ffffff"]];
+
+            /* scheduled fireworks (explosion time, x, y, palette, scale) */
+            var FW = NY ? [[2.7, 170, 430, 0, .8], [3.0, 480, 390, 1, .85], [3.2, 320, 470, 0, 1.45], [3.75, 150, 360, 1, 1], [4.1, 500, 330, 2, 1], [4.45, 320, 250, 3, 1.1], [4.85, 110, 560, 4, .9], [5.2, 540, 540, 0, .95], [5.6, 320, 420, 1, 1.2], [5.95, 200, 300, 2, 1], [6.3, 450, 260, 3, 1], [7.7, 80, 340, 0, .7], [8.5, 560, 420, 1, .7], [9.9, 540, 120, 2, .7], [10.7, 40, 700, 3, .6], [11.5, 600, 700, 4, .6], [12.6, 300, 100, 0, .8], [13.6, 70, 260, 1, .7], [14.4, 580, 300, 2, .7], [15.2, 320, 110, 0, .9]] : [];
+            var SPB = [[4.95, 330, 300, 16, .7], [5.0, 262, 262, 9, .6], [5.05, 400, 340, 11, .6], [5.1, 300, 230, 8, .5], [5.8, 320, 640, 12, .6], [5.9, 70, 552, 9, .5], [6.1, 600, 620, 9, .5], [8.0, 340, 1010, 11, .5], [8.12, 420, 1060, 9, .5], [8.25, 540, 1010, 12, .55], [8.4, 470, 1040, 8, .5], [8.55, 380, 1066, 9, .5], [8.7, 90, 1000, 9, .5]].map(function (e) { return [e[0] + sB, e[1], e[2], e[3], e[4]] });
+            var SP = NY ? SPB.concat([[12.9, 60, 488, 9, .5], [13.05, 580, 488, 9, .5], [13.2, 320, 452, 10, .6]]) : SPB.concat([[1.4, 320, 598, 14, .6], [2.3, 230, 860, 8, .5], [2.5, 420, 780, 8, .5], [2.7, 260, 700, 9, .5], [10.0, 60, 488, 9, .5], [10.15, 580, 488, 9, .5], [10.3, 320, 452, 10, .6]]);
+            var BOK = []; (function () { var R = rng(7); for (var i = 0; i < 18; i++)BOK.push({ x: R() * W, y: R() * H, r: 18 + R() * 46, sp: 6 + R() * 14, ph: R() * 6.28, a: .08 + R() * .14 }) })();
+            var SNOW = []; (function () { var R = rng(21); for (var i = 0; i < 110; i++) { var d = R(); SNOW.push({ x: R() * (W + 40), y: R() * H, r: 1.2 + d * 3.6, sp: 34 + d * 62, am: 6 + R() * 18, fq: .5 + R() * 1.1, ph: R() * 6.28, a: .45 + d * .5, d: d, i: i }) } })();
+            var CONF = []; (function () { var R = rng(99); var cols = ["#ffd36a", "#fff3c4", "#ff7a85", "#7fe3ff", "#ffffff", "#f0a93a"]; for (var i = 0; i < 80; i++)CONF.push({ x: R() * W, d: R() * 3, sp: 90 + R() * 130, am: 10 + R() * 30, fq: 1 + R() * 2, ph: R() * 6.28, w: 6 + R() * 7, h: 10 + R() * 9, c: cols[(R() * cols.length) | 0], rs: 2 + R() * 5 }) })();
+
+            /* ---------- canvas ---------- */
+            var cv = $("fx"), cx = cv.getContext("2d"), dpr = 1;
+            function sizeCanvas() { dpr = window.__DPR || Math.min(window.devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr }
+            sizeCanvas();
+
+            function drawSpark(c, x, y, r, a, col) {
+                c.save(); c.translate(x, y); c.globalAlpha = clamp(a); c.globalCompositeOperation = "lighter";
+                var g = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.8); g.addColorStop(0, "rgba(255,236,170,.85)"); g.addColorStop(1, "rgba(255,190,70,0)"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.8, 0, 7); c.fill();
+                c.fillStyle = col || "#fff"; c.beginPath(); var k = r * .14; c.moveTo(0, -r * 1.7); c.quadraticCurveTo(k, -k, r * 1.7, 0); c.quadraticCurveTo(k, k, 0, r * 1.7); c.quadraticCurveTo(-k, k, -r * 1.7, 0); c.quadraticCurveTo(-k, -k, 0, -r * 1.7); c.fill(); c.restore()
             }
 
-            function getPoint(event) {
-                return { x: event.clientX, y: event.clientY };
-            }
-
-            cover.addEventListener("pointerdown", (event) => {
-                dragging = true;
-                if (cover.setPointerCapture) cover.setPointerCapture(event.pointerId);
-                const point = getPoint(event);
-                revealAt(point.x, point.y);
-            });
-
-            cover.addEventListener("pointermove", (event) => {
-                if (!dragging || !revealed) return;
-                const rect = slot.getBoundingClientRect();
-                addSparkles(event.clientX - rect.left, event.clientY - rect.top, 2);
-            });
-
-            cover.addEventListener("pointerup", () => { dragging = false; });
-            cover.addEventListener("pointercancel", () => { dragging = false; });
-            cover.addEventListener("keydown", (event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    const rect = slot.getBoundingClientRect();
-                    revealAt(rect.left + rect.width / 2, rect.top + rect.height * .45);
+            function drawBurst(c, b, age) {
+                var life = 1.8; if (age > life + .2) return;
+                if (age < 0) { // rocket
+                    if (b.noRocket || age < -.55) return; var p = 1 + age / .55; var e = 1 - Math.pow(1 - p, 2.2); var rx = b.x + (b.x - W / 2) * .0, ry = H + (b.y - H) * e;
+                    c.save(); c.globalCompositeOperation = "lighter"; for (var j = 0; j < 9; j++) { var pe = Math.max(0, p - j * .03); var yy = H + (b.y - H) * (1 - Math.pow(1 - pe, 2.2)); c.globalAlpha = .7 * (1 - j / 9); c.fillStyle = "#ffe6a0"; c.beginPath(); c.arc(rx, yy, 3.2 - j * .25, 0, 7); c.fill() } c.restore(); return
                 }
-            });
-
-            function drawParticles(timestamp) {
-                const delta = lastFrame ? Math.min((timestamp - lastFrame) / 1000, .05) : 0;
-                lastFrame = timestamp;
-                ctx.clearRect(0, 0, width, height);
-
-                snowflakes.forEach((flake) => {
-                    flake.y += (flake.speed * delta) / height;
-                    flake.x += (flake.drift * delta) / width;
-                    if (flake.y > 1.02) { flake.y = -.02; flake.x = Math.random(); }
-                    if (flake.x > 1.02) flake.x = -.02;
-                    if (flake.x < -.02) flake.x = 1.02;
-
-                    ctx.beginPath();
-                    ctx.arc(flake.x * width, flake.y * height, flake.radius, 0, Math.PI * 2);
-                    ctx.fillStyle = "rgba(255,255,255,.78)";
-                    ctx.fill();
-                });
-
-                for (let i = sparkles.length - 1; i >= 0; i--) {
-                    const particle = sparkles[i];
-                    particle.x += particle.vx * delta;
-                    particle.y += particle.vy * delta;
-                    particle.vy += 85 * delta;
-                    particle.life -= delta;
-
-                    if (particle.life <= 0) {
-                        sparkles.splice(i, 1);
-                        continue;
+                var R = rng(b.seed), pal = PAL[b.pal % PAL.length], n = b.n || 70;
+                c.save(); c.globalCompositeOperation = "lighter";
+                if (age < .16) { var fa = 1 - age / .16; var g = c.createRadialGradient(b.x, b.y, 0, b.x, b.y, 120 * b.sc); g.addColorStop(0, "rgba(255,244,210," + (.7 * fa) + ")"); g.addColorStop(1, "rgba(255,200,100,0)"); c.fillStyle = g; c.beginPath(); c.arc(b.x, b.y, 120 * b.sc, 0, 7); c.fill() }
+                for (var i = 0; i < n; i++) {
+                    var a = R() * 6.2832, sp = (70 + R() * 230) * b.sc, col = pal[(R() * pal.length) | 0], k = 2.3, gv = 150, tw = R();
+                    for (var j = 0; j < 4; j++) {
+                        var ag = age - j * .035; if (ag < 0) continue; var d = (1 - Math.exp(-k * ag)) / k; var px = b.x + Math.cos(a) * sp * d, py = b.y + Math.sin(a) * sp * d + .5 * gv * ag * ag;
+                        var al = Math.pow(clamp(1 - ag / life), 1.5) * (1 - j * .22); if (ag > life * .55) al *= .6 + .4 * Math.sin(ag * 40 + tw * 9);
+                        c.globalAlpha = clamp(al); c.fillStyle = col; c.beginPath(); c.arc(px, py, (2.4 - j * .4) * (.8 + b.sc * .3), 0, 7); c.fill()
                     }
-
-                    ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife);
-                    ctx.fillStyle = "#fff8ce";
-                    ctx.beginPath();
-                    ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-                    ctx.fill();
                 }
-                ctx.globalAlpha = 1;
-                requestAnimationFrame(drawParticles);
+                c.restore()
             }
 
-            resizeCanvas();
-            window.addEventListener("resize", resizeCanvas, { passive: true });
-            requestAnimationFrame(drawParticles);
+            function renderB(t, rt) {
+                var Lw = live;
+                var heroShake = 0, heroFlash = 0;
+                var hs = pop(els.hero, t, 4.2, .95, { s: .45, y: 30, ease: eoBack });
+                if (t > 4.9 && t < 5.6) { heroShake = Math.exp(-(t - 4.9) * 7) * Math.sin((t - 4.9) * 60) * 7 }
+                for (var q = 0; q < Lw.ev.length; q++) { var e = Lw.ev[q]; if (e.type === "hero") { var ag = rt - e.t0; if (ag >= 0 && ag < 1) heroShake += Math.exp(-ag * 6) * Math.sin(ag * 55) * 8 } }
+                setT(els.hero, add(hs, { x: heroShake, s: 1 + .012 * Math.sin(t * 1.7) }));
+                var hh = pop(els.heroHat, t, 5.5, .7, { s: .1, y: -40, r: -35, ease: eoEl }); setT(els.heroHat, add(hh, { r: -14 + Math.sin(t * 2.4) * 2.5 }));
+
+                function bnc(id) { var s = 0, r = 0; for (var q = 0; q < Lw.ev.length; q++) { var e = Lw.ev[q]; if (e.type === "b" && e.id === id) { var ag = rt - e.t0; if (ag >= 0 && ag < 1.6) { var d = Math.exp(-ag * 4.2); s += .09 * d * Math.sin(ag * 20); r += 3.2 * d * Math.sin(ag * 17) } } } return { s: 1 + s, r: r } }
+                var b1 = bnc("pack1"), b2 = bnc("pack2");
+                var p1 = pop(els.pack1, t, 5.0, .85, { x: -340, r: -14, s: .85, ease: eoBack });
+                setT(els.pack1, add(p1, { s: b1.s, r: b1.r + (t > 6 ? Math.sin(t * 1.4) * .5 : 0), y: t > 6 ? Math.sin(t * 1.9) * 3 : 0 }));
+                var p2 = pop(els.pack2, t, 5.3, .85, { x: 340, r: 14, s: .85, ease: eoBack });
+                setT(els.pack2, add(p2, { s: b2.s, r: b2.r + (t > 6 ? Math.sin(t * 1.4 + 2) * .5 : 0), y: t > 6 ? Math.sin(t * 1.9 + 2) * 3 : 0 }));
+                var hp1 = pop(els.hat1, t, 6.0, .7, { s: .1, y: -60, r: -40, ease: eoEl }); setT(els.hat1, add(hp1, { r: -24 + b1.r * 3 + Math.sin(t * 2.4) * 2, s: b1.s, y: t > 6 ? Math.sin(t * 1.9) * 3 : 0 }));
+                var hp2 = pop(els.hat2, t, 6.15, .7, { s: .1, y: -60, r: 40, ease: eoEl }); setT(els.hat2, add(hp2, { r: 20 + b2.r * 3 + Math.sin(t * 2.4 + 1) * 2, s: b2.s, y: t > 6 ? Math.sin(t * 1.9 + 2) * 3 : 0 }));
+                setT(els.pill2, pop(els.pill2, t, 6.4, .55, { s: .2, ease: eoBack }));
+                setT(els.pill1, pop(els.pill1, t, 6.8, .55, { s: .2, ease: eoBack }));
+                setT(els.head, add(pop(els.head, t, 7.3, .75, { y: 90, s: .92, ease: eoBack }), { s: t > 8.2 ? 1 + .012 * Math.sin((t - 8.2) * 3) : 1 }));
+                setT(els.foot, pop(els.foot, t, 8.2, .6, { y: 30, s: .96, ease: eo3 }));
+                setT(els.giftL, add(pop(els.giftL, t, 8.7, .6, { s: .2, y: 40, r: -14 }), { r: Math.sin(t * 2) * 1.5 }));
+                setT(els.giftR, add(pop(els.giftR, t, 8.85, .6, { s: .2, y: 40, r: 14 }), { r: Math.sin(t * 2 + 1) * 1.5 }));
+
+            }
+
+            function render(t, rt) {
+                var Lw = live; t = Math.max(0, t);
+                /* ===== scene alphas ===== */
+                var aA = NY ? 0 : (t < 3.5 ? 1 : 1 - seg(t, 3.5, 4.2)); var td = NY ? t + 10.15 : t;
+                var dimA = NY ? .95 * seg(t, 0, .3) * (1 - seg(t, 6.2, 7.0)) : 0;
+                els.dim.style.opacity = dimA.toFixed(3);
+
+                /* ===== Scene A ===== */
+                els.sceneA.style.opacity = aA.toFixed(3); els.sceneA.style.visibility = aA <= .002 ? "hidden" : "visible";
+                if (aA > .002) {
+                    var exit = seg(t, 3.5, 4.2); var ex = { y: -30 * exit, s: 1 + .06 * exit };
+                    setT(els.tMerry, add(pop(els.tMerry, t, .25, .7, { y: -50, s: .4 }), { s: 1 + .012 * Math.sin(t * 2.2), r: Math.sin(t * 1.5) * .4 }));
+                    setT(els.tXmas, add(pop(els.tXmas, t, .6, .75, { y: -40, s: .4 }), { s: 1 + .012 * Math.sin(t * 2.2 + 1) }));
+                    setT(els.tKhA, pop(els.tKhA, t, 1.25, .6, { y: 30, s: .9, ease: eo3 }));
+                    var tr = pop(els.tree, t, .5, 1.0, { s: .2, y: 80 }); setT(els.tree, tr);
+                    setT(els.gA1, add(pop(els.gA1, t, 1.9, .6, { s: .2, y: 30, r: -12 }), { s: 1 + .01 * Math.sin(t * 2) }));
+                    setT(els.gA2, pop(els.gA2, t, 2.05, .6, { s: .2, y: 30, r: 12 }));
+                    setT(els.gA3, pop(els.gA3, t, 2.2, .6, { s: .2, y: 30, r: -8 }));
+                    setT(els.tFrom, pop(els.tFrom, t, 2.6, .6, { y: 16, s: .95, ease: eo3 }));
+                    /* ornaments */
+                    for (var i = 0; i < ORN.length; i++) {
+                        var g = $("o" + i); var o = ORN[i]; var p = clamp((t - (1.2 + i * .07)) / .5); var sc = eoBack(p) * (p > 0 ? 1 : 0);
+                        var sw = Math.sin(t * 1.8 + i * 1.3) * 3; var extra = 0, age;
+                        for (var q = 0; q < Lw.ev.length; q++) { var e = Lw.ev[q]; if (e.type === "orn" && e.i === i) { age = rt - e.t0; if (age >= 0 && age < 2) { extra += Math.exp(-age * 2.6) * Math.sin(age * 16) * 22 } } }
+                        g.setAttribute("transform", "rotate(" + (sw + extra) + " " + o[0] + " " + (o[1] - 19) + ") translate(" + o[0] + " " + o[1] + ") scale(" + sc.toFixed(3) + ") translate(" + (-o[0]) + " " + (-o[1]) + ")");
+                        var ob = g.querySelector(".ob"); ob.setAttribute("fill", ORNC[ornState[i]]);
+                    }
+                    var star = $("treeStar"); var ps = clamp((t - 1.2) / .6); star.setAttribute("transform", "translate(200 38) scale(" + (eoBack(ps) * (1 + .06 * Math.sin(t * 4))).toFixed(3) + ") translate(-200 -38)");
+                }
+
+                renderB(t - sB, rt);
+
+                /* ===== Scene C: countdown ===== */
+                var cs = .5; var cA = NY ? seg(t, cs - .3, cs + .1) * (1 - seg(t, cs + 2.3, cs + 2.55)) : 0;
+                els.sceneC.style.opacity = cA.toFixed(3); els.sceneC.style.visibility = cA <= .002 ? "hidden" : "visible";
+                if (cA > .002) {
+                    var n = t < cs + .8 ? 3 : t < cs + 1.6 ? 2 : 1; var t0 = cs + (3 - n) * .8; var p = clamp((t - t0) / .8);
+                    var cn = String(n); if (els.count._v !== cn) { els.count.textContent = cn; els.count._v = cn }
+                    setT(els.count, { s: 1.6 - .6 * eo3(clamp(p / .35)), a: clamp(p * 8) * (1 - seg(p, .8, 1)) });
+                    var arc = $("ringArc"); arc.setAttribute("stroke-dashoffset", (880 * (1 - clamp(p * 1.15))).toFixed(1));
+                    setT(els.ring, { s: 1, a: clamp(p * 8) * (1 - seg(p, .85, 1)) });
+                    setT(els.cTop, pop(els.cTop, t, cs - .2, .5, { y: 20, s: 1, ease: eo3 }));
+                }
+
+                /* ===== Scene D: Happy New Year 2027 ===== */
+                var dA = NY ? seg(td, 13.35, 13.5) * (1 - seg(td, 16.6, 17.3)) : 0;
+                els.sceneD.style.opacity = dA.toFixed(3); els.sceneD.style.visibility = dA <= .002 ? "hidden" : "visible";
+                if (dA > .002) {
+                    setT(els.dHappy, add(pop(els.dHappy, td, 13.55, .8, { y: -60, s: .5 }), { s: 1 + .01 * Math.sin(t * 2) }));
+                    setT(els.dYear, pop(els.dYear, td, 13.75, .9, { s: .3, ease: eoBack }));
+                    var rp = eio(seg(td, 14.55, 15.05)); roller.style.transform = "translateY(-" + (rp * 1).toFixed(4) + "em)";
+                    var rr = roller.parentNode;
+                    setT(els.dKh, pop(els.dKh, td, 15.2, .6, { y: 26, s: .95, ease: eo3 }));
+                    setT(els.dWish, pop(els.dWish, td, 15.7, .6, { y: 20, s: .97, ease: eo3 }));
+                }
+                /* final banner */
+                setT(els.banner, pop(els.banner, t, NY ? 12.8 : 9.9, .7, { s: .5, y: 20, ease: eoBack }));
+
+                /* ===== canvas layer ===== */
+                var c = cx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+                /* bokeh in scene A and D */
+                var bk = Math.max(aA * seg(t, 0, 1), dimA * .9, NY ? .55 * seg(t, 6.8, 8) : 0);
+                if (bk > .01) { c.save(); c.globalCompositeOperation = "lighter"; for (var i = 0; i < BOK.length; i++) { var b = BOK[i]; var by = ((b.y - b.sp * t) % (H + 120) + H + 120) % (H + 120) - 60; var bx = b.x + Math.sin(t * .4 + b.ph) * 14; var gg = c.createRadialGradient(bx, by, 0, bx, by, b.r); gg.addColorStop(0, "rgba(255,225,150," + (b.a * bk * (.7 + .3 * Math.sin(t * 1.3 + b.ph))).toFixed(3) + ")"); gg.addColorStop(1, "rgba(255,200,100,0)"); c.fillStyle = gg; c.beginPath(); c.arc(bx, by, b.r, 0, 7); c.fill() } c.restore() }
+                /* hero impact flash + shockwave */
+                var tb = t - sB; if (tb > 4.85 && tb < 5.6) { var ai = tb - 4.9; if (ai >= 0) { c.save(); c.globalCompositeOperation = "lighter"; var fa = Math.exp(-ai * 6); var gf = c.createRadialGradient(330, 300, 0, 330, 300, 170); gf.addColorStop(0, "rgba(255,235,200," + (.75 * fa).toFixed(3) + ")"); gf.addColorStop(1, "rgba(255,180,90,0)"); c.fillStyle = gf; c.beginPath(); c.arc(330, 300, 170, 0, 7); c.fill(); c.globalAlpha = .8 * (1 - clamp(ai / .6)); c.strokeStyle = "#fff"; c.lineWidth = 5 * (1 - clamp(ai / .6)) + 1; c.beginPath(); c.arc(330, 300, 20 + ai * 330, 0, 7); c.stroke(); c.restore() } }
+                /* snow */
+                var sa = seg(t, .2, 1.4);
+                c.save(); c.fillStyle = "#fff";
+                var vis = Math.floor(SNOW.length * sa);
+                for (var i = 0; i < vis; i++) {
+                    var f = SNOW[i]; var y = ((f.y + f.sp * t) % (H + 30) + H + 30) % (H + 30) - 15; var x = f.x + Math.sin(t * f.fq + f.ph) * f.am + Lw.wind * (.4 + f.d); x = ((x % (W + 40)) + W + 40) % (W + 40) - 20;
+                    c.globalAlpha = f.a * (dimA > .3 ? .9 : 1); if (NY) { c.fillStyle = (f.i % 3 ? "#ffd36a" : "#fff"); c.globalAlpha = f.a * (.45 + .55 * Math.sin(t * 4 + f.ph)) } c.beginPath(); c.arc(x, y, NY ? f.r * .8 : f.r, 0, 7); c.fill()
+                }
+                c.restore();
+                /* garland */
+                drawGarland(c, t, rt);
+                /* confetti (scene D) */
+                var cf = NY ? seg(td, 13.4, 13.6) * (1 - seg(td, 16.5, 17.3)) : 0;
+                if (cf > .01) { c.save(); for (var i = 0; i < CONF.length; i++) { var f = CONF[i]; var tt = td - 13.4 - f.d * .5; if (tt < 0) continue; var y = -20 + tt * f.sp; if (y > H + 20) y = ((y + 20) % (H + 40)) - 20; var x = f.x + Math.sin(tt * f.fq + f.ph) * f.am; c.save(); c.translate(x, y); c.rotate(tt * f.rs + f.ph); c.scale(1, Math.cos(tt * f.rs * 1.7 + f.ph)); c.globalAlpha = cf * .95; c.fillStyle = f.c; c.fillRect(-f.w / 2, -f.h / 2, f.w, f.h); c.restore() } c.restore() }
+                /* scheduled sparkles */
+                for (var i = 0; i < SP.length; i++) { var s = SP[i]; var ag = t - s[0]; if (ag >= 0 && ag < s[4]) { var u = ag / s[4]; var a = Math.sin(Math.PI * u); drawSpark(c, s[1], s[2], s[3] * (.4 + .6 * a), a) } }
+                /* tree star twinkle in A */
+                if (aA > .01 && t > 1.3) { var sp = .5 + .5 * Math.sin(t * 5); drawSpark(c, 100 + 200 * 1.1, 566 + 38 * 1.1, 12 + 5 * sp, aA * (.6 + .4 * sp)) }
+                /* scheduled fireworks */
+                for (var i = 0; i < FW.length; i++) { var f = FW[i]; drawBurst(c, { x: f[1], y: f[2], pal: f[3], sc: f[4], seed: 1000 + i * 37, n: 78 }, t - f[0]) }
+                /* final flash on the big burst */
+                if (NY && td > 13.3 && td < 13.9) { var fa2 = Math.pow(1 - seg(td, 13.35, 13.9), 2) * .35; c.save(); c.globalAlpha = fa2; c.fillStyle = "#fff3d0"; c.fillRect(0, 0, W, H); c.restore() }
+                /* live interactive events */
+                var keep = [];
+                for (var q = 0; q < Lw.ev.length; q++) {
+                    var e = Lw.ev[q]; var ag = rt - e.t0; if (ag > 2.4) continue; keep.push(e);
+                    if (e.type === "fw") drawBurst(c, e, ag);
+                    else if (e.type === "sp") { var u = ag / .7; if (u >= 0 && u < 1) drawSpark(c, e.x, e.y, e.r * (.4 + .6 * Math.sin(Math.PI * u)), Math.sin(Math.PI * u)) }
+                }
+                Lw.ev = keep;
+            }
+
+            function drawGarland(c, t, rt) {
+                var drop = eo3(seg(t, .1, .9)); var oy = -70 * (1 - drop); var mode = live.lights;
+                c.save(); c.translate(0, oy);
+                c.strokeStyle = "#0c3a24"; c.lineWidth = 2.2; c.lineCap = "round";
+                var segs = [[-10, 213], [213, 427], [427, 650]]; var cols = NY ? ["#ffd36a", "#fff3c4", "#ffd36a", "#ffb347", "#ffffff"] : ["#ffd36a", "#ffffff", "#59e08f", "#6cc4ff", "#ff9db0"]; var bi = 0;
+                for (var s = 0; s < segs.length; s++) {
+                    var x0 = segs[s][0], x1 = segs[s][1], sag = 24, y0 = 3;
+                    c.beginPath(); for (var u = 0; u <= 1.001; u += .04) { var x = x0 + (x1 - x0) * u, y = y0 + Math.sin(Math.PI * u) * sag; if (u === 0) c.moveTo(x, y); else c.lineTo(x, y) } c.stroke();
+                    for (var k = 1; k <= 5; k++) {
+                        var u = k / 6; var bx = x0 + (x1 - x0) * u, by = y0 + Math.sin(Math.PI * u) * sag + 6;
+                        var col = cols[(bi + (mode ? Math.floor(t * 3) : 0)) % cols.length]; var br = mode ? (.55 + .45 * Math.sin(t * 10 - bi * .9)) : (.7 + .3 * Math.sin(t * 3 + bi * 1.7));
+                        c.save(); c.globalCompositeOperation = "lighter"; var g = c.createRadialGradient(bx, by, 0, bx, by, 20); g.addColorStop(0, col); g.addColorStop(1, "rgba(255,255,255,0)"); c.globalAlpha = .55 * br; c.fillStyle = g; c.beginPath(); c.arc(bx, by, 20, 0, 7); c.fill(); c.restore();
+                        c.fillStyle = "#0c3a24"; c.fillRect(bx - 2, by - 9, 4, 5);
+                        c.globalAlpha = .55 + .45 * br; c.fillStyle = col; c.beginPath(); c.ellipse(bx, by, 5, 7, 0, 0, 7); c.fill(); c.globalAlpha = .8; c.fillStyle = "rgba(255,255,255,.8)"; c.beginPath(); c.arc(bx - 1.5, by - 2, 1.8, 0, 7); c.fill(); c.globalAlpha = 1; bi++
+                    }
+                }
+                c.restore()
+            }
+
+            /* ---------- playback ---------- */
+            var t = 0, playing = false, inView = false, lastNow = 0, stage = $("stage"), boxEl = $("adbox"), slotEl = $("slot");
+
+
+            function fit() { var sc = boxEl.clientWidth / W; stage.style.transform = "scale(" + sc + ")"; fit.sc = sc }
+            fit.sc = 1;
+            window.addEventListener("resize", fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(boxEl);
+            function frame(now) {
+                var rt = now / 1000; var dt = Math.min(.1, rt - (lastNow || rt)); lastNow = rt;
+                if (!inView || !playing) { requestAnimationFrame(frame); return }
+                t += dt; if (t >= DUR) { t = 0 }
+                /* wind physics */
+                live.wind += live.windV * dt; live.windV *= Math.exp(-1.4 * dt);
+                render(t, rt);
+                requestAnimationFrame(frame)
+            }
+            function toStage(e) { var r = stage.getBoundingClientRect(); var sc = fit.sc || 1; return { x: (e.clientX - r.left) / sc, y: (e.clientY - r.top) / sc } }
+            var lastPX = null;
+            stage.addEventListener("pointermove", function (e) { if (lastPX !== null) { live.windV += clamp((e.clientX - lastPX) * .9, -60, 60) } lastPX = e.clientX });
+            stage.addEventListener("pointerleave", function () { lastPX = null });
+            function burst(x, y, pal, sc) { var seed = (Math.random() * 1e9) | 0; live.ev.push({ type: "fw", t0: performance.now() / 1000, x: x, y: y, pal: pal == null ? (Math.random() * PAL.length) | 0 : pal, sc: sc || 1, seed: seed, n: 72, noRocket: true }) }
+            function sparks(x, y, n, spread) { var rt = performance.now() / 1000; for (var i = 0; i < n; i++) { live.ev.push({ type: "sp", t0: rt + i * .05, x: x + (Math.random() - .5) * spread, y: y + (Math.random() - .5) * spread * .7, r: 7 + Math.random() * 9 }) } }
+            function inR(p, x, y, w, h) { return p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h }
+            stage.addEventListener("click", function (e) {
+                var p = toStage(e); var rt = performance.now() / 1000;
+                if (p.y < 48) { live.lights = 1 - live.lights; sparks(p.x, 26, 5, 120); return }
+                var tg = e.target && e.target.closest ? e.target.closest(".orn") : null;
+                if (tg && !NY && t < 3.9) { var i = +tg.id.slice(1); ornState[i] = (ornState[i] + 1) % ORNC.length; live.ev.push({ type: "orn", i: i, t0: rt }); var o = ORN[i]; sparks(100 + o[0] * 1.1, 566 + o[1] * 1.1, 4, 40); return }
+                if ((t - sB) > 6.2) {
+                    if (inR(p, 37, 542, 291, 197)) { live.ev.push({ type: "b", id: "pack1", t0: rt }); sparks(p.x, p.y, 6, 120); return }
+                    if (inR(p, 299, 608, 301, 201)) { live.ev.push({ type: "b", id: "pack2", t0: rt }); sparks(p.x, p.y, 6, 120); return }
+                    if (inR(p, 60, 160, 500, 290)) { live.ev.push({ type: "hero", t0: rt }); sparks(p.x, p.y, 6, 140); return }
+                }
+                burst(p.x, p.y)
+            });
+            fit();
+            var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+            render(DUR - 2.2, 0); /* resting frame shown before the animation starts */
+            requestAnimationFrame(frame);
+            if ("IntersectionObserver" in window) {
+                new IntersectionObserver(function (es) {
+                    es.forEach(function (en) {
+                        if (en.isIntersecting && !inView) { inView = true; if (!reduce) { t = 0; playing = true } }
+                        else if (!en.isIntersecting) { inView = false }
+                    })
+                }, { threshold: .2 }).observe(slotEl);
+            } else { inView = true; playing = !reduce }
+
         })();
     </script>
 
