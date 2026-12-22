@@ -519,6 +519,7 @@
 
     <script>
 
+
         (function () {
             "use strict";
             /* ------------------------------------------------------------------
@@ -530,6 +531,7 @@
                Real input restarts / adds celebrations: tap, swipe, or shaking the phone.
                ------------------------------------------------------------------ */
             var W = 640, H = 1280, DUR = 12;
+
             function $(id) { return document.getElementById(id) }
             function clamp(x, a, b) { a = a == null ? 0 : a; b = b == null ? 1 : b; return Math.min(b, Math.max(a, x)) }
             function seg(t, a, b) { return clamp((t - a) / (b - a)) }
