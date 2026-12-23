@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="ad.size" content="width=640,height=1280">
+  <title>សារព័ត៌មាន Khmer Daily - Dumex Underlay</title>
+  <style>
+    @font-face {
+      font-family: Title;
+      src: url(assets/fonts/montserrat-900.woff) format("woff");
+      font-weight: 900;
+    }
+
+    @font-face {
+      font-family: Khmer;
+      src: url(assets/fonts/khmer-800.woff2) format("woff2");
+      font-weight: 800;
+    }
+
+    @font-face {
+      font-family: K;
+      font-weight: 800;
+      src: url(assets/fonts/khmer-800.woff2) format("woff2");
+      unicode-range: U+1780-17FF, U+200B-200D
+    }
+
+    @font-face {
+      font-family: K;
+      font-weight: 800;
+      src: url(assets/fonts/latin-800.woff2) format("woff2");
+      unicode-range: U+0000-00FF
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      background: #fff;
+    }
+
+    body {
+      font-family: 'Hanuman', 'Khmer OS Battambang', K, sans-serif;
+      color: #222;
+      line-height: 1.75;
+      overflow-x: clip;
+    }
+
+    /* Prevents iOS Safari from showing a white strip above the bottom bar while viewing the ad */
+    @media (max-width: 640px) {
+
+      html.ad-active,
+      body.ad-active {
+        background: #d9c39a;
+      }
+    }
+
+    /* ================= ARTICLE STYLES ================= */
+    header,
+    .post-section,
+    footer {
+      position: relative;
+      z-index: 2;
+      background: #fff;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: #1a237e;
+      color: #fff;
+      padding: max(16px, env(safe-area-inset-top)) 20px 16px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .post-section {
+      padding: 20px;
+    }
+
+    .date-meta {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .post-section h2 {
+      font-size: 22px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      color: #111;
+    }
+
+    .post-section p {
+      margin-bottom: 16px;
+      font-size: 16px;
+      text-align: justify;
+    }
+
+    .sknteam_image {
+      margin: 16px 0;
+      text-align: center;
+    }
+
+    .sknteam_image img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+    }
+
+    footer {
+      background: #222;
+      color: #ddd;
+      text-align: center;
+      padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+      font-size: 13px;
+    }
+
+    /* ================= UNDERLAY AD SLOT (640x1280 RATIO) ================= */
+    .underlay-slot {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 640 / 1280;
+      height: auto;
+      margin: 0 auto;
+      background: transparent;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .underlay-bg {
+      position: fixed;
+      top: -100px;
+      bottom: -100px;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 640px;
+      min-height: calc(100vh + 200px);
+      min-height: calc(100lvh + 200px);
+      background: #d9c39a;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+    }
+
+    .underlay-fixed {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 640px;
+      overflow: hidden;
+      z-index: 0;
+      touch-action: pan-y;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    .underlay-bg:not(.in-view),
+    .underlay-fixed:not(.in-view) {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .underlay-fixed:not(.in-view) #rays,
+    .underlay-fixed:not(.in-view) #runner {
+      animation-play-state: paused !important;
+    }
+
+
+    /* ================= NEW YEAR 2027 AD (640x1280) ================= */
+    #underlayBg #bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 100%;
+      transform: none;
+      pointer-events: none;
+    }
+
+    #night {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(#1c110b 0, #1c110b 46%, rgba(28, 17, 11, .55) 68%, rgba(28, 17, 11, 0) 86%);
+    }
+
+    #sky {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #ad {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 640px;
+      height: 1280px;
+      z-index: 3;
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+    }
+
+    #ad img,
+    #ad .abs {
+      position: absolute;
+      max-width: none;
+    }
+
+    #ad .mid {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+    }
+
+    #rays {
+      left: -130px;
+      top: 395px;
+      width: 900px;
+      height: 900px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(rgba(255, 205, 90, .22) 0 7deg, transparent 7deg 25.714deg);
+      -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 72%);
+      mask: radial-gradient(closest-side, #000 25%, transparent 72%);
+      animation: spin 40s linear infinite;
+    }
+
+    #halo {
+      left: 20px;
+      top: 545px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(closest-side, rgba(255, 214, 110, .75), rgba(255, 214, 110, 0));
+      animation: glow 2.5s ease-in-out infinite alternate;
+    }
+
+    #ad .ring {
+      border: 3px solid #fff5d2;
+      border-radius: 50%;
+    }
+
+    #ad .gold {
+      position: relative;
+      font-weight: 900;
+      line-height: 1.25;
+      font-family: Title, sans-serif;
+    }
+
+    #ad .gold::before {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #6b3d05;
+      -webkit-text-stroke: 6px #6b3d05;
+      text-shadow: 1px 1px #83500a, 2px 2px #7a4808, 3px 3px #704106, 4px 4px #653a05,
+        5px 5px #5a3304, 6px 6px #4f2c03, 8px 12px 14px rgba(0, 0, 0, .6);
+    }
+
+    #ad .gold span {
+      position: relative;
+      color: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+      background-image: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .95) 50%, transparent 58%),
+        linear-gradient(#fffbe0 18%, #ffd96a 40%, #e9a92c 54%, #ffed9e 60%, #f5c043 76%, #c98418 92%);
+      background-size: 300% 100%, 100% 100%;
+      animation: shine 5s linear infinite;
+    }
+
+    #ad .khmer {
+      font-family: Khmer, sans-serif;
+      font-weight: 800;
+      line-height: 1.7;
+    }
+
+    #ad .float {
+      animation: float var(--t, 2.5s) ease-in-out var(--d, 0s) infinite alternate;
+    }
+
+    #ad .beat {
+      animation: beat 2.4s ease-in-out var(--d, 0s) infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes glow {
+      from {
+        opacity: .65;
+        transform: scale(.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+    }
+
+    @keyframes shine {
+      0% {
+        background-position: 100% 0, 0 0;
+      }
+
+      35%,
+      100% {
+        background-position: 0 0, 0 0;
+      }
+    }
+
+    @keyframes float {
+      from {
+        translate: 0 -5px;
+      }
+
+      to {
+        translate: 0 5px;
+      }
+    }
+
+    @keyframes beat {
+
+      0%,
+      45%,
+      100% {
+        scale: 1;
+        filter: brightness(1);
+      }
+
+      20% {
+        scale: 1.12;
+        filter: brightness(1.15);
+      }
+    }
+
+    #ad .bit {
+      position: absolute;
+      top: -20px;
+      width: 8px;
+      height: 13px;
+      border-radius: 3px;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translate(30px, 1330px) rotate3d(1, 1, 1, 900deg);
+      }
+    }
+
+    #ad .spark {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      z-index: 2;
+      background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat,
+        linear-gradient(#fff, #fff) center / 2px 100% no-repeat;
+      animation: twinkle 2.2s ease-in-out var(--d, 0s) infinite;
+    }
+
+    @keyframes twinkle {
+
+      0%,
+      70%,
+      100% {
+        scale: 0;
+      }
+
+      85% {
+        scale: 1;
+      }
+    }
+
+    #magnifier {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 3;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    #lens {
+      position: absolute;
+      overflow: hidden;
+      border-radius: 50%;
+      background: #e8c968;
+    }
+
+    #lens img,
+    #lensPatch {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+    }
+
+    #lensPatch {
+      width: 62px;
+      height: 37px;
+      border-radius: 5px;
+      background: #e6c35c;
+    }
+
+    #ad #lensCan {
+      width: 352px;
+    }
+
+    #ad #lensMark {
+      width: 480px;
+    }
+
+    #ad #glass {
+      filter: drop-shadow(0 12px 12px rgba(0, 0, 0, .4));
+    }
+
+    .underlay-fixed:not(.in-view) #ad *,
+    .underlay-fixed:not(.in-view) #sky,
+    .underlay-bg:not(.in-view) #bg,
+    .underlay-bg:not(.in-view) #night {
+      animation-play-state: paused !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      #ad *,
+      #ad .gold span {
+        animation: none !important;
+      }
+
+      #ad .bit,
+      #ad .spark {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>សារព័ត៌មាន Khmer Daily</h1>
+  </header>
+
+  <!-- TOP PART OF ARTICLE -->
+  <div class="post-section">
+    <div class="date-meta">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
+
+    <h2>ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី</h2>
+
+    <div class="sknteam_image">
+      <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image" />
+    </div>
+
+    <p>
+      <strong>ខេត្តសៀមរាប៖</strong> អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា
+      ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍
+      "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។ ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប
+      ល្បែងប្រជាប្រិយ និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ និងអន្តរជាតិ។
+    </p>
+
+    <p>
+      លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ
+      ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ
+      និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។ នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព
+      និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។
+    </p>
+  </div>
+
+  <!-- TRANSPARENT UNDERLAY WINDOW (640x1280 RATIO) -->
+  <div class="underlay-slot" id="underlaySlot"></div>
+
+  <!-- BOTTOM PART OF ARTICLE -->
+  <div class="post-section">
+    <p>
+      ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
+      និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+      កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។
+    </p>
+
+    <p>
+      គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+      ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+      និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។
+    </p>
+
+    <div class="sknteam_image">
+      <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Footer Logo" />
+    </div>
+  </div>
+
+  <footer>រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News</footer>
+
+  <!-- FIXED UNDERLAY AD (BEHIND ARTICLE, NO CLIP-PATH) -->
+  <div class="underlay-bg" id="underlayBg">
+    <img id="bg" src="assets/images/background.png" alt="">
+  </div>
+  <div class="underlay-fixed" id="underlayFixed">
+    <canvas id="sky"></canvas>
+    <div id="night"></div>
+    <div id="ad">
+      <div class="abs" id="rays"></div>
+      <div class="abs" id="halo"></div>
+      <div class="abs ring" style="left:105px;top:1032px;width:430px;height:80px"></div>
+      <div class="abs ring" style="left:45px;top:1017px;width:550px;height:110px;opacity:.55"></div>
+
+      <img src="assets/images/dumex.png" alt="Dumex" style="left:0;top:14px;width:64px">
+      <img src="assets/images/logo.png" alt="SuperGold Kid" style="left:0;top:36px;width:150px">
+
+      <div class="mid" style="left:320px;top:182px">
+        <div class="float">
+          <div class="gold" data-text="HAPPY NEW YEAR" style="font-size:51px"><span>HAPPY NEW YEAR</span></div>
+        </div>
+      </div>
+      <div class="mid" style="left:320px;top:285px">
+        <div class="float" style="--d:-.6s">
+          <div class="gold" data-text="2027" style="font-size:138px"><span>2027</span></div>
+        </div>
+      </div>
+
+      <img class="float" src="assets/images/headline.png" alt="គុណប្រយោជន៍ខ្ពស់ជាងគេ 3x"
+        style="left:32px;top:354px;width:575px;--d:-1.2s">
+
+      <img id="can" src="assets/images/can.png" alt="SuperGold Kid 3" style="left:144px;top:610px;width:352px">
+      <img class="beat" src="assets/images/icon-digestion.png" alt="" style="left:2px;top:642px;width:190px">
+      <img class="beat" src="assets/images/icon-brain.png" alt="" style="left:8px;top:847px;width:190px;--d:.8s">
+      <img class="beat" src="assets/images/icon-growth.png" alt="" style="left:445px;top:735px;width:190px;--d:1.6s">
+
+      <img class="float" src="assets/images/europe.png" alt="នាំចូលពីអឺរ៉ុប"
+        style="left:33px;top:1175px;width:150px;--d:-.4s">
+      <div class="mid" style="left:425px;top:1160px">
+        <div class="float" style="--d:-1.5s">
+          <div class="gold khmer" data-text="រីករាយឆ្នាំថ្មី" style="font-size:46px"><span>រីករាយឆ្នាំថ្មី</span></div>
+        </div>
+      </div>
+
+      <i class="spark" style="left:150px;top:620px"></i>
+      <i class="spark" style="left:448px;top:638px;--d:.5s"></i>
+      <i class="spark" style="left:496px;top:968px;--d:1s"></i>
+      <i class="spark" style="left:538px;top:363px;--d:1.4s"></i>
+      <i class="spark" style="left:53px;top:493px;--d:1.8s"></i>
+
+      <div id="magnifier" aria-hidden="true">
+        <div id="lens">
+          <img id="lensCan" src="assets/images/can.png" alt="">
+          <div id="lensPatch"></div>
+          <img id="lensMark" src="assets/images/europe.png" alt="">
+        </div>
+        <img id="glass" src="assets/images/magnifier.png" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var ad = document.getElementById('ad'), canvas = document.getElementById('sky'), ctx = canvas.getContext('2d');
+    var slot = document.getElementById('underlaySlot');
+    var bgLayer = document.getElementById('underlayBg');
+    var container = document.getElementById('underlayFixed');
+    var isInView = true;
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var scale = 1, ox = 0, oy = 0, dpr = 1;
+
+    function fit() {
+      // Size the canvas to the actual fixed underlay viewport, not the whole browser.
+      var w = container.clientWidth;
+      var h = container.clientHeight;
+
+      scale = Math.min(w / 640, h / 1280);
+      ox = (w - 640 * scale) / 2;
+      oy = (h - 1280 * scale) / 2;
+
+      ad.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', function () {
+      setTimeout(fit, 100);
+    });
+    fit();
+
+    /* ---------- confetti ---------- */
+    var colors = ['#fff', '#ffc828', '#f0aa14', '#ffeb96'];
+    for (var n = 0; n < 16; n++) {
+      var bit = document.createElement('i'), time = 6 + Math.random() * 5;
+      bit.className = 'bit';
+      bit.style.cssText = 'left:' + Math.random() * 640 + 'px;background:' + colors[n % 4] +
+        ';animation-duration:' + time + 's;animation-delay:' + -Math.random() * time + 's';
+      ad.appendChild(bit);
+    }
+
+    /* ---------- realistic gold fireworks ---------- */
+    // Fireworks are launched from the lower sky and burst at their actual apex.
+    var show = [
+      [.4, 470, 190, 'peony'],
+      [1.6, 130, 420, 'willow'],
+      [2.8, 520, 520, 'double'],
+      [4.0, 170, 130, 'peony'],
+      [5.2, 480, 310, 'willow'],
+      [6.4, 110, 620, 'double'],
+      [7.6, 400, 110, 'peony'],
+      [8.8, 140, 300, 'willow']
+    ];
+
+    var kinds = {
+      peony: { count: 145, speed: 330, drag: .72, gravity: 105, life: 2.15, size: 2.1 },
+      willow: { count: 105, speed: 245, drag: .48, gravity: 145, life: 3.0, size: 2.0 },
+      double: { count: 155, speed: 350, drag: .78, gravity: 110, life: 2.3, size: 2.0 }
+    };
+
+    var rockets = [], stars = [], flashes = [], launchSparks = [];
+
+    function launchRocket(x, y, kind) {
+      var sx = x + (Math.random() - .5) * 34;
+      var sy = 1195;
+      var dx = x - sx;
+      var dy = y - sy;
+      var duration = .95 + Math.random() * .18;
+      rockets.push({
+        x: sx, y: sy, startX: sx, startY: sy,
+        targetX: x, targetY: y,
+        vx: dx / duration,
+        vy: dy / duration - 125,
+        age: 0, duration: duration, kind: kind,
+        trail: []
+      });
+    }
+
+    function burst(x, y, kind) {
+      var k = kinds[kind];
+      // A few bright inner stars make the explosion feel hot and dimensional.
+      for (var i = 0; i < k.count; i++) {
+        var angle = Math.random() * Math.PI * 2;
+        var depth = Math.random() * 2 - 1;
+        var speed = k.speed * Math.sqrt(1 - depth * depth) * (.72 + Math.random() * .48);
+        if (kind === 'double' && i < k.count * .28) speed *= .48;
+
+        stars.push({
+          x: x, y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          age: 0,
+          life: k.life * (.72 + Math.random() * .48),
+          drag: k.drag,
+          gravity: k.gravity * (.8 + Math.random() * .4),
+          size: k.size * (.65 + Math.random() * .8),
+          twinkle: Math.random() < .32
+        });
+      }
+
+      flashes.push({ x: x, y: y, age: 0, life: .28 });
+      // Tiny crackling particles around the burst.
+      for (var j = 0; j < 24; j++) {
+        var a = Math.random() * Math.PI * 2;
+        var v = 35 + Math.random() * 125;
+        launchSparks.push({
+          x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+          age: 0, life: .35 + Math.random() * .45
+        });
+      }
+    }
+
+    function drawGlow(x, y, radius, alpha) {
+      var g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      g.addColorStop(0, 'rgba(255,245,205,' + alpha + ')');
+      g.addColorStop(.22, 'rgba(255,190,75,' + (alpha * .55) + ')');
+      g.addColorStop(1, 'rgba(255,150,30,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function step(dt) {
+      // Smoothly fade the previous frame to retain short luminous trails.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,' + (1 - Math.pow(.90, dt * 60)) + ')';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.setTransform(scale * dpr, 0, 0, scale * dpr, ox * dpr, oy * dpr);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Rocket flight: upward acceleration eases naturally as the rocket reaches its apex.
+      rockets = rockets.filter(function (r) {
+        r.age += dt;
+        var p = Math.min(1, r.age / r.duration);
+        var ease = 1 - Math.pow(1 - p, 2.15);
+        var x = r.startX + (r.targetX - r.startX) * ease + Math.sin(r.age * 5) * 2.2;
+        var y = r.startY + (r.targetY - r.startY) * ease;
+
+        r.trail.push({ x: x, y: y });
+        if (r.trail.length > 9) r.trail.shift();
+
+        for (var q = 1; q < r.trail.length; q++) {
+          var alpha = q / r.trail.length;
+          ctx.strokeStyle = 'rgba(255,190,75,' + (alpha * .48) + ')';
+          ctx.lineWidth = 1 + alpha * 2.2;
+          ctx.beginPath();
+          ctx.moveTo(r.trail[q - 1].x, r.trail[q - 1].y);
+          ctx.lineTo(r.trail[q].x, r.trail[q].y);
+          ctx.stroke();
+        }
+
+        drawGlow(x, y, 19, .28);
+        ctx.fillStyle = '#fff8d9';
+        ctx.beginPath();
+        ctx.arc(x, y, 3.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Small burning embers fall away from the rocket tail.
+        if (Math.random() < .8) {
+          launchSparks.push({
+            x: x + (Math.random() - .5) * 5, y: y + 5,
+            vx: (Math.random() - .5) * 35, vy: 35 + Math.random() * 65,
+            age: 0, life: .25 + Math.random() * .3
+          });
+        }
+
+        if (p < 1) return true;
+        burst(r.targetX, r.targetY, r.kind);
+        return false;
+      });
+
+      // Soft flash at the instant of each explosion.
+      flashes = flashes.filter(function (f) {
+        f.age += dt;
+        if (f.age >= f.life) return false;
+        // Keep the burst centre crisp: no large radial halo or shadow.
+        var alpha = Math.pow(1 - f.age / f.life, 2) * .16;
+        drawGlow(f.x, f.y, 28 * (1 + f.age), alpha);
+        return true;
+      });
+
+      // Individual sparks: air resistance, gravity, twinkle and warm colour fade.
+      stars = stars.filter(function (s) {
+        s.age += dt;
+        if (s.age >= s.life) return false;
+
+        var fade = 1 - s.age / s.life;
+        var damping = Math.exp(-s.drag * dt);
+        s.vx *= damping;
+        s.vy = s.vy * damping + s.gravity * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+
+        var flicker = s.twinkle ? (.72 + Math.random() * .28) : 1;
+        var alpha = Math.min(1, fade * 1.5) * flicker;
+        var color = s.age < .18 ? '255,250,225' :
+          s.age < s.life * .55 ? '255,193,82' : '232,139,38';
+
+        // A short tapered streak gives each particle a sense of motion.
+        ctx.strokeStyle = 'rgba(' + color + ',' + alpha + ')';
+        ctx.lineWidth = Math.max(.45, s.size * fade);
+        ctx.beginPath();
+        ctx.moveTo(s.x - s.vx * .012, s.y - s.vy * .012);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+
+        if (fade > .82) drawGlow(s.x, s.y, 3.5 * fade, .045 * alpha);
+        return true;
+      });
+
+      launchSparks = launchSparks.filter(function (s) {
+        s.age += dt;
+        if (s.age >= s.life) return false;
+        s.vx *= Math.exp(-2.1 * dt);
+        s.vy += 115 * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        var alpha = 1 - s.age / s.life;
+        ctx.fillStyle = 'rgba(255,220,145,' + alpha + ')';
+        ctx.fillRect(s.x, s.y, 2, 2);
+        return true;
+      });
+    }
+
+    /* ---------- magnifying glass ---------- */
+    var mag = document.getElementById('magnifier'), lens = document.getElementById('lens'), glass = document.getElementById('glass');
+    var lensCan = document.getElementById('lensCan'), lensPatch = document.getElementById('lensPatch'), lensMark = document.getElementById('lensMark');
+    var can = document.getElementById('can');
+
+    function magnify(t) {
+      var bob = still ? 0 : 6 * Math.sin(t * Math.PI * 2 * 3 / 10);
+      can.style.transform = 'translateY(' + bob + 'px)';
+      var mx = 454, my = 661 + bob;                        // centre of the Europe mark on the can
+      var off = [900, 1500, 1.4, 105], found = [mx, my, 4.2, 152];
+      // Faster magnifier movement: reaches the product sooner and completes the scan earlier.
+      var route = [[0, off], [.25, off], [1.0, [230, 770, 1.6, 110]], [1.65, [330, 960, 1.6, 110]], [2.2, [270, 700, 1.7, 115]],
+      [2.85, found], [6.2, found], [6.9, off], [10, off]];
+      var i = 0;
+      while (i < route.length - 2 && t > route[i + 1][0]) i++;
+      var a = route[i], b = route[i + 1], p = (t - a[0]) / (b[0] - a[0]);
+      p = p * p * (3 - 2 * p);
+      function mix(n) { return a[1][n] + (b[1][n] - a[1][n]) * p }
+      var x = mix(0), y = mix(1), zoom = mix(2), R = mix(3), k = R / 244;
+
+      mag.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      lens.style.cssText = 'left:' + -R + 'px;top:' + -R + 'px;width:' + 2 * R + 'px;height:' + 2 * R + 'px';
+      glass.style.left = -251 * k + 'px'; glass.style.top = -437 * k + 'px'; glass.style.width = 1024 * k + 'px';
+      glass.style.transformOrigin = 251 * k + 'px ' + 437 * k + 'px';
+      glass.style.transform = 'rotate(46deg)';
+
+      function place(el, px, py, s) {                      // where a point of the design appears inside the lens
+        el.style.transform = 'translate(' + (R + (px - x) * zoom) + 'px,' + (R + (py - y) * zoom) + 'px) scale(' + s + ')';
+      }
+      place(lensCan, 144, 610 + bob, zoom);
+      place(lensPatch, mx - 31, my - 18.5, zoom);
+      place(lensMark, mx - 29, my - 17, 58 * zoom / 480);
+      lensPatch.style.opacity = lensMark.style.opacity = Math.max(0, Math.min(1, (zoom - 2) / 1.6));
+    }
+
+    /* ---------- main loop ---------- */
+    var start = null, last = null, lastT = 0;
+    var launched = {};
+    function frame(now) {
+      if (start === null) { start = last = now; }
+      var dt = Math.min(.033, (now - last) / 1000);
+      var t = ((now - start) / 1000) % 10;
+      last = now;
+      if (!isInView) { lastT = t; requestAnimationFrame(frame); return; }
+
+      show.forEach(function (s, i) {
+        var launchAt = (s[0] - 1.05 + 10) % 10;
+        var crossed = lastT <= t ? (launchAt > lastT && launchAt <= t) :
+          (launchAt > lastT || launchAt <= t);
+        if (crossed && !launched[i]) {
+          launchRocket(s[1], s[2], s[3]);
+          launched[i] = true;
+        }
+        if (t < lastT && launchAt > t) launched[i] = false;
+      });
+
+      lastT = t;
+      if (dt > 0) step(dt);
+      magnify(t);
+      requestAnimationFrame(frame);
+    }
+
+    if (still) {
+      magnify(6);
+    } else {
+      requestAnimationFrame(frame);
+    }
+
+    // Keep the underlay visible only while its article slot is near the viewport.
+    var firstBurstStarted = false;
+
+    function setAdVisibility(visible) {
+      isInView = visible;
+      document.documentElement.classList.toggle('ad-active', visible);
+      document.body.classList.toggle('ad-active', visible);
+      bgLayer.classList.toggle('in-view', visible);
+      container.classList.toggle('in-view', visible);
+
+      // Start with a visible rocket as soon as the ad slot enters the screen.
+      if (visible && !still && !firstBurstStarted) {
+        launchRocket(show[0][1], show[0][2], show[0][3]);
+        firstBurstStarted = true;
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        var visible = entries.some(function (entry) {
+          return entry.isIntersecting;
+        });
+        setAdVisibility(visible);
+      }, {
+        rootMargin: '80px 0px',
+        threshold: 0
+      });
+      observer.observe(slot);
+    } else {
+      setAdVisibility(true);
+    }
+
+  </script>
+
+</body>
+
+</html>
