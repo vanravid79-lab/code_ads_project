@@ -619,6 +619,7 @@
       ['img[src$="europe.png"]', 4, 1.03, 2, .8],
       ['#glow', 0, 1.1, 1.5, 0]
     ];
+
     if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
       motion.forEach(function (m) {
         document.querySelectorAll(m[0]).forEach(function (el, i) {
@@ -643,6 +644,7 @@
       isInView = true;
       syncAnimations();
     }
+
   </script>
 
 </body>

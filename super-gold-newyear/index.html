@@ -584,6 +584,7 @@
   </div>
 
   <script>
+
     var ad = document.getElementById('ad'), canvas = document.getElementById('sky'), ctx = canvas.getContext('2d');
     var slot = document.getElementById('underlaySlot');
     var bgLayer = document.getElementById('underlayBg');
@@ -606,6 +607,7 @@
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
+
     }
 
     window.addEventListener('resize', fit);

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="ad.size" content="width=640,height=1280">
+  <title>Aptamil KID - Happy New Year 2027</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a3f9e;
+    }
+
+    /* full screen on every phone; the script fits the 640 x 1280 artwork inside without stretching */
+    #ad {
+      position: fixed;
+      inset: 0;
+    }
+
+    #ad canvas,
+    #ad img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+
+<body>
+  <main id="ad">
+    <canvas id="stage" width="640" height="1280" role="img" aria-label="Aptamil KID - Happy New Year 2027"></canvas>
+    <noscript><img src="assets/fallback.jpg" alt="Aptamil KID - Happy New Year 2027"></noscript>
+  </main>
+  <script>
+    // Positions and motion data exported from the PSD and the approved video.
+    window.AD_DATA = { "elements": { "logo": { "src": "logo.webp", "x": 14, "y": 81, "w": 584, "h": 163, "cx": 315.0, "cy": 172.0, "bh": 128 }, "inf": { "src": "emblem.webp", "x": 24, "y": 244, "w": 558, "h": 236, "cx": 308.0, "cy": 358.0, "bh": 224 }, "tin": { "src": "product-tin.webp", "x": 42, "y": 618, "w": 385, "h": 432, "cx": 234.0, "cy": 830.5, "bh": 425 }, "carton": { "src": "product-carton.webp", "x": 399, "y": 643, "w": 171, "h": 383, "cx": 484.5, "cy": 834.5, "bh": 383 }, "capL": { "src": "caption-left.webp", "x": 90, "y": 1053, "w": 248, "h": 93, "cx": 198.5, "cy": 1088.0, "bh": 68 }, "capR": { "src": "caption-right.webp", "x": 384, "y": 1050, "w": 222, "h": 106, "cx": 502.0, "cy": 1090.5, "bh": 75 }, "flag": { "src": "flag-nz.webp", "x": 38, "y": 1193, "w": 201, "h": 65, "cx": 138.5, "cy": 1225.5, "bh": 65 } }, "greeting": { "title": { "width": 590, "glyphs": [{ "src": "greeting/title-00.webp", "dx": -270.1632302405498, "dy": 0.0, "w": 68, "h": 59 }, { "src": "greeting/title-01.webp", "dx": -227.07903780068727, "dy": 0.0, "w": 69, "h": 59 }, { "src": "greeting/title-02.webp", "dx": -178.4192439862543, "dy": 0.0, "w": 63, "h": 59 }, { "src": "greeting/title-03.webp", "dx": -134.82817869415805, "dy": 0.0, "w": 63, "h": 59 }, { "src": "greeting/title-04.webp", "dx": -86.67525773195877, "dy": 0.0, "w": 64, "h": 59 }, { "src": "greeting/title-05.webp", "dx": -27.878006872852232, "dy": 0.0, "w": 68, "h": 59 }, { "src": "greeting/title-06.webp", "dx": 16.219931271477662, "dy": -0.506872852233677, "w": 61, "h": 60 }, { "src": "greeting/title-07.webp", "dx": 74.51030927835052, "dy": 0.0, "w": 88, "h": 59 }, { "src": "greeting/title-08.webp", "dx": 148.51374570446734, "dy": 0.0, "w": 64, "h": 59 }, { "src": "greeting/title-09.webp", "dx": 185.51546391752578, "dy": -0.506872852233677, "w": 61, "h": 60 }, { "src": "greeting/title-10.webp", "dx": 225.05154639175257, "dy": 0.0, "w": 69, "h": 59 }, { "src": "greeting/title-11.webp", "dx": 273.7113402061856, "dy": 0.0, "w": 63, "h": 59 }] }, "year": { "width": 530, "glyphs": [{ "src": "greeting/year-00.webp", "dx": -203.61581920903956, "dy": -1.4971751412429377, "w": 201, "h": 215 }, { "src": "greeting/year-01.webp", "dx": -64.37853107344633, "dy": 0.0, "w": 202, "h": 218 }, { "src": "greeting/year-02.webp", "dx": 65.87570621468926, "dy": -1.4971751412429377, "w": 201, "h": 215 }, { "src": "greeting/year-03.webp", "dx": 209.6045197740113, "dy": 0.0, "w": 203, "h": 212 }] } }, "balloons": [["balloon-00.webp", 6.2, 0.5153, 145.7, 0.339], ["balloon-01.webp", 639.5, 0.0453, 124.4, 6.275], ["balloon-02.webp", 1.6, 0.4349, 207.7, 5.637], ["balloon-03.webp", 653.3, 0.493, 180.9, 0.382], ["balloon-04.webp", -1.3, 0.8797, 125.8, 4.265], ["balloon-05.webp", 654.1, 0.8954, 198.5, 0.116], ["balloon-06.webp", 3.2, 0.5034, 159.3, 1.276], ["balloon-07.webp", 637.7, 0.3165, 133.4, 4.387], ["balloon-08.webp", -4.5, 0.2355, 148.8, 5.023], ["balloon-09.webp", 643.2, 0.2362, 121.3, 5.861], ["balloon-10.webp", -15.4, 0.3679, 205.6, 2.508], ["balloon-11.webp", 656.1, 0.2401, 186.7, 4.235], ["balloon-12.webp", 2.5, 0.2219, 177.7, 0.673], ["balloon-13.webp", 648.8, 0.3765, 191.9, 1.218], ["balloon-14.webp", -6.3, 0.3805, 184.2, 3.847], ["balloon-15.webp", 656.2, 0.7237, 192.8, 0.96], ["balloon-16.webp", 3.4, 0.4012, 169.8, 3.011], ["balloon-17.webp", 656.8, 0.4021, 120.1, 2.639]], "fireworks": [{ "t0": 1.5, "x": 120, "y": 420, "cols": [[255, 214, 110], [255, 240, 185]], "ang": [0.027, 0.129, 0.098, 0.226, 0.328, 0.433, 0.475, 0.597, 0.597, 0.743, 0.802, 0.898, 0.996, 1.0, 1.133, 1.118, 1.243, 1.327, 1.388, 1.536, 1.592, 1.597, 1.743, 1.841, 1.933, 1.996, 2.04, 2.086, 2.201, 2.325, 2.337, 2.492, 2.517, 2.587, 2.66, 2.793, 2.813, 2.883, 2.951, 3.031, 3.167, 3.277, 3.24, 3.351, 3.426, 3.579, 3.633, 3.644, 3.728, 3.88, 3.906, 3.947, 4.125, 4.114, 4.196, 4.351, 4.371, 4.533, 4.614, 4.582, 4.709, 4.819, 4.915, 4.975, 5.016, 5.082, 5.18, 5.261, 5.396, 5.421, 5.557, 5.616, 5.696, 5.709, 5.789, 5.843, 6.016, 6.026, 6.087, 6.244], "sp": [99.311, 214.054, 201.024, 110.865, 215.589, 210.677, 124.413, 213.587, 178.829, 125.684, 187.186, 196.782, 95.469, 191.679, 204.428, 121.259, 205.876, 186.613, 114.519, 183.885, 215.339, 132.662, 188.287, 217.342, 116.747, 209.457, 183.714, 98.658, 180.805, 205.819, 117.097, 207.186, 199.004, 132.43, 189.266, 201.428, 101.265, 216.491, 197.041, 131.578, 178.785, 209.63, 104.577, 190.262, 195.564, 132.955, 184.93, 218.909, 109.139, 218.23, 197.267, 132.193, 212.783, 206.838, 132.527, 188.881, 209.587, 125.803, 218.752, 201.84, 97.282, 219.151, 193.438, 129.276, 198.408, 204.622, 100.615, 207.922, 212.027, 108.979, 209.649, 191.295, 108.509, 187.626, 205.293, 99.672, 205.023, 219.51, 100.13, 212.525], "ph": [1.56, 5.238, 0.459, 5.68, 3.984, 0.356, 0.921, 5.757, 2.699, 0.813, 3.301, 3.388, 5.044, 4.221, 4.077, 3.149, 3.397, 1.79, 0.544, 4.844, 3.949, 3.285, 1.954, 2.761, 2.66, 5.305, 5.308, 3.871, 0.126, 4.769, 5.935, 0.042, 3.295, 1.25, 0.738, 4.608, 0.713, 0.307, 3.471, 0.286, 4.617, 4.071, 5.975, 1.004, 2.455, 3.943, 4.05, 0.17, 5.808, 0.536, 4.788, 4.054, 4.163, 2.97, 2.2, 0.495, 0.055, 5.976, 2.088, 3.185, 2.554, 3.406, 1.814, 4.911, 3.307, 3.472, 5.111, 5.806, 3.604, 4.565, 0.769, 2.551, 4.072, 1.829, 5.574, 6.224, 3.888, 4.397, 1.999, 5.524], "life": 1.7, "rocket": false }, { "t0": 1.7, "x": 520, "y": 400, "cols": [[255, 214, 110], [255, 240, 185]], "ang": [-0.036, 0.045, 0.116, 0.197, 0.305, 0.442, 0.51, 0.601, 0.658, 0.7, 0.816, 0.872, 0.943, 1.017, 1.157, 1.129, 1.28, 1.384, 1.466, 1.516, 1.524, 1.614, 1.705, 1.792, 1.943, 2.014, 2.055, 2.163, 2.141, 2.335, 2.355, 2.421, 2.509, 2.65, 2.661, 2.69, 2.818, 2.89, 3.006, 3.041, 3.105, 3.23, 3.278, 3.338, 3.481, 3.503, 3.591, 3.728, 3.712, 3.81, 3.968, 4.02, 4.083, 4.17, 4.214, 4.316, 4.348, 4.444, 4.596, 4.688, 4.697, 4.838, 4.816, 4.9, 4.977, 5.078, 5.175, 5.22, 5.337, 5.413, 5.55, 5.586, 5.693, 5.781, 5.789, 5.921, 5.935, 6.07, 6.14, 6.148], "sp": [92.325, 180.558, 173.3, 116.898, 207.482, 207.191, 108.253, 195.137, 174.33, 129.278, 183.573, 208.65, 109.634, 191.853, 199.278, 104.486, 189.284, 187.459, 121.245, 184.824, 188.286, 100.582, 205.907, 201.277, 102.023, 197.715, 193.61, 121.312, 202.173, 177.7, 98.457, 183.36, 175.166, 102.906, 189.417, 198.473, 97.11, 205.85, 178.115, 116.413, 207.682, 182.361, 115.771, 192.628, 181.389, 97.946, 172.38, 202.773, 91.57, 200.727, 172.964, 119.836, 204.684, 188.197, 111.01, 195.51, 193.853, 112.198, 207.162, 185.896, 107.284, 189.746, 185.232, 99.94, 191.689, 173.049, 102.562, 202.596, 199.754, 105.206, 190.492, 197.532, 99.048, 193.74, 207.786, 93.254, 200.685, 194.772, 115.217, 209.815], "ph": [5.993, 2.397, 3.697, 4.66, 5.6, 4.753, 5.777, 1.953, 1.663, 4.558, 4.639, 5.069, 1.06, 2.549, 3.368, 0.915, 2.235, 2.653, 4.402, 1.617, 1.698, 2.607, 0.305, 1.859, 4.478, 2.202, 1.101, 2.323, 5.939, 3.847, 2.444, 1.733, 0.163, 4.948, 3.137, 4.589, 0.589, 4.275, 3.446, 1.09, 2.751, 3.198, 2.574, 4.696, 1.974, 1.808, 5.262, 1.873, 2.682, 6.263, 5.247, 2.264, 5.099, 6.144, 3.645, 0.396, 1.567, 5.254, 2.278, 5.711, 6.275, 3.185, 4.697, 0.039, 0.326, 5.11, 3.703, 0.293, 0.879, 5.761, 6.225, 2.373, 2.291, 4.823, 1.175, 3.814, 2.316, 0.27, 3.998, 3.741], "life": 1.7, "rocket": false }, { "t0": 6.6, "x": 320, "y": 300, "cols": [[255, 214, 110], [255, 240, 185]], "ang": [-0.003, 0.007, 0.078, 0.237, 0.25, 0.294, 0.426, 0.412, 0.521, 0.566, 0.571, 0.644, 0.723, 0.767, 0.919, 0.922, 1.05, 1.123, 1.133, 1.167, 1.28, 1.375, 1.36, 1.489, 1.473, 1.549, 1.671, 1.713, 1.818, 1.843, 1.875, 1.896, 1.964, 2.041, 2.085, 2.217, 2.247, 2.38, 2.341, 2.409, 2.538, 2.519, 2.694, 2.751, 2.799, 2.837, 2.92, 2.993, 3.075, 3.116, 3.157, 3.209, 3.299, 3.29, 3.349, 3.418, 3.504, 3.571, 3.702, 3.766, 3.802, 3.802, 3.854, 3.955, 3.979, 4.122, 4.172, 4.205, 4.264, 4.363, 4.421, 4.435, 4.554, 4.555, 4.623, 4.714, 4.793, 4.864, 4.882, 4.915, 5.044, 5.104, 5.133, 5.218, 5.333, 5.379, 5.357, 5.441, 5.54, 5.552, 5.627, 5.765, 5.799, 5.813, 5.951, 5.949, 6.034, 6.09, 6.114, 6.276], "sp": [146.218, 245.392, 246.07, 140.614, 224.989, 254.403, 130.032, 221.488, 236.849, 138.65, 261.824, 251.754, 145.179, 223.006, 218.557, 138.221, 233.579, 262.412, 153.854, 215.776, 261.714, 125.535, 242.273, 259.366, 123.92, 222.218, 252.424, 148.767, 214.477, 234.197, 160.017, 220.573, 235.631, 136.28, 237.122, 220.265, 160.705, 227.983, 256.186, 142.897, 251.763, 244.504, 148.376, 241.25, 221.326, 161.012, 248.834, 232.484, 150.961, 248.679, 260.05, 117.869, 251.733, 228.98, 143.299, 255.972, 224.384, 112.921, 239.34, 254.61, 132.478, 220.311, 253.483, 158.642, 222.937, 258.495, 139.982, 254.657, 226.834, 135.27, 251.119, 228.886, 137.602, 235.245, 259.923, 148.192, 231.754, 213.339, 148.031, 245.581, 262.223, 119.089, 228.748, 248.099, 114.798, 220.578, 252.345, 113.538, 239.581, 241.157, 141.97, 218.313, 259.442, 123.906, 242.301, 216.044, 142.695, 251.02, 227.68, 150.088], "ph": [4.222, 4.692, 2.638, 6.218, 2.114, 2.496, 4.857, 3.31, 5.446, 4.72, 5.261, 3.556, 4.435, 2.797, 4.137, 2.14, 5.306, 2.597, 5.309, 2.198, 2.628, 5.596, 1.67, 3.228, 5.154, 4.791, 0.661, 2.685, 3.955, 1.385, 2.712, 3.875, 2.534, 3.295, 2.177, 5.757, 3.799, 5.619, 2.732, 2.781, 4.357, 4.849, 2.131, 1.412, 5.188, 5.186, 3.517, 4.729, 5.538, 0.286, 2.312, 0.884, 4.339, 4.884, 3.198, 1.286, 5.548, 5.75, 2.281, 0.159, 5.746, 3.271, 0.716, 0.48, 5.319, 2.229, 4.796, 3.308, 3.238, 5.865, 1.69, 4.587, 5.909, 1.627, 2.7, 1.305, 4.971, 3.036, 2.74, 3.329, 1.437, 4.145, 3.575, 4.491, 1.165, 1.883, 5.901, 2.513, 5.525, 3.458, 4.294, 4.555, 4.091, 5.584, 3.017, 1.942, 0.579, 0.154, 3.086, 3.156], "life": 1.7, "rocket": false }, { "t0": 9.6, "x": 90, "y": 330, "cols": [[255, 214, 110], [255, 240, 185]], "ang": [0.044, 0.125, 0.181, 0.246, 0.342, 0.463, 0.58, 0.644, 0.706, 0.863, 0.954, 0.939, 1.108, 1.151, 1.199, 1.402, 1.462, 1.576, 1.6, 1.666, 1.817, 1.858, 1.966, 2.038, 2.142, 2.221, 2.334, 2.411, 2.542, 2.573, 2.648, 2.817, 2.925, 3.019, 3.087, 3.088, 3.173, 3.381, 3.355, 3.517, 3.581, 3.637, 3.765, 3.821, 3.964, 4.002, 4.101, 4.164, 4.368, 4.385, 4.54, 4.609, 4.686, 4.739, 4.886, 4.954, 5.06, 5.066, 5.167, 5.247, 5.422, 5.502, 5.554, 5.687, 5.686, 5.843, 5.937, 6.062, 6.045, 6.197], "sp": [75.229, 146.514, 148.663, 87.051, 161.061, 137.483, 85.726, 146.761, 147.845, 76.991, 136.35, 156.904, 87.724, 158.696, 149.267, 96.401, 166.229, 163.822, 82.073, 143.961, 142.196, 98.591, 150.983, 159.8, 80.431, 156.723, 143.62, 87.674, 149.744, 149.788, 98.881, 167.819, 158.105, 85.074, 167.628, 154.995, 90.673, 139.248, 150.268, 95.288, 152.916, 166.718, 90.761, 154.565, 157.382, 101.653, 139.558, 160.366, 80.821, 146.634, 151.136, 90.108, 139.02, 146.416, 93.914, 136.971, 146.076, 101.104, 159.654, 140.55, 86.339, 166.815, 153.417, 82.662, 151.617, 138.402, 85.856, 155.252, 165.458, 91.186], "ph": [6.228, 3.34, 3.667, 1.202, 2.979, 6.056, 5.055, 0.982, 5.736, 4.209, 3.376, 6.201, 0.982, 5.35, 5.917, 4.801, 3.32, 0.421, 4.519, 5.817, 5.152, 0.653, 3.564, 1.295, 5.77, 5.23, 2.082, 5.569, 5.394, 2.2, 2.729, 3.932, 2.226, 6.011, 4.66, 0.01, 1.262, 0.681, 5.056, 3.115, 0.135, 2.316, 6.147, 0.079, 4.68, 4.546, 2.07, 5.491, 0.025, 0.657, 5.725, 2.323, 3.472, 6.248, 2.482, 4.92, 5.209, 4.735, 0.508, 5.473, 5.419, 0.157, 0.608, 4.368, 3.287, 5.99, 0.18, 4.41, 4.887, 4.906], "life": 1.7, "rocket": true }, { "t0": 10.1, "x": 555, "y": 300, "cols": [[255, 214, 110], [255, 240, 185]], "ang": [-0.047, 0.134, 0.134, 0.224, 0.311, 0.432, 0.53, 0.651, 0.733, 0.764, 0.884, 1.008, 1.12, 1.152, 1.276, 1.383, 1.391, 1.482, 1.667, 1.653, 1.756, 1.846, 1.979, 2.107, 2.201, 2.285, 2.368, 2.414, 2.532, 2.608, 2.677, 2.761, 2.828, 3.019, 3.051, 3.084, 3.285, 3.286, 3.378, 3.459, 3.548, 3.688, 3.791, 3.899, 4.0, 4.064, 4.135, 4.163, 4.323, 4.377, 4.542, 4.626, 4.611, 4.705, 4.879, 4.971, 5.083, 5.061, 5.166, 5.284, 5.371, 5.439, 5.624, 5.71, 5.782, 5.81, 5.95, 6.044, 6.15, 6.189], "sp": [97.601, 153.583, 140.959, 73.615, 161.556, 164.064, 92.004, 140.857, 153.155, 92.653, 150.291, 161.396, 84.584, 138.458, 167.642, 91.57, 164.801, 158.786, 78.357, 148.891, 152.477, 88.887, 146.774, 164.288, 78.647, 142.094, 158.828, 93.177, 141.088, 136.164, 82.69, 139.446, 151.299, 88.753, 166.692, 158.839, 73.598, 150.42, 161.958, 100.285, 157.966, 155.296, 76.958, 164.039, 144.371, 86.862, 149.006, 165.173, 83.8, 163.784, 138.624, 80.798, 153.859, 167.238, 92.326, 153.835, 147.075, 99.659, 153.256, 161.136, 96.747, 150.752, 139.778, 90.804, 164.8, 155.679, 92.247, 165.188, 155.347, 99.714], "ph": [4.923, 4.399, 1.205, 4.723, 0.364, 5.814, 0.508, 3.865, 4.172, 4.334, 6.209, 3.611, 4.753, 0.554, 0.1, 5.372, 2.975, 0.11, 1.685, 6.269, 2.185, 3.478, 2.458, 3.669, 2.158, 3.44, 4.529, 6.085, 2.235, 5.263, 6.271, 5.368, 2.513, 4.646, 0.328, 4.641, 1.396, 4.981, 1.365, 5.867, 1.731, 2.777, 3.907, 4.768, 2.686, 2.147, 0.379, 5.417, 1.48, 6.092, 2.521, 2.13, 3.764, 0.986, 4.693, 6.144, 2.968, 2.812, 5.452, 3.367, 1.982, 0.907, 4.43, 0.965, 0.928, 1.227, 0.393, 0.393, 1.817, 2.992], "life": 1.7, "rocket": true }], "confetti": [[0.807, 0.675, 8.609, 0.18, 5.888, 2.0], [0.442, 0.434, 10.69, 3.905, 7.214, 4.0], [3.212, 0.781, 6.652, 0.866, 9.728, 1.0], [3.218, 0.881, 8.294, 6.16, 6.227, 3.0], [3.477, 0.664, 7.12, 3.715, 6.412, 2.0], [5.447, 0.434, 7.802, 1.74, 5.499, 4.0], [5.627, 0.629, 5.886, 4.229, 6.213, 2.0], [1.364, 0.371, 6.205, 2.171, 7.813, 4.0], [5.691, 0.803, 7.036, 0.106, 5.959, 0.0], [2.887, 0.799, 5.328, 0.214, 10.075, 4.0], [3.692, 0.551, 6.904, 0.56, 6.036, 2.0], [5.27, 0.653, 5.763, 4.642, 6.174, 0.0], [0.389, 0.739, 10.375, 0.169, 9.831, 2.0], [0.583, 0.362, 6.758, 4.566, 7.959, 0.0], [5.356, 0.491, 6.891, 1.621, 10.87, 1.0], [2.14, 0.633, 6.886, 4.688, 5.24, 4.0], [0.424, 0.613, 6.471, 5.308, 9.451, 1.0], [4.154, 0.8, 9.686, 5.825, 5.898, 2.0], [3.932, 0.443, 7.659, 4.938, 10.368, 0.0], [0.222, 0.584, 5.978, 6.272, 5.864, 3.0], [1.534, 0.582, 5.365, 5.466, 8.818, 1.0], [3.129, 0.401, 8.666, 1.455, 5.232, 0.0], [0.724, 0.711, 8.822, 2.04, 8.861, 0.0], [0.821, 0.555, 7.372, 5.731, 5.694, 1.0], [0.541, 0.715, 10.78, 5.698, 9.201, 4.0], [5.064, 0.794, 5.864, 2.92, 5.296, 0.0], [5.036, 0.817, 9.828, 4.775, 6.604, 0.0], [1.565, 0.44, 7.342, 3.126, 6.715, 3.0], [3.804, 0.742, 6.439, 3.91, 7.144, 4.0], [1.824, 0.869, 7.491, 3.474, 9.04, 3.0], [3.255, 0.517, 10.876, 0.603, 6.95, 0.0], [0.18, 0.451, 9.796, 4.922, 8.822, 2.0], [5.663, 0.841, 6.793, 4.05, 7.04, 2.0], [2.417, 0.45, 10.259, 4.336, 9.468, 3.0], [3.514, 0.859, 7.687, 3.553, 5.375, 1.0], [5.116, 0.809, 9.819, 3.116, 10.288, 2.0], [0.68, 0.919, 7.228, 0.571, 8.716, 0.0], [2.69, 0.904, 5.827, 3.874, 7.483, 2.0], [3.317, 0.675, 5.805, 3.215, 10.173, 1.0], [0.072, 0.394, 7.759, 6.12, 5.265, 0.0], [6.223, 0.698, 5.721, 2.628, 6.244, 4.0], [3.401, 0.537, 6.533, 5.445, 9.597, 3.0], [2.739, 0.614, 9.425, 6.096, 5.478, 4.0], [2.275, 0.68, 5.428, 0.336, 6.317, 0.0], [2.424, 0.831, 8.659, 0.183, 5.27, 3.0], [5.494, 0.945, 7.191, 5.573, 10.575, 2.0], [2.554, 0.835, 7.192, 0.964, 8.451, 4.0], [4.166, 0.876, 10.492, 2.814, 5.704, 0.0], [5.668, 0.916, 10.806, 3.73, 9.04, 0.0], [1.15, 0.54, 9.324, 2.041, 9.15, 1.0], [3.154, 0.642, 10.806, 1.043, 7.923, 1.0], [5.887, 0.668, 6.992, 1.057, 8.565, 0.0], [2.505, 0.433, 5.194, 2.457, 8.499, 0.0], [5.652, 0.943, 10.618, 5.022, 7.866, 2.0], [3.289, 0.608, 7.397, 0.261, 9.793, 4.0], [0.184, 0.653, 9.307, 2.738, 7.185, 1.0], [4.136, 0.456, 5.068, 3.72, 8.183, 1.0], [2.612, 0.861, 5.108, 0.171, 8.591, 4.0], [1.421, 0.394, 5.766, 2.353, 7.023, 3.0], [5.574, 0.588, 6.105, 3.63, 5.013, 2.0], [2.417, 0.556, 7.324, 0.319, 8.325, 1.0], [4.707, 0.972, 7.128, 4.122, 7.652, 3.0], [1.35, 0.928, 9.475, 5.921, 9.929, 3.0], [0.804, 0.36, 6.192, 2.588, 9.126, 4.0], [2.754, 0.684, 9.566, 0.443, 9.07, 0.0], [1.562, 0.819, 9.098, 2.545, 6.767, 0.0], [5.201, 0.529, 5.187, 1.553, 5.127, 1.0], [0.768, 0.983, 6.278, 1.922, 8.511, 4.0], [1.936, 0.597, 5.625, 2.443, 5.151, 0.0], [5.711, 0.533, 6.625, 4.266, 10.297, 1.0], [1.858, 0.595, 9.288, 4.975, 8.683, 3.0], [1.135, 0.843, 9.241, 5.629, 9.679, 0.0], [2.645, 0.437, 10.343, 4.368, 8.458, 0.0], [2.419, 0.573, 8.453, 3.032, 9.254, 3.0], [5.879, 0.901, 7.325, 2.339, 10.561, 3.0], [5.026, 0.41, 7.707, 3.242, 9.853, 1.0], [5.511, 0.449, 8.703, 3.951, 5.909, 1.0], [3.476, 0.975, 6.118, 3.297, 6.941, 4.0], [4.035, 0.745, 8.075, 2.04, 8.024, 2.0], [5.594, 0.65, 7.851, 1.624, 6.523, 1.0], [5.99, 0.554, 10.21, 3.735, 10.883, 3.0], [5.913, 0.852, 8.408, 4.452, 9.335, 0.0], [2.816, 0.762, 6.371, 0.134, 9.059, 0.0], [5.687, 0.522, 9.908, 6.194, 10.388, 2.0], [6.056, 0.453, 5.99, 1.434, 7.169, 0.0], [0.946, 0.362, 10.6, 2.268, 8.756, 0.0], [2.854, 0.833, 9.837, 2.405, 8.212, 2.0], [1.793, 0.495, 6.851, 2.038, 8.45, 0.0], [2.09, 0.562, 9.988, 0.076, 5.032, 2.0], [5.436, 0.762, 9.368, 6.014, 6.308, 0.0], [5.778, 0.508, 8.113, 4.277, 9.784, 0.0], [2.996, 0.38, 6.727, 6.16, 10.431, 1.0], [3.656, 0.861, 10.413, 2.084, 10.883, 0.0], [0.998, 0.695, 8.562, 4.351, 9.026, 2.0], [0.26, 0.765, 10.53, 4.208, 10.851, 0.0], [5.088, 0.441, 10.373, 2.741, 10.26, 2.0], [2.015, 0.756, 10.08, 4.467, 8.72, 4.0], [0.553, 0.416, 8.309, 5.995, 9.119, 4.0], [1.945, 0.42, 7.69, 3.016, 7.81, 0.0], [1.713, 0.922, 6.73, 0.672, 7.094, 3.0], [5.876, 0.454, 6.666, 5.819, 7.088, 0.0], [0.285, 0.928, 6.424, 1.134, 9.453, 4.0], [6.214, 0.974, 9.514, 5.742, 10.922, 3.0], [0.908, 0.902, 7.375, 1.963, 8.005, 2.0], [0.219, 0.362, 6.586, 3.742, 9.496, 4.0], [5.138, 0.962, 8.818, 4.609, 8.524, 4.0], [0.511, 0.39, 9.561, 1.271, 9.739, 3.0], [0.044, 0.715, 7.658, 0.464, 6.566, 2.0], [1.926, 0.575, 9.241, 1.05, 7.66, 2.0], [5.943, 0.425, 5.476, 1.204, 6.323, 3.0], [1.022, 0.399, 6.257, 1.403, 7.877, 2.0], [2.285, 0.459, 5.568, 1.652, 6.025, 3.0], [3.021, 0.916, 9.299, 1.276, 5.215, 4.0], [2.737, 0.586, 9.095, 0.527, 6.527, 0.0], [4.307, 0.719, 8.1, 5.662, 5.68, 1.0], [3.552, 0.717, 10.881, 6.138, 8.524, 0.0], [4.766, 0.803, 5.798, 3.782, 6.835, 0.0], [0.981, 0.355, 10.122, 4.503, 9.513, 1.0], [1.809, 0.621, 6.057, 3.782, 10.035, 2.0], [5.864, 0.519, 9.208, 0.796, 8.218, 3.0], [0.692, 0.701, 8.253, 2.179, 7.097, 1.0], [3.021, 0.615, 5.676, 1.773, 10.082, 3.0], [6.104, 0.593, 10.225, 5.487, 6.309, 3.0], [4.371, 0.549, 10.732, 2.293, 9.381, 1.0], [4.442, 0.489, 10.196, 2.064, 5.66, 2.0], [2.837, 0.761, 6.628, 5.287, 6.605, 0.0], [5.322, 0.372, 6.576, 1.002, 7.686, 2.0], [2.479, 0.904, 8.477, 3.802, 7.34, 1.0], [5.074, 0.676, 9.476, 5.741, 8.672, 3.0], [1.656, 0.943, 9.589, 5.021, 6.328, 2.0], [2.742, 0.924, 6.476, 5.111, 8.232, 0.0], [2.358, 0.4, 9.038, 4.565, 5.174, 1.0], [1.893, 0.85, 6.202, 3.372, 9.835, 3.0], [0.768, 0.941, 9.48, 3.548, 6.997, 2.0], [3.657, 0.604, 5.712, 0.767, 5.272, 3.0], [1.542, 0.763, 8.481, 3.709, 9.932, 0.0], [0.597, 0.603, 5.476, 2.63, 5.473, 2.0], [0.655, 0.603, 9.579, 1.77, 9.451, 0.0], [1.465, 0.537, 7.829, 0.471, 7.693, 3.0], [5.178, 0.387, 9.799, 3.577, 8.47, 2.0], [0.321, 0.922, 6.664, 3.432, 8.232, 0.0], [3.777, 0.994, 6.393, 4.158, 8.461, 4.0], [3.225, 0.758, 8.304, 2.115, 8.849, 1.0], [3.008, 0.644, 6.279, 3.568, 9.02, 0.0], [0.785, 0.543, 5.372, 3.75, 5.49, 0.0], [2.813, 0.644, 5.198, 5.949, 6.38, 1.0], [3.831, 0.494, 8.575, 2.215, 6.912, 2.0], [3.682, 0.739, 9.131, 1.687, 5.55, 2.0], [1.591, 0.562, 8.644, 2.602, 6.868, 3.0], [3.747, 0.421, 8.101, 4.323, 8.739, 0.0]], "confettiColors": [[255, 208, 90], [255, 236, 170], [120, 205, 255], [255, 255, 255], [255, 140, 185]] };
+  </script>
+  <script>
+    /* Aptamil KID - Happy New Year 2027 mobile underlay (640 x 1280) */
+    (() => {
+      'use strict';
+
+      const CONFIG = {
+        duration: 13.5,      // seconds per loop, including the curtain closing
+        loop: true,          // false = play once and hold the finished ad
+        clickUrl: '',        // landing page; leave empty for none (window.clickTag overrides)
+        tapFireworks: true   // a tap launches an extra firework
+      };
+
+      const D = window.AD_DATA;
+      const W = 640, H = 1280;
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+
+      const offscreen = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+      const fx = offscreen(W, H), fxCtx = fx.getContext('2d');
+      const halo = offscreen(W / 4, H / 4), haloCtx = halo.getContext('2d');
+      const tmp = offscreen(W, H), tmpCtx = tmp.getContext('2d');
+
+      /* ---------- screen fit ---------- */
+      // scale/ox/oy place the artwork; cover* lets background and curtains reach every edge
+      let scale = 1, ox = 0, oy = 0, cover = 1, coverX = 0, coverY = 0;
+      function fit() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = Math.round((canvas.clientWidth || W) * dpr), ch = Math.round((canvas.clientHeight || H) * dpr);
+        canvas.width = cw;
+        canvas.height = ch;
+        scale = Math.min(cw / W, ch / H);
+        ox = (cw - W * scale) / 2;
+        oy = (ch - H * scale) / 2;
+        cover = Math.max(cw / W, ch / H);
+        coverX = (cw - W * cover) / 2;
+        coverY = (ch - H * cover) / 2;
+        ctx.imageSmoothingQuality = 'high';
+      }
+      const useArtSpace = () => ctx.setTransform(scale, 0, 0, scale, ox, oy);
+      const useScreenSpace = () => ctx.setTransform(cover, 0, 0, cover, coverX, coverY);
+
+      /* ---------- assets ---------- */
+      const IMG = {};
+      const files = [
+        'background.jpg', 'curtain-left.webp', 'curtain-right.webp',
+        'curtain-left-shadow.png', 'curtain-right-shadow.png',
+        ...Object.values(D.elements).map(e => e.src),
+        ...D.greeting.title.glyphs.map(g => g.src),
+        ...D.greeting.year.glyphs.map(g => g.src),
+        ...D.balloons.map(b => b[0])
+      ];
+      const load = src => new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => { IMG[src] = image; resolve(); };
+        image.onerror = () => reject(new Error('Missing asset: ' + src));
+        image.src = 'assets/' + src;
+      });
+
+      /* ---------- easing ---------- */
+      const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+      const prog = (t, start, dur) => clamp((t - start) / dur);
+      const lerp = (a, b, x) => a + (b - a) * x;
+      const out3 = x => 1 - (1 - x) ** 3;
+      const out5 = x => 1 - (1 - x) ** 5;
+      const smooth = x => x * x * (3 - 2 * x);
+      const back = (x, s = 1.4) => { x -= 1; return x * x * ((s + 1) * x + s) + 1; };
+
+      const GOLD = [255, 205, 95], BLUE = [120, 215, 255], WHITE = [255, 255, 255];
+      const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+      /* ---------- light effects ---------- */
+      function glow(x, y, rx, ry, color, a) {
+        if (a <= 0.004) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.translate(x, y);
+        ctx.scale(rx, ry);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.5);
+        [[0, 1], [.2, .9], [.4, .66], [.6, .4], [.8, .19], [1, .08], [1.5, 0]]
+          .forEach(([r, v]) => g.addColorStop(r / 1.5, rgba(color, v * clamp(a))));
+        ctx.fillStyle = g;
+        ctx.fillRect(-1.5, -1.5, 3, 3);
+        ctx.restore();
+      }
+
+      function ring(x, y, r, width, color, a) {
+        if (a <= 0.004) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        [[2.6, .25], [1.4, 1]].forEach(([w, v]) => {
+          ctx.lineWidth = width * w;
+          ctx.strokeStyle = rgba(color, a * v);
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function burst(t, t0, x, y, r) {
+        const q = prog(t, t0, .7);
+        if (q <= 0 || q >= 1) return;
+        const e = out3(q);
+        ring(x, y, 30 + r * e, 5 * (1 - q) + 1, WHITE, 1 - q);
+        ring(x, y, 20 + r * .72 * e, 10 * (1 - q) + 1, GOLD, (1 - q) * .8);
+        glow(x, y, r * .8, r * .8, BLUE, (1 - q) ** 3 * .8);
+      }
+
+      function rays(t, cx, cy, a) {
+        if (a <= 0.01) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.translate(cx, cy);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1000);
+        [[0, 0], [.13, .3], [.26, .6], [.55, .3], [1, .08]].forEach(([r, v]) => g.addColorStop(r, rgba(GOLD, v * a)));
+        ctx.fillStyle = g;
+        for (let k = 0; k < 14; k++) {
+          const angle = (Math.PI * 2 * k + Math.PI / 2 - t * 1.4) / 14;
+          [.13, .085, .045].forEach(half => {
+            ctx.globalAlpha = .45;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1100, angle - half, angle + half); ctx.fill();
+          });
+        }
+        ctx.restore();
+      }
+
+      function flare(x, y, len, a) {
+        if (a <= 0) return;
+        glow(x, y, len, 2.2, GOLD, a);
+        glow(x, y, 2.2, len * .6, GOLD, a);
+        glow(x, y, 9, 9, WHITE, a);
+      }
+
+      /* ---------- fireworks ---------- */
+      function fireworks(t, shows) {
+        fxCtx.clearRect(0, 0, W, H);
+        fxCtx.lineCap = 'round';
+        let active = false;
+        const flashes = [];
+        for (const b of shows) {
+          const u = t - b.t0;
+          if (b.rocket && u > -.5 && u < 0) {
+            const q = out3((u + .5) / .5), q0 = out3(Math.max(0, u + .38) / .5), y0 = b.y + 330;
+            fxCtx.strokeStyle = rgba(b.cols[0], 1);
+            fxCtx.lineWidth = 2;
+            fxCtx.beginPath(); fxCtx.moveTo(b.x, lerp(y0, b.y, q0)); fxCtx.lineTo(b.x, lerp(y0, b.y, q)); fxCtx.stroke();
+            active = true;
+          }
+          if (u < 0 || u >= b.life) continue;
+          active = true;
+          const fade = (1 - u / b.life) ** 1.3 * Math.min(1, .25 + u / .18);
+          const at = (i, v) => {
+            const d = (1 - Math.exp(-3.2 * v)) * 1.08;
+            return [b.x + Math.cos(b.ang[i]) * b.sp[i] * d, b.y + Math.sin(b.ang[i]) * b.sp[i] * d + 38 * v * v];
+          };
+          for (let i = 0; i < b.ang.length; i++) {
+            const color = b.cols[i % b.cols.length];
+            const twinkle = .72 + .28 * Math.sin(u * 22 + b.ph[i]);
+            for (let j = 2; j >= 0; j--) {
+              const from = at(i, Math.max(0, u - (j + 1) * .055)), to = at(i, Math.max(0, u - j * .055));
+              fxCtx.strokeStyle = rgba(color, fade * [1, .6, .3][j] * (u > .5 ? twinkle : 1));
+              fxCtx.lineWidth = j === 0 ? 2.6 : 1.8;
+              fxCtx.beginPath(); fxCtx.moveTo(from[0], from[1]); fxCtx.lineTo(to[0], to[1]); fxCtx.stroke();
+            }
+            if (i % 2 === 0) {
+              const head = at(i, u);
+              fxCtx.fillStyle = rgba(color, fade * twinkle);
+              fxCtx.beginPath(); fxCtx.arc(head[0], head[1], 2.5, 0, Math.PI * 2); fxCtx.fill();
+            }
+          }
+          if (u < .3) flashes.push([b.x, b.y, b.cols[0], (1 - u / .3) ** 2]);
+        }
+        if (active) {
+          haloCtx.clearRect(0, 0, halo.width, halo.height);
+          haloCtx.drawImage(fx, 0, 0, halo.width, halo.height);
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.drawImage(fx, 0, 0);
+          ctx.drawImage(halo, 0, 0, W, H);
+          ctx.drawImage(halo, -3, -3, W + 6, H + 6);
+          ctx.restore();
+        }
+        flashes.forEach(([x, y, color, a]) => glow(x, y, 95, 95, color, .6 * a));
+      }
+
+      /* ---------- sprites ---------- */
+      // Draws an image with an optional gold-white light sweep clipped to its own shape.
+      function sprite(image, x, y, w, h, alpha, shine, sweep) {
+        if (alpha <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = clamp(alpha);
+        if (shine > 0 && shine < 1) {
+          const tw = Math.ceil(w), th = Math.ceil(h);
+          tmpCtx.globalCompositeOperation = 'source-over';
+          tmpCtx.clearRect(0, 0, W, H);
+          tmpCtx.drawImage(image, 0, 0, w, h);
+          tmpCtx.globalCompositeOperation = 'source-atop';
+          const [d, spread, slope, strength] = sweep(x, w, h, shine);
+          const n = 1 + slope * slope;
+          const g = tmpCtx.createLinearGradient((d - spread * 2) / n, (d - spread * 2) * slope / n,
+            (d + spread * 2) / n, (d + spread * 2) * slope / n);
+          [0, .25, .5, .75, 1].forEach((s, i) => g.addColorStop(s, `rgba(255,255,255,${[0, .37, 1, .37, 0][i] * strength})`));
+          tmpCtx.fillStyle = g;
+          tmpCtx.fillRect(0, 0, tw, th);
+          ctx.drawImage(tmp, 0, 0, tw, th, x, y, tw, th);
+        } else {
+          ctx.drawImage(image, x, y, w, h);
+        }
+        ctx.restore();
+      }
+      const sweepElement = (x, w, h, s) => [lerp(-90, w + h * .45 + 90, s), 32, .45, .55];
+      const sweepGlyph = (x, w, h, s) => [lerp(20, 700, s) - x, 22, .5, .8];
+
+      function element(name, { alpha = 1, scale = 1, dy = 0, shine = 0, rotate = 0 } = {}) {
+        const e = D.elements[name], image = IMG[e.src];
+        const cx = e.cx, cy = e.cy + dy;
+        ctx.save();
+        ctx.translate(cx, cy); ctx.rotate(rotate); ctx.translate(-cx, -cy);
+        sprite(image, cx + (e.x - e.cx) * scale, cy + (e.y - e.cy) * scale, e.w * scale, e.h * scale,
+          alpha, shine, sweepElement);
+        ctx.restore();
+      }
+
+      function word(line, cx, cy, width, t, t0, step, mode, shine) {
+        const s = width / line.width;
+        line.glyphs.forEach((g, i) => {
+          const q = prog(t, t0 + i * step, .55);
+          if (q <= 0) return;
+          let x = cx + g.dx * s, y = cy + g.dy * s, k = s;
+          if (mode === 'slam') { k = s * lerp(1.9, 1, out5(q)); x = cx + (x - cx) * lerp(1.25, 1, out5(q)); }
+          else k = s * Math.max(.01, back(q, 2));
+          sprite(IMG[g.src], x - g.w * k / 2, y - g.h * k / 2, g.w * k, g.h * k, q * 2.5, shine, sweepGlyph);
+        });
+      }
+
+      /* ---------- party pieces ---------- */
+      function balloons(t) {
+        D.balloons.forEach(([src, x, phase, speed, wobble]) => {
+          const y = 1420 + phase * 900 - (t - 1) * speed;
+          if (t < 0 || y < -150 || y > 1400) return;
+          const edge = (x < W / 2 ? -ox : ox) / scale;
+          const image = IMG[src], px = x + edge + 10 * Math.sin(t * 1.4 + wobble);
+          ctx.strokeStyle = 'rgb(255,219,128)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let j = 0; j <= 18; j++) {
+            const sx = px + 4 * Math.sin(j * .5 + t * 3 + wobble), sy = y + image.height / 2 + j * 5;
+            j ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy);
+          }
+          ctx.stroke();
+          ctx.drawImage(image, px - image.width / 2, y - image.height / 2);
+        });
+      }
+
+      function confetti(t, t0, x, y, power, count, dur) {
+        const u = t - t0;
+        if (u <= 0 || u >= dur) return;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (dur - u) / .8);
+        D.confetti.slice(0, count).forEach(([angle, v, size, phase, spin, color]) => {
+          const d = (1 - Math.exp(-2.4 * u)) / 2.4;
+          const px = x + Math.cos(angle) * v * 900 * power * d + 18 * Math.sin(u * 3 + phase);
+          const py = y + (Math.sin(angle) * v * 900 - 500) * power * d + 75 * u * u + 40 * u;
+          const a = spin * u + phase, wx = Math.cos(a) * size, wy = Math.sin(a) * size;
+          const h = size * .55 * Math.abs(Math.cos(u * spin * .7 + phase)) + 1;
+          const nx = -Math.sin(a) * h, ny = Math.cos(a) * h;
+          ctx.fillStyle = rgba(D.confettiColors[color], 1);
+          ctx.beginPath();
+          ctx.moveTo(px - wx - nx, py - wy - ny); ctx.lineTo(px + wx - nx, py + wy - ny);
+          ctx.lineTo(px + wx + nx, py + wy + ny); ctx.lineTo(px - wx + nx, py - wy + ny);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function curtains(t) {
+        // when looping, the curtains close again at the end so the restart is seamless
+        const closing = CONFIG.loop ? smooth(prog(t, CONFIG.duration - 1, .9)) : 0;
+        const p = smooth(prog(t, .75, .55)) * (1 - closing);
+        if (p >= 1) return;
+        const tug = 38 * Math.sin(Math.PI * prog(t, .1, .3)) + 62 * Math.sin(Math.PI * prog(t, .42, .3));
+        const k = tug * (1 - p);
+        const left = -Math.round(k + 660 * p), right = Math.round(k + 570 * p);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (k + p * 400) / 60);
+        ctx.drawImage(IMG['curtain-left-shadow.png'], left, 0, W, H);
+        ctx.drawImage(IMG['curtain-right-shadow.png'], right, 0, W, H);
+        ctx.restore();
+        ctx.drawImage(IMG['curtain-left.webp'], left, 0, W, H);
+        ctx.drawImage(IMG['curtain-right.webp'], right, 0, W, H);
+      }
+
+      /* ---------- timeline ---------- */
+      const tapShows = [];
+
+      function render(t, clock) {
+        const side = ox / scale;
+        useScreenSpace();
+        ctx.drawImage(IMG['background.jpg'], 0, 0, W, H);
+        useArtSpace();
+        rays(t, 320, 430, .35 * prog(t, 1.2, .5));
+        fireworks(t, D.fireworks);
+        balloons(t);
+
+        element('logo', { alpha: out3(prog(t, 1, .5)), shine: t < 8 ? prog(t, 4, 1) : prog(t, 9.6, 1) });
+
+        // products, with two celebratory pulses and staggered light sweeps
+        ['tin', 'carton'].forEach((name, k) => {
+          const e = D.elements[name];
+          const scale = 1 + [1.9, 6.7].reduce((sum, a) => sum + .04 * Math.sin(Math.PI * prog(t, a, .45)), 0);
+          const start = [3.2, 7.8, 10.2].find(a => a <= t - k * .3 && t - k * .3 < a + 1);
+          element(name, { scale, dy: -(scale - 1) * e.bh / 2, shine: start === undefined ? 0 : prog(t, start + k * .3, 1) });
+        });
+
+        // greeting: large first, then it settles above the products
+        const m = smooth(prog(t, 6, .7));
+        if (t > 1.3) {
+          const shine = t < 7 ? prog(t, 3, 1) : prog(t, 8.8, 1.1);
+          word(D.greeting.title, 320, lerp(318, 505, m), lerp(590, 392, m), t, 1.3, .04, 'pop', shine);
+          word(D.greeting.year, 320, lerp(462, 564, m), lerp(530, 232, m), t, 1.75, .13, 'slam', shine);
+        }
+
+        const k = prog(t, 6.5, .6);
+        if (k > 0) element('inf', { alpha: k * 2.5, scale: lerp(.5, 1, back(k, 1.6)), shine: prog(t, 9, 1.1) });
+
+        ['capL', 'capR', 'flag'].forEach((name, i) => {
+          const q = out3(prog(t, 2.3 + i * .15, .55));
+          element(name, { alpha: q, dy: (1 - q) * 22 });
+        });
+
+        burst(t, 1.9, 320, 460, 460);
+        confetti(t, 1.85, -10 - side, 820, 1.1, 110, 3.8);
+        confetti(t, 1.9, 650 + side, 820, 1.1, 110, 3.8);
+        confetti(t, 4.3, 320, 230, .8, 90, 3.4);
+        confetti(t, 6.6, -10 - side, 700, .9, 90, 3.4);
+        confetti(t, 6.65, 650 + side, 700, .9, 90, 3.4);
+        confetti(t, 9, 320, 200, .7, 80, 2.2);
+        useScreenSpace();
+        curtains(t);
+        useArtSpace();
+        burst(t, .82, 320, 760, 620);
+
+        if (tapShows.length) {
+          fireworks(clock, tapShows);
+          flare(tapShows[tapShows.length - 1].x, tapShows[tapShows.length - 1].y,
+            60, Math.sin(Math.PI * prog(clock, tapShows[tapShows.length - 1].t0, .5)));
+        }
+      }
+
+      /* ---------- playback ---------- */
+      let time = 0, clock = 0, last = null, frame = null, visible = true;
+
+      function tick(now) {
+        frame = null;
+        const dt = last === null ? 0 : Math.min(.1, (now - last) / 1000);
+        last = now;
+        clock += dt;
+        time = CONFIG.loop ? (time + dt) % CONFIG.duration : Math.min(CONFIG.duration, time + dt);
+        while (tapShows.length && clock - tapShows[0].t0 > tapShows[0].life) tapShows.shift();
+        render(time, clock);
+        if (CONFIG.loop || time < CONFIG.duration || tapShows.length) play();
+        else render(CONFIG.duration, clock);
+      }
+      function play() { if (visible && frame === null) frame = requestAnimationFrame(tick); }
+      function pause() { if (frame !== null) cancelAnimationFrame(frame); frame = null; last = null; }
+
+      function onTap(event) {
+        const url = window.clickTag || CONFIG.clickUrl;
+        if (CONFIG.tapFireworks) {
+          const box = canvas.getBoundingClientRect();
+          const x = ((event.clientX - box.left) * canvas.width / box.width - ox) / scale;
+          const y = ((event.clientY - box.top) * canvas.height / box.height - oy) / scale;
+          const palette = [[[255, 214, 110], [255, 240, 185]], [[110, 200, 255], [200, 240, 255]], [[255, 120, 175], [190, 140, 255]]];
+          const n = 70;
+          tapShows.push({
+            t0: clock, x, y, life: 1.7, rocket: false, cols: palette[Math.floor(Math.random() * palette.length)],
+            ang: Array.from({ length: n }, (_, i) => i / n * Math.PI * 2),
+            sp: Array.from({ length: n }, (_, i) => 170 * (i % 3 ? .95 : .55) * (.9 + Math.random() * .2)),
+            ph: Array.from({ length: n }, () => Math.random() * 6.28)
+          });
+          play();
+        }
+        if (url) window.open(url, '_blank', 'noopener');
+      }
+
+      Promise.all(files.map(load)).then(() => {
+        canvas.addEventListener('click', onTap);
+        fit();
+        let shown = 0;   // time to redraw after a resize
+        const redraw = () => { fit(); render(shown || time, clock); };
+        window.addEventListener('resize', redraw);
+
+        // ?t=5 freezes the ad at 5 seconds (useful for review screenshots)
+        const freeze = new URLSearchParams(location.search).get('t');
+        if (freeze !== null) { shown = clamp(+freeze || 0, 0, CONFIG.duration); render(shown, 0); return; }
+
+        render(0, 0);
+        // an underlay starts once at least a third of it has scrolled into view
+        if ('IntersectionObserver' in window) {
+          visible = false;
+          new IntersectionObserver(([entry]) => {
+            visible = entry.intersectionRatio >= .33;
+            visible ? play() : pause();
+          }, { threshold: [0, .33] }).observe(canvas);
+        } else play();
+      }).catch(error => {
+        console.error(error);
+        canvas.replaceWith(Object.assign(new Image(), { src: 'assets/fallback.jpg', alt: 'Happy New Year 2027' }));
+      });
+    })();
+
+  </script>
+
+</body>
+
+</html>
