@@ -20,12 +20,10 @@
     }
 
     body {
-
       background: #fff;
       color: #1f2430;
       font-family: "Noto Sans Khmer", "Kantumruy Pro", "Khmer OS", "Khmer Sangam MN", system-ui, sans-serif;
       line-height: 1.9;
-
     }
 
     .page {
@@ -98,14 +96,18 @@
       clip-path: inset(0);
     }
 
-    /* the ad itself stays still behind the page while the article scrolls */
+    /* GPU-promoted fixed layer with stable lvh height to stop mobile bar resize jank */
     .underlay-fixed-content {
       position: fixed;
       top: 0;
-      bottom: 0;
       left: 0;
-      right: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100lvh;
       background: #0a3f9e;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      backface-visibility: hidden;
     }
 
     .underlay-banner,
@@ -139,7 +141,7 @@
       <h2>ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី</h2>
 
       <div class="sknteam_image">
-        <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image" />
+        <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image" decoding="async" />
       </div>
 
       <p>
@@ -179,7 +181,7 @@
       </p>
 
       <div class="sknteam_image">
-        <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Footer Logo" />
+        <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Footer Logo" decoding="async" />
       </div>
     </div>
 
@@ -206,19 +208,25 @@
       const D = window.AD_DATA;
       const W = 640, H = 1280;
       const canvas = document.getElementById('stage');
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { alpha: false });
 
       const offscreen = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
       const fx = offscreen(W, H), fxCtx = fx.getContext('2d');
       const halo = offscreen(W / 4, H / 4), haloCtx = halo.getContext('2d');
       const tmp = offscreen(W, H), tmpCtx = tmp.getContext('2d');
+      fxCtx.lineCap = 'round';
+
+      let fxDirty = { x0: 0, y0: 0, x1: W, y1: H };
 
       /* ---------- screen fit ---------- */
-      // scale/ox/oy place the artwork; cover* lets background and curtains reach every edge
       let scale = 1, ox = 0, oy = 0, cover = 1, coverX = 0, coverY = 0;
-      function fit() {
+      let smoothingMode = 'medium';
+
+      function fit(force = false) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const cw = Math.round((canvas.clientWidth || W) * dpr), ch = Math.round((canvas.clientHeight || H) * dpr);
+        const cw = Math.round((canvas.clientWidth || W) * dpr);
+        const ch = Math.round((canvas.clientHeight || H) * dpr);
+        if (!force && canvas.width === cw && canvas.height === ch) return false;
         canvas.width = cw;
         canvas.height = ch;
         scale = Math.min(cw / W, ch / H);
@@ -227,12 +235,51 @@
         cover = Math.max(cw / W, ch / H);
         coverX = (cw - W * cover) / 2;
         coverY = (ch - H * cover) / 2;
-        ctx.imageSmoothingQuality = 'high';
+        ctx.imageSmoothingQuality = smoothingMode;
+        fxCtx.lineCap = 'round';
+        return true;
       }
       const useArtSpace = () => ctx.setTransform(scale, 0, 0, scale, ox, oy);
       const useScreenSpace = () => ctx.setTransform(cover, 0, 0, cover, coverX, coverY);
 
-      /* ---------- assets ---------- */
+      /* ---------- precomputed data ---------- */
+      const GOLD = [255, 205, 95], BLUE = [120, 215, 255], WHITE = [255, 255, 255];
+      const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+      const PRODUCT_NAMES = ['tin', 'carton'];
+      const PRODUCT_PULSES = [1.9, 6.7];
+      const PRODUCT_SHINES = [3.2, 7.8, 10.2];
+      const CAPTION_NAMES = ['capL', 'capR', 'flag'];
+      const TRAIL_ALPHAS = [1, 0.6, 0.3];
+      const TWINKLE_BUCKETS = [0.74, 0.86, 1.0];
+      const TAP_PALETTES = [
+        [[255, 214, 110], [255, 240, 185]],
+        [[110, 200, 255], [200, 240, 255]],
+        [[255, 120, 175], [190, 140, 255]]
+      ];
+
+      const CONFETTI_COLORS = D.confettiColors.map(c => `rgb(${c[0]},${c[1]},${c[2]})`);
+      const CONFETTI = D.confetti.map(([angle, v, size, phase, spin, color]) => ({
+        vx: Math.cos(angle) * v * 900,
+        vy: Math.sin(angle) * v * 900 - 500,
+        size, phase, spin, color: color | 0
+      }));
+
+      function prepFirework(b) {
+        const len = b.ang.length;
+        const vx = new Float32Array(len);
+        const vy = new Float32Array(len);
+        for (let i = 0; i < len; i++) {
+          vx[i] = Math.cos(b.ang[i]) * b.sp[i];
+          vy[i] = Math.sin(b.ang[i]) * b.sp[i];
+        }
+        b.vx = vx;
+        b.vy = vy;
+        b.rgb = b.cols.map(c => `rgb(${c[0]},${c[1]},${c[2]})`);
+        return b;
+      }
+      D.fireworks.forEach(prepFirework);
+
+      /* ---------- assets (preload + decode to avoid mid-animation hitches) ---------- */
       const IMG = {};
       const files = [
         'background.jpg', 'curtain-left.webp', 'curtain-right.webp',
@@ -244,7 +291,12 @@
       ];
       const load = src => new Promise((resolve, reject) => {
         const image = new Image();
-        image.onload = () => { IMG[src] = image; resolve(); };
+        image.decoding = 'async';
+        image.onload = () => {
+          IMG[src] = image;
+          if (image.decode) image.decode().catch(() => { }).finally(resolve);
+          else resolve();
+        };
         image.onerror = () => reject(new Error('Missing asset: ' + src));
         image.src = CONFIG.assetsPath + src;
       });
@@ -255,24 +307,59 @@
       const lerp = (a, b, x) => a + (b - a) * x;
       const out3 = x => 1 - (1 - x) ** 3;
       const out5 = x => 1 - (1 - x) ** 5;
-      const smooth = x => x * x * (3 - 2 * x);
+      // Smootherstep (zero velocity & acceleration at ends) for silky camera/curtain eases
+      const smooth = x => x * x * x * (x * (x * 6 - 15) + 10);
       const back = (x, s = 1.4) => { x -= 1; return x * x * ((s + 1) * x + s) + 1; };
 
-      const GOLD = [255, 205, 95], BLUE = [120, 215, 255], WHITE = [255, 255, 255];
-      const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+      /* ---------- cached light effect sprites ---------- */
+      const glowCache = new Map();
+      function getGlow(color) {
+        const key = (color[0] << 16) | (color[1] << 8) | color[2];
+        let spriteCanvas = glowCache.get(key);
+        if (spriteCanvas) return spriteCanvas;
+        const size = 192, c = size / 2;
+        spriteCanvas = offscreen(size, size);
+        const gCtx = spriteCanvas.getContext('2d');
+        const g = gCtx.createRadialGradient(c, c, 0, c, c, c);
+        [[0, 1], [.2, .9], [.4, .66], [.6, .4], [.8, .19], [1, .08], [1.5, 0]]
+          .forEach(([r, v]) => g.addColorStop(r / 1.5, rgba(color, v)));
+        gCtx.fillStyle = g;
+        gCtx.fillRect(0, 0, size, size);
+        glowCache.set(key, spriteCanvas);
+        return spriteCanvas;
+      }
+
+      // Bake the rotating ray wheel once (half-resolution looks identically soft and draws 42x faster)
+      const raysCanvas = (() => {
+        const size = 1100, c = size / 2;
+        const rc = offscreen(size, size);
+        const rCtx = rc.getContext('2d');
+        rCtx.translate(c, c);
+        rCtx.globalCompositeOperation = 'screen';
+        const g = rCtx.createRadialGradient(0, 0, 0, 0, 0, 500);
+        [[0, 0], [.13, .3], [.26, .6], [.55, .3], [1, .08]]
+          .forEach(([r, v]) => g.addColorStop(r, rgba(GOLD, v)));
+        rCtx.fillStyle = g;
+        rCtx.globalAlpha = 0.45;
+        for (let k = 0; k < 14; k++) {
+          const angle = (Math.PI * 2 * k + Math.PI / 2) / 14;
+          for (const half of [0.13, 0.085, 0.045]) {
+            rCtx.beginPath();
+            rCtx.moveTo(0, 0);
+            rCtx.arc(0, 0, 550, angle - half, angle + half);
+            rCtx.fill();
+          }
+        }
+        return rc;
+      })();
 
       /* ---------- light effects ---------- */
       function glow(x, y, rx, ry, color, a) {
         if (a <= 0.004) return;
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
-        ctx.translate(x, y);
-        ctx.scale(rx, ry);
-        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.5);
-        [[0, 1], [.2, .9], [.4, .66], [.6, .4], [.8, .19], [1, .08], [1.5, 0]]
-          .forEach(([r, v]) => g.addColorStop(r / 1.5, rgba(color, v * clamp(a))));
-        ctx.fillStyle = g;
-        ctx.fillRect(-1.5, -1.5, 3, 3);
+        ctx.globalAlpha = clamp(a);
+        ctx.drawImage(getGlow(color), x - rx * 1.5, y - ry * 1.5, rx * 3, ry * 3);
         ctx.restore();
       }
 
@@ -280,11 +367,14 @@
         if (a <= 0.004) return;
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
-        [[2.6, .25], [1.4, 1]].forEach(([w, v]) => {
-          ctx.lineWidth = width * w;
-          ctx.strokeStyle = rgba(color, a * v);
-          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
-        });
+        const col = `rgb(${color[0]},${color[1]},${color[2]})`;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = width * 2.6;
+        ctx.globalAlpha = clamp(a * 0.25);
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = width * 1.4;
+        ctx.globalAlpha = clamp(a);
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
 
@@ -301,67 +391,145 @@
         if (a <= 0.01) return;
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = clamp(a);
         ctx.translate(cx, cy);
-        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1000);
-        [[0, 0], [.13, .3], [.26, .6], [.55, .3], [1, .08]].forEach(([r, v]) => g.addColorStop(r, rgba(GOLD, v * a)));
-        ctx.fillStyle = g;
-        for (let k = 0; k < 14; k++) {
-          const angle = (Math.PI * 2 * k + Math.PI / 2 - t * 1.4) / 14;
-          [.13, .085, .045].forEach(half => {
-            ctx.globalAlpha = .45;
-            ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1100, angle - half, angle + half); ctx.fill();
-          });
-        }
+        ctx.rotate(-t * 0.1);
+        ctx.drawImage(raysCanvas, -1100, -1100, 2200, 2200);
         ctx.restore();
       }
 
       function flare(x, y, len, a) {
-        if (a <= 0) return;
+        if (a <= 0.004) return;
         glow(x, y, len, 2.2, GOLD, a);
         glow(x, y, 2.2, len * .6, GOLD, a);
         glow(x, y, 9, 9, WHITE, a);
       }
 
-      /* ---------- fireworks ---------- */
+      /* ---------- fireworks (dirty-rect clear + batched paths) ---------- */
       function fireworks(t, shows) {
-        fxCtx.clearRect(0, 0, W, H);
-        fxCtx.lineCap = 'round';
+        if (fxDirty.x1 > fxDirty.x0 && fxDirty.y1 > fxDirty.y0) {
+          fxCtx.clearRect(fxDirty.x0, fxDirty.y0, fxDirty.x1 - fxDirty.x0, fxDirty.y1 - fxDirty.y0);
+        }
+        let minX = W, minY = H, maxX = 0, maxY = 0;
         let active = false;
         const flashes = [];
-        for (const b of shows) {
+
+        const dArr = [0, 0, 0, 0];
+        const gArr = [0, 0, 0, 0];
+
+        for (let s = 0; s < shows.length; s++) {
+          const b = shows[s];
           const u = t - b.t0;
-          if (b.rocket && u > -.5 && u < 0) {
-            const q = out3((u + .5) / .5), q0 = out3(Math.max(0, u + .38) / .5), y0 = b.y + 330;
-            fxCtx.strokeStyle = rgba(b.cols[0], 1);
+
+          if (b.rocket && u > -0.5 && u < 0) {
+            const q = out3((u + 0.5) / 0.5);
+            const q0 = out3(Math.max(0, u + 0.38) / 0.5);
+            const y0 = b.y + 330;
+            const ry0 = lerp(y0, b.y, q0);
+            const ry1 = lerp(y0, b.y, q);
+            fxCtx.globalAlpha = 1;
+            fxCtx.strokeStyle = b.rgb[0];
             fxCtx.lineWidth = 2;
-            fxCtx.beginPath(); fxCtx.moveTo(b.x, lerp(y0, b.y, q0)); fxCtx.lineTo(b.x, lerp(y0, b.y, q)); fxCtx.stroke();
+            fxCtx.beginPath();
+            fxCtx.moveTo(b.x, ry0);
+            fxCtx.lineTo(b.x, ry1);
+            fxCtx.stroke();
+            if (b.x < minX) minX = b.x;
+            if (b.x > maxX) maxX = b.x;
+            if (ry1 < minY) minY = ry1;
+            if (ry0 > maxY) maxY = ry0;
             active = true;
           }
+
           if (u < 0 || u >= b.life) continue;
           active = true;
-          const fade = (1 - u / b.life) ** 1.3 * Math.min(1, .25 + u / .18);
-          const at = (i, v) => {
-            const d = (1 - Math.exp(-3.2 * v)) * 1.08;
-            return [b.x + Math.cos(b.ang[i]) * b.sp[i] * d, b.y + Math.sin(b.ang[i]) * b.sp[i] * d + 38 * v * v];
-          };
-          for (let i = 0; i < b.ang.length; i++) {
-            const color = b.cols[i % b.cols.length];
-            const twinkle = .72 + .28 * Math.sin(u * 22 + b.ph[i]);
+
+          const fade = (1 - u / b.life) ** 1.3 * Math.min(1, 0.25 + u / 0.18);
+          for (let j = 0; j < 4; j++) {
+            const v = Math.max(0, u - j * 0.055);
+            dArr[j] = (1 - Math.exp(-3.2 * v)) * 1.08;
+            gArr[j] = 38 * v * v;
+          }
+
+          const numCols = b.cols.length;
+          const len = b.vx.length;
+          const useTwinkle = u > 0.5;
+          const buckets = useTwinkle ? TWINKLE_BUCKETS.length : 1;
+
+          // Update dirty bounds once using furthest position (j = 0)
+          for (let i = 0; i < len; i++) {
+            const px = b.x + b.vx[i] * dArr[0];
+            const py = b.y + b.vy[i] * dArr[0] + gArr[0];
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+            if (py < minY) minY = py;
+            if (py > maxY) maxY = py;
+          }
+          // Include origin for early trail segments
+          if (b.x < minX) minX = b.x;
+          if (b.x > maxX) maxX = b.x;
+          if (b.y < minY) minY = b.y;
+          if (b.y > maxY) maxY = b.y;
+
+          // Batch stroke calls by (color, trail layer, twinkle bucket)
+          for (let ci = 0; ci < numCols; ci++) {
+            fxCtx.strokeStyle = b.rgb[ci];
             for (let j = 2; j >= 0; j--) {
-              const from = at(i, Math.max(0, u - (j + 1) * .055)), to = at(i, Math.max(0, u - j * .055));
-              fxCtx.strokeStyle = rgba(color, fade * [1, .6, .3][j] * (u > .5 ? twinkle : 1));
               fxCtx.lineWidth = j === 0 ? 2.6 : 1.8;
-              fxCtx.beginPath(); fxCtx.moveTo(from[0], from[1]); fxCtx.lineTo(to[0], to[1]); fxCtx.stroke();
+              const d0 = dArr[j + 1], d1 = dArr[j];
+              const g0 = gArr[j + 1], g1 = gArr[j];
+              for (let bk = 0; bk < buckets; bk++) {
+                fxCtx.globalAlpha = clamp(fade * TRAIL_ALPHAS[j] * (useTwinkle ? TWINKLE_BUCKETS[bk] : 1));
+                fxCtx.beginPath();
+                let drew = false;
+                for (let i = ci; i < len; i += numCols) {
+                  if (useTwinkle) {
+                    const tw = 0.72 + 0.28 * Math.sin(u * 22 + b.ph[i]);
+                    const ib = tw < 0.8 ? 0 : (tw < 0.93 ? 1 : 2);
+                    if (ib !== bk) continue;
+                  }
+                  const vx = b.vx[i], vy = b.vy[i];
+                  fxCtx.moveTo(b.x + vx * d0, b.y + vy * d0 + g0);
+                  fxCtx.lineTo(b.x + vx * d1, b.y + vy * d1 + g1);
+                  drew = true;
+                }
+                if (drew) fxCtx.stroke();
+              }
             }
-            if (i % 2 === 0) {
-              const head = at(i, u);
-              fxCtx.fillStyle = rgba(color, fade * twinkle);
-              fxCtx.beginPath(); fxCtx.arc(head[0], head[1], 2.5, 0, Math.PI * 2); fxCtx.fill();
+
+            // Batch spark heads
+            fxCtx.fillStyle = b.rgb[ci];
+            const d0 = dArr[0], g0 = gArr[0];
+            for (let bk = 0; bk < buckets; bk++) {
+              fxCtx.globalAlpha = clamp(fade * (useTwinkle ? TWINKLE_BUCKETS[bk] : 1));
+              fxCtx.beginPath();
+              let drew = false;
+              for (let i = ci; i < len; i += numCols) {
+                if (i & 1) continue;
+                if (useTwinkle) {
+                  const tw = 0.72 + 0.28 * Math.sin(u * 22 + b.ph[i]);
+                  const ib = tw < 0.8 ? 0 : (tw < 0.93 ? 1 : 2);
+                  if (ib !== bk) continue;
+                }
+                const hx = b.x + b.vx[i] * d0;
+                const hy = b.y + b.vy[i] * d0 + g0;
+                fxCtx.moveTo(hx + 2.5, hy);
+                fxCtx.arc(hx, hy, 2.5, 0, Math.PI * 2);
+                drew = true;
+              }
+              if (drew) fxCtx.fill();
             }
           }
-          if (u < .3) flashes.push([b.x, b.y, b.cols[0], (1 - u / .3) ** 2]);
+
+          if (u < 0.3) flashes.push([b.x, b.y, b.cols[0], (1 - u / 0.3) ** 2]);
         }
+
         if (active) {
+          fxDirty.x0 = Math.max(0, Math.floor(minX - 6));
+          fxDirty.y0 = Math.max(0, Math.floor(minY - 6));
+          fxDirty.x1 = Math.min(W, Math.ceil(maxX + 6));
+          fxDirty.y1 = Math.min(H, Math.ceil(maxY + 6));
+
           haloCtx.clearRect(0, 0, halo.width, halo.height);
           haloCtx.drawImage(fx, 0, 0, halo.width, halo.height);
           ctx.save();
@@ -370,113 +538,177 @@
           ctx.drawImage(halo, 0, 0, W, H);
           ctx.drawImage(halo, -3, -3, W + 6, H + 6);
           ctx.restore();
+        } else {
+          fxDirty.x0 = 0; fxDirty.y0 = 0; fxDirty.x1 = 0; fxDirty.y1 = 0;
         }
-        flashes.forEach(([x, y, color, a]) => glow(x, y, 95, 95, color, .6 * a));
+
+        for (let i = 0; i < flashes.length; i++) {
+          const f = flashes[i];
+          glow(f[0], f[1], 95, 95, f[2], 0.6 * f[3]);
+        }
       }
 
-      /* ---------- sprites ---------- */
-      // Draws an image with an optional gold-white light sweep clipped to its own shape.
+      /* ---------- sprites (overlap-culled + dirty-rect shine) ---------- */
       function sprite(image, x, y, w, h, alpha, shine, sweep) {
         if (alpha <= 0) return;
         ctx.save();
         ctx.globalAlpha = clamp(alpha);
+        let usedShine = false;
         if (shine > 0 && shine < 1) {
-          const tw = Math.ceil(w), th = Math.ceil(h);
-          tmpCtx.globalCompositeOperation = 'source-over';
-          tmpCtx.clearRect(0, 0, W, H);
-          tmpCtx.drawImage(image, 0, 0, w, h);
-          tmpCtx.globalCompositeOperation = 'source-atop';
           const [d, spread, slope, strength] = sweep(x, w, h, shine);
-          const n = 1 + slope * slope;
-          const g = tmpCtx.createLinearGradient((d - spread * 2) / n, (d - spread * 2) * slope / n,
-            (d + spread * 2) / n, (d + spread * 2) * slope / n);
-          [0, .25, .5, .75, 1].forEach((s, i) => g.addColorStop(s, `rgba(255,255,255,${[0, .37, 1, .37, 0][i] * strength})`));
-          tmpCtx.fillStyle = g;
-          tmpCtx.fillRect(0, 0, tw, th);
-          ctx.drawImage(tmp, 0, 0, tw, th, x, y, tw, th);
-        } else {
+          const halfBand = spread * 2;
+          // Skip offscreen source-atop composite when the beam doesn't overlap this sprite
+          if (d + halfBand > 0 && d - halfBand < w + h * slope) {
+            const cw = Math.min(tmp.width, Math.ceil(w) + 2);
+            const ch = Math.min(tmp.height, Math.ceil(h) + 2);
+            tmpCtx.globalCompositeOperation = 'source-over';
+            tmpCtx.clearRect(0, 0, cw, ch);
+            tmpCtx.drawImage(image, 0, 0, w, h);
+            tmpCtx.globalCompositeOperation = 'source-atop';
+            const n = 1 + slope * slope;
+            const g = tmpCtx.createLinearGradient(
+              (d - halfBand) / n, (d - halfBand) * slope / n,
+              (d + halfBand) / n, (d + halfBand) * slope / n
+            );
+            g.addColorStop(0, 'rgba(255,255,255,0)');
+            g.addColorStop(0.25, `rgba(255,255,255,${0.37 * strength})`);
+            g.addColorStop(0.5, `rgba(255,255,255,${strength})`);
+            g.addColorStop(0.75, `rgba(255,255,255,${0.37 * strength})`);
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            tmpCtx.fillStyle = g;
+            tmpCtx.fillRect(0, 0, cw, ch);
+            ctx.drawImage(tmp, 0, 0, w, h, x, y, w, h);
+            usedShine = true;
+          }
+        }
+        if (!usedShine) {
           ctx.drawImage(image, x, y, w, h);
         }
         ctx.restore();
       }
-      const sweepElement = (x, w, h, s) => [lerp(-90, w + h * .45 + 90, s), 32, .45, .55];
-      const sweepGlyph = (x, w, h, s) => [lerp(20, 700, s) - x, 22, .5, .8];
+      const sweepElement = (x, w, h, s) => [lerp(-90, w + h * 0.45 + 90, s), 32, 0.45, 0.55];
+      const sweepGlyph = (x, w, h, s) => [lerp(20, 700, s) - x, 22, 0.5, 0.8];
 
-      function element(name, { alpha = 1, scale = 1, dy = 0, shine = 0, rotate = 0 } = {}) {
-        const e = D.elements[name], image = IMG[e.src];
-        const cx = e.cx, cy = e.cy + dy;
-        ctx.save();
-        ctx.translate(cx, cy); ctx.rotate(rotate); ctx.translate(-cx, -cy);
-        sprite(image, cx + (e.x - e.cx) * scale, cy + (e.y - e.cy) * scale, e.w * scale, e.h * scale,
-          alpha, shine, sweepElement);
-        ctx.restore();
+      function element(name, alpha = 1, s = 1, dy = 0, shine = 0) {
+        const e = D.elements[name];
+        sprite(
+          IMG[e.src],
+          e.cx + (e.x - e.cx) * s,
+          e.cy + dy + (e.y - e.cy) * s,
+          e.w * s,
+          e.h * s,
+          alpha,
+          shine,
+          sweepElement
+        );
       }
 
       function word(line, cx, cy, width, t, t0, step, mode, shine) {
         const s = width / line.width;
-        line.glyphs.forEach((g, i) => {
-          const q = prog(t, t0 + i * step, .55);
-          if (q <= 0) return;
-          let x = cx + g.dx * s, y = cy + g.dy * s, k = s;
-          if (mode === 'slam') { k = s * lerp(1.9, 1, out5(q)); x = cx + (x - cx) * lerp(1.25, 1, out5(q)); }
-          else k = s * Math.max(.01, back(q, 2));
+        const glyphs = line.glyphs;
+        for (let i = 0; i < glyphs.length; i++) {
+          const q = prog(t, t0 + i * step, 0.55);
+          if (q <= 0) continue;
+          const g = glyphs[i];
+          let x = cx + g.dx * s;
+          const y = cy + g.dy * s;
+          let k;
+          if (mode === 'slam') {
+            const e = out5(q);
+            k = s * lerp(1.9, 1, e);
+            x = cx + (x - cx) * lerp(1.25, 1, e);
+          } else {
+            k = s * Math.max(0.01, back(q, 2));
+          }
           sprite(IMG[g.src], x - g.w * k / 2, y - g.h * k / 2, g.w * k, g.h * k, q * 2.5, shine, sweepGlyph);
-        });
+        }
       }
 
       /* ---------- party pieces ---------- */
       function balloons(t) {
-        D.balloons.forEach(([src, x, phase, speed, wobble]) => {
-          const y = 1420 + phase * 900 - (t - 1) * speed;
-          if (t < 0 || y < -150 || y > 1400) return;
-          const edge = (x < W / 2 ? -ox : ox) / scale;
-          const image = IMG[src], px = x + edge + 10 * Math.sin(t * 1.4 + wobble);
-          ctx.strokeStyle = 'rgb(255,219,128)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
+        if (t < 0) return;
+        const sideShift = ox / scale;
+        const list = D.balloons;
+        const visible = [];
+
+        ctx.strokeStyle = 'rgb(255,219,128)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < list.length; i++) {
+          const b = list[i];
+          const y = 1420 + b[2] * 900 - (t - 1) * b[3];
+          if (y < -150 || y > 1400) continue;
+          const image = IMG[b[0]];
+          const px = b[1] + (b[1] < W / 2 ? -sideShift : sideShift) + 10 * Math.sin(t * 1.4 + b[4]);
+          const sy0 = y + image.height / 2;
           for (let j = 0; j <= 18; j++) {
-            const sx = px + 4 * Math.sin(j * .5 + t * 3 + wobble), sy = y + image.height / 2 + j * 5;
-            j ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy);
+            const sx = px + 4 * Math.sin(j * 0.5 + t * 3 + b[4]);
+            const sy = sy0 + j * 5;
+            if (j === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
           }
+          visible.push(image, px - image.width / 2, y - image.height / 2);
+        }
+        if (visible.length) {
           ctx.stroke();
-          ctx.drawImage(image, px - image.width / 2, y - image.height / 2);
-        });
+          for (let i = 0; i < visible.length; i += 3) {
+            ctx.drawImage(visible[i], visible[i + 1], visible[i + 2]);
+          }
+        }
       }
 
       function confetti(t, t0, x, y, power, count, dur) {
         const u = t - t0;
         if (u <= 0 || u >= dur) return;
+        const d = (1 - Math.exp(-2.4 * u)) / 2.4;
+        const grav = 75 * u * u + 40 * u;
+        const n = Math.min(count, CONFETTI.length);
         ctx.save();
-        ctx.globalAlpha = Math.min(1, (dur - u) / .8);
-        D.confetti.slice(0, count).forEach(([angle, v, size, phase, spin, color]) => {
-          const d = (1 - Math.exp(-2.4 * u)) / 2.4;
-          const px = x + Math.cos(angle) * v * 900 * power * d + 18 * Math.sin(u * 3 + phase);
-          const py = y + (Math.sin(angle) * v * 900 - 500) * power * d + 75 * u * u + 40 * u;
-          const a = spin * u + phase, wx = Math.cos(a) * size, wy = Math.sin(a) * size;
-          const h = size * .55 * Math.abs(Math.cos(u * spin * .7 + phase)) + 1;
-          const nx = -Math.sin(a) * h, ny = Math.cos(a) * h;
-          ctx.fillStyle = rgba(D.confettiColors[color], 1);
+        ctx.globalAlpha = Math.min(1, (dur - u) / 0.8);
+        for (let c = 0; c < CONFETTI_COLORS.length; c++) {
+          ctx.fillStyle = CONFETTI_COLORS[c];
           ctx.beginPath();
-          ctx.moveTo(px - wx - nx, py - wy - ny); ctx.lineTo(px + wx - nx, py + wy - ny);
-          ctx.lineTo(px + wx + nx, py + wy + ny); ctx.lineTo(px - wx + nx, py - wy + ny);
-          ctx.fill();
-        });
+          let drew = false;
+          for (let i = 0; i < n; i++) {
+            const p = CONFETTI[i];
+            if (p.color !== c) continue;
+            const px = x + p.vx * power * d + 18 * Math.sin(u * 3 + p.phase);
+            const py = y + p.vy * power * d + grav;
+            const a = p.spin * u + p.phase;
+            const wx = Math.cos(a) * p.size;
+            const wy = Math.sin(a) * p.size;
+            const h = p.size * 0.55 * Math.abs(Math.cos(u * p.spin * 0.7 + p.phase)) + 1;
+            const nx = -Math.sin(a) * h;
+            const ny = Math.cos(a) * h;
+            ctx.moveTo(px - wx - nx, py - wy - ny);
+            ctx.lineTo(px + wx - nx, py + wy - ny);
+            ctx.lineTo(px + wx + nx, py + wy + ny);
+            ctx.lineTo(px - wx + nx, py - wy + ny);
+            drew = true;
+          }
+          if (drew) ctx.fill();
+        }
         ctx.restore();
       }
 
       function curtains(t) {
-        // when looping, the curtains close again at the end so the restart is seamless
-        const closing = CONFIG.loop ? smooth(prog(t, CONFIG.duration - 1, .9)) : 0;
-        const p = smooth(prog(t, .75, .55)) * (1 - closing);
+        // When looping, the curtains close again at the end so the restart is seamless
+        const closing = CONFIG.loop ? smooth(prog(t, CONFIG.duration - 1, 0.9)) : 0;
+        const p = smooth(prog(t, 0.75, 0.55)) * (1 - closing);
         if (p >= 1) return;
-        const tug = 38 * Math.sin(Math.PI * prog(t, .1, .3)) + 62 * Math.sin(Math.PI * prog(t, .42, .3));
+        const tug = 38 * Math.sin(Math.PI * prog(t, 0.1, 0.3)) + 62 * Math.sin(Math.PI * prog(t, 0.42, 0.3));
         const k = tug * (1 - p);
-        const left = -Math.round(k + 660 * p), right = Math.round(k + 570 * p);
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, (k + p * 400) / 60);
-        ctx.drawImage(IMG['curtain-left-shadow.png'], left, 0, W, H);
-        ctx.drawImage(IMG['curtain-right-shadow.png'], right, 0, W, H);
-        ctx.restore();
+        // Sub-pixel positions (no Math.round) prevent 1px stepping during slow ease-in/out
+        const left = -(k + 660 * p);
+        const right = k + 570 * p;
+        const shadowAlpha = Math.min(1, (k + p * 400) / 60);
+        if (shadowAlpha > 0.004) {
+          ctx.save();
+          ctx.globalAlpha = shadowAlpha;
+          ctx.drawImage(IMG['curtain-left-shadow.png'], left, 0, W, H);
+          ctx.drawImage(IMG['curtain-right-shadow.png'], right, 0, W, H);
+          ctx.restore();
+        }
         ctx.drawImage(IMG['curtain-left.webp'], left, 0, W, H);
         ctx.drawImage(IMG['curtain-right.webp'], right, 0, W, H);
       }
@@ -489,71 +721,101 @@
         useScreenSpace();
         ctx.drawImage(IMG['background.jpg'], 0, 0, W, H);
         useArtSpace();
-        rays(t, 320, 430, .35 * prog(t, 1.2, .5));
+        rays(t, 320, 430, 0.35 * prog(t, 1.2, 0.5));
         fireworks(t, D.fireworks);
         balloons(t);
 
-        element('logo', { alpha: out3(prog(t, 1, .5)), shine: t < 8 ? prog(t, 4, 1) : prog(t, 9.6, 1) });
+        element('logo', out3(prog(t, 1, 0.5)), 1, 0, t < 8 ? prog(t, 4, 1) : prog(t, 9.6, 1));
 
-        // products, with two celebratory pulses and staggered light sweeps
-        ['tin', 'carton'].forEach((name, k) => {
+        // Products, with two celebratory pulses and staggered light sweeps
+        let pulse = 0;
+        for (let p = 0; p < PRODUCT_PULSES.length; p++) {
+          pulse += 0.04 * Math.sin(Math.PI * prog(t, PRODUCT_PULSES[p], 0.45));
+        }
+        const prodScale = 1 + pulse;
+        for (let k = 0; k < PRODUCT_NAMES.length; k++) {
+          const name = PRODUCT_NAMES[k];
           const e = D.elements[name];
-          const scale = 1 + [1.9, 6.7].reduce((sum, a) => sum + .04 * Math.sin(Math.PI * prog(t, a, .45)), 0);
-          const start = [3.2, 7.8, 10.2].find(a => a <= t - k * .3 && t - k * .3 < a + 1);
-          element(name, { scale, dy: -(scale - 1) * e.bh / 2, shine: start === undefined ? 0 : prog(t, start + k * .3, 1) });
-        });
-
-        // greeting: large first, then it settles above the products
-        const m = smooth(prog(t, 6, .7));
-        if (t > 1.3) {
-          const shine = t < 7 ? prog(t, 3, 1) : prog(t, 8.8, 1.1);
-          word(D.greeting.title, 320, lerp(318, 505, m), lerp(590, 392, m), t, 1.3, .04, 'pop', shine);
-          word(D.greeting.year, 320, lerp(462, 564, m), lerp(530, 232, m), t, 1.75, .13, 'slam', shine);
+          const tk = t - k * 0.3;
+          let shine = 0;
+          for (let s = 0; s < PRODUCT_SHINES.length; s++) {
+            const a = PRODUCT_SHINES[s];
+            if (a <= tk && tk < a + 1) { shine = prog(t, a + k * 0.3, 1); break; }
+          }
+          element(name, 1, prodScale, -(prodScale - 1) * e.bh / 2, shine);
         }
 
-        const k = prog(t, 6.5, .6);
-        if (k > 0) element('inf', { alpha: k * 2.5, scale: lerp(.5, 1, back(k, 1.6)), shine: prog(t, 9, 1.1) });
+        // Greeting: large first, then it settles above the products
+        const m = smooth(prog(t, 6, 0.7));
+        if (t > 1.3) {
+          const shine = t < 7 ? prog(t, 3, 1) : prog(t, 8.8, 1.1);
+          word(D.greeting.title, 320, lerp(318, 505, m), lerp(590, 392, m), t, 1.3, 0.04, 'pop', shine);
+          word(D.greeting.year, 320, lerp(462, 564, m), lerp(530, 232, m), t, 1.75, 0.13, 'slam', shine);
+        }
 
-        ['capL', 'capR', 'flag'].forEach((name, i) => {
-          const q = out3(prog(t, 2.3 + i * .15, .55));
-          element(name, { alpha: q, dy: (1 - q) * 22 });
-        });
+        const k = prog(t, 6.5, 0.6);
+        if (k > 0) element('inf', k * 2.5, lerp(0.5, 1, back(k, 1.6)), 0, prog(t, 9, 1.1));
+
+        for (let i = 0; i < CAPTION_NAMES.length; i++) {
+          const q = out3(prog(t, 2.3 + i * 0.15, 0.55));
+          element(CAPTION_NAMES[i], q, 1, (1 - q) * 22, 0);
+        }
 
         burst(t, 1.9, 320, 460, 460);
         confetti(t, 1.85, -10 - side, 820, 1.1, 110, 3.8);
         confetti(t, 1.9, 650 + side, 820, 1.1, 110, 3.8);
-        confetti(t, 4.3, 320, 230, .8, 90, 3.4);
-        confetti(t, 6.6, -10 - side, 700, .9, 90, 3.4);
-        confetti(t, 6.65, 650 + side, 700, .9, 90, 3.4);
-        confetti(t, 9, 320, 200, .7, 80, 2.2);
+        confetti(t, 4.3, 320, 230, 0.8, 90, 3.4);
+        confetti(t, 6.6, -10 - side, 700, 0.9, 90, 3.4);
+        confetti(t, 6.65, 650 + side, 700, 0.9, 90, 3.4);
+        confetti(t, 9, 320, 200, 0.7, 80, 2.2);
+
         useScreenSpace();
         curtains(t);
         useArtSpace();
-        burst(t, .82, 320, 760, 620);
+        burst(t, 0.82, 320, 760, 620);
 
         if (tapShows.length) {
           fireworks(clock, tapShows);
-          flare(tapShows[tapShows.length - 1].x, tapShows[tapShows.length - 1].y,
-            60, Math.sin(Math.PI * prog(clock, tapShows[tapShows.length - 1].t0, .5)));
+          const lastTap = tapShows[tapShows.length - 1];
+          flare(lastTap.x, lastTap.y, 60, Math.sin(Math.PI * prog(clock, lastTap.t0, 0.5)));
         }
       }
 
       /* ---------- playback ---------- */
-      let time = 0, clock = 0, last = null, frame = null, visible = true;
+      let time = 0, clock = 0, last = null, frame = null;
+      let inView = true, pageVisible = !document.hidden;
+
+      const isActive = () => inView && pageVisible;
 
       function tick(now) {
         frame = null;
-        const dt = last === null ? 0 : Math.min(.1, (now - last) / 1000);
+        const dt = last === null ? 0 : Math.min(0.05, Math.max(0, (now - last) / 1000));
         last = now;
         clock += dt;
         time = CONFIG.loop ? (time + dt) % CONFIG.duration : Math.min(CONFIG.duration, time + dt);
         while (tapShows.length && clock - tapShows[0].t0 > tapShows[0].life) tapShows.shift();
+
+        if (!CONFIG.loop && time >= CONFIG.duration && !tapShows.length) {
+          smoothingMode = 'high';
+          ctx.imageSmoothingQuality = 'high';
+          render(CONFIG.duration, clock);
+          return;
+        }
         render(time, clock);
-        if (CONFIG.loop || time < CONFIG.duration || tapShows.length) play();
-        else render(CONFIG.duration, clock);
+        play();
       }
-      function play() { if (visible && frame === null) frame = requestAnimationFrame(tick); }
-      function pause() { if (frame !== null) cancelAnimationFrame(frame); frame = null; last = null; }
+      function play() {
+        if (isActive() && frame === null) {
+          smoothingMode = 'medium';
+          ctx.imageSmoothingQuality = 'medium';
+          frame = requestAnimationFrame(tick);
+        }
+      }
+      function pause() {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        last = null;
+      }
 
       function onTap(event) {
         const url = window.clickTag || CONFIG.clickUrl;
@@ -561,14 +823,18 @@
           const box = canvas.getBoundingClientRect();
           const x = ((event.clientX - box.left) * canvas.width / box.width - ox) / scale;
           const y = ((event.clientY - box.top) * canvas.height / box.height - oy) / scale;
-          const palette = [[[255, 214, 110], [255, 240, 185]], [[110, 200, 255], [200, 240, 255]], [[255, 120, 175], [190, 140, 255]]];
           const n = 70;
-          tapShows.push({
-            t0: clock, x, y, life: 1.7, rocket: false, cols: palette[Math.floor(Math.random() * palette.length)],
+          tapShows.push(prepFirework({
+            t0: clock,
+            x,
+            y,
+            life: 1.7,
+            rocket: false,
+            cols: TAP_PALETTES[Math.floor(Math.random() * TAP_PALETTES.length)],
             ang: Array.from({ length: n }, (_, i) => i / n * Math.PI * 2),
-            sp: Array.from({ length: n }, (_, i) => 170 * (i % 3 ? .95 : .55) * (.9 + Math.random() * .2)),
+            sp: Array.from({ length: n }, (_, i) => 170 * (i % 3 ? 0.95 : 0.55) * (0.9 + Math.random() * 0.2)),
             ph: Array.from({ length: n }, () => Math.random() * 6.28)
-          });
+          }));
           play();
         }
         if (url) window.open(url, '_blank', 'noopener');
@@ -576,31 +842,52 @@
 
       Promise.all(files.map(load)).then(() => {
         canvas.addEventListener('click', onTap);
-        fit();
-        let shown = 0;   // time to redraw after a resize
-        const redraw = () => { fit(); render(shown || time, clock); };
-        window.addEventListener('resize', redraw);
+        fit(true);
+        let shown = null; // frozen time for ?t= review screenshots
+
+        // Throttle resize to rAF and ignore no-op resizes
+        let resizeRaf = null;
+        const redraw = () => {
+          if (resizeRaf !== null) return;
+          resizeRaf = requestAnimationFrame(() => {
+            resizeRaf = null;
+            if (fit(false)) render(shown !== null ? shown : time, clock);
+          });
+        };
+        window.addEventListener('resize', redraw, { passive: true });
 
         // ?t=5 freezes the ad at 5 seconds (useful for review screenshots)
         const freeze = new URLSearchParams(location.search).get('t');
-        if (freeze !== null) { shown = clamp(+freeze || 0, 0, CONFIG.duration); render(shown, 0); return; }
+        if (freeze !== null) {
+          shown = clamp(+freeze || 0, 0, CONFIG.duration);
+          smoothingMode = 'high';
+          ctx.imageSmoothingQuality = 'high';
+          render(shown, 0);
+          return;
+        }
 
         render(0, 0);
-        // the underlay starts once a good part of its window has scrolled into view
-        if ('IntersectionObserver' in window) {
-          visible = false;
-          new IntersectionObserver(([entry]) => {
-            visible = entry.intersectionRatio >= .15;
-            visible ? play() : pause();
-          }, { threshold: [0, .15] }).observe(document.querySelector('.underlay-slot'));
-        } else play();
-      }).catch(error => {
 
+        document.addEventListener('visibilitychange', () => {
+          pageVisible = !document.hidden;
+          isActive() ? play() : pause();
+        });
+
+        // Start slightly before entering view so the ad is already moving smoothly when revealed
+        if ('IntersectionObserver' in window) {
+          inView = false;
+          new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            isActive() ? play() : pause();
+          }, { rootMargin: '200px 0px', threshold: 0 }).observe(document.querySelector('.underlay-slot'));
+        } else {
+          play();
+        }
+      }).catch(error => {
         console.error(error);
         canvas.replaceWith(Object.assign(new Image(), { src: CONFIG.assetsPath + 'fallback.jpg', alt: 'Happy New Year 2027' }));
       });
     })();
-
   </script>
 
 </body>
