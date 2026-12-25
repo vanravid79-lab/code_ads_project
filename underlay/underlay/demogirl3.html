@@ -191,6 +191,7 @@
 <body>
 
   <div class="container">
+
     <header>
       <h1>សារព័ត៌មាន Khmer Daily</h1>
     </header>
@@ -262,17 +263,17 @@
 
     document.addEventListener('mousemove', (e) => {
       if (!isDragging) return;
-      
+
       const rect = underlayBanner.getBoundingClientRect();
       const deltaY = e.clientY - startY;
       const bannerHeight = rect.height;
-      
+
       // Calculate position: swipe up = line goes up, swipe down = line goes down
       currentPosition = Math.max(0, Math.min(100, 50 + (deltaY / bannerHeight) * 100));
-      
+
       // Update pseudo-elements position with CSS variable
       underlayBanner.style.setProperty('--slider-position', currentPosition + '%');
-      
+
       // Update reveal layer (inverted: swipe down shows first image, swipe up shows second image)
       revealLayer.style.clipPath = `inset(${currentPosition}% 0 0 0)`;
     });
@@ -293,17 +294,17 @@
 
     document.addEventListener('touchmove', (e) => {
       if (!isDragging) return;
-      
+
       const rect = underlayBanner.getBoundingClientRect();
       const deltaY = e.touches[0].clientY - startY;
       const bannerHeight = rect.height;
-      
+
       // Calculate position: swipe up = line goes up, swipe down = line goes down
       currentPosition = Math.max(0, Math.min(100, 50 + (deltaY / bannerHeight) * 100));
-      
+
       // Update pseudo-elements position with CSS variable
       underlayBanner.style.setProperty('--slider-position', currentPosition + '%');
-      
+
       // Update reveal layer (inverted: swipe down shows first image, swipe up shows second image)
       revealLayer.style.clipPath = `inset(${currentPosition}% 0 0 0)`;
     });
@@ -317,7 +318,7 @@
     // Update pseudo-element positions using CSS variables
     underlayBanner.style.setProperty('--slider-position', '50%'); // Start in middle
     revealLayer.style.clipPath = 'inset(50% 0 0 0)'; // Show 50% of reveal layer initially
-    
+
     // Create a style rule for dynamic positioning of pseudo-elements
     const style = document.createElement('style');
     style.textContent = `
