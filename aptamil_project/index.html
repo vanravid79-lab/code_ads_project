@@ -20,10 +20,12 @@
     }
 
     body {
+
       background: #fff;
       color: #1f2430;
       font-family: "Noto Sans Khmer", "Kantumruy Pro", "Khmer OS", "Khmer Sangam MN", system-ui, sans-serif;
       line-height: 1.9;
+
     }
 
     .page {
@@ -593,6 +595,7 @@
           }, { threshold: [0, .15] }).observe(document.querySelector('.underlay-slot'));
         } else play();
       }).catch(error => {
+
         console.error(error);
         canvas.replaceWith(Object.assign(new Image(), { src: CONFIG.assetsPath + 'fallback.jpg', alt: 'Happy New Year 2027' }));
       });
