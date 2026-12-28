@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="ad.size" content="width=640,height=1280">
+  <title>Aptamil KID</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #0f6fcb linear-gradient(150deg, #083395 0%, #1163bc 50%, #1c93e4 100%)
+    }
+
+    #ad {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none
+    }
+
+    #ad canvas {
+      display: block;
+      width: 100%;
+      height: 100%
+    }
+  </style>
+</head>
+
+<body>
+  <div id="ad" role="link" tabindex="0" aria-label="Aptamil KID"><canvas id="c"></canvas></div>
+  <script>
+    /* ===================== SETTINGS ===================== */
+    var CLICK_URL = "";      // landing page, e.g. "https://example.com" (?clickTag=... in the URL overrides it)
+    var IMAGE_PATH = "images/";
+    var LOOP_SECONDS = 12;   // same length as the original video; replays automatically
+    /* ==================================================== */
+    (function () {
+      "use strict";
+      var W = 640, H = 1280, FPS = 30;
+      var ad = document.getElementById("ad"), cv = document.getElementById("c"), g = cv.getContext("2d", { alpha: false });
+
+      /* ---------- images from the PSD: [file, x, y, w, h] at final position ---------- */
+      var A = {
+        bg: ["background", 0, 0, 640, 1280], header: ["headline", 10, 77, 592, 171], infinity: ["infinity", 20, 240, 566, 244],
+        can: ["can", 38, 614, 393, 440], carton: ["carton", 395, 639, 179, 391],
+        capL: ["caption-left", 86, 1049, 256, 101], capR: ["caption-right", 380, 1046, 230, 114], flag: ["made-in-nz", 34, 1189, 209, 73]
+      };
+      var img = {};
+
+      /* ---------- light streaks: [lane, speed px/frame, phase, length, width, warm, alpha] ---------- */
+      var STREAKS = [
+        [355, 63.419, 1589.5, 209, 4.8, 1, 0.78],
+        [396, 50.443, 955.7, 137, 6.5, 0, 0.92],
+        [408.5, 53.266, 2355.0, 239, 5.8, 0, 0.88],
+        [447, 45.793, 1313.9, 261, 4.5, 1, 0.77],
+        [455, 70.19, 91.6, 92, 7.1, 0, 0.82],
+        [467, 39.099, 1495.5, 182, 7.1, 0, 0.88],
+        [479.5, 71.897, 2077.0, 115, 5.2, 1, 0.73],
+        [513, 56.62, 868.3, 243, 4.6, 0, 0.84],
+        [534, 53.44, 2193.5, 173, 4.1, 1, 0.67],
+        [574, 53.719, 74.5, 115, 4.3, 1, 0.66],
+        [618, 52.824, 501.5, 186, 4.7, 0, 0.88],
+        [619, 44.102, 604.4, 190, 6.7, 0, 0.52],
+        [631, 51.546, 1363.4, 123, 6.5, 1, 0.69],
+        [658.5, 49.579, 183.9, 175, 7.5, 1, 0.62],
+        [670, 69.591, 540.7, 268, 5.1, 0, 0.9],
+        [681, 47.38, 1008.1, 179, 7.1, 0, 0.94],
+        [689, 39.65, 2008.6, 168, 4.5, 0, 0.83],
+        [706, 62.09, 729.3, 88, 6.8, 1, 0.69],
+        [747, 50.463, 931.6, 279, 7.2, 1, 0.81],
+        [783, 61.808, 194.6, 160, 6.1, 0, 0.75],
+        [833, 68.202, 1279.7, 89, 5.4, 0, 0.76],
+        [855, 47.845, 1668.8, 183, 5.1, 1, 0.4],
+        [855, 60.173, 1080.7, 251, 6.7, 1, 0.6],
+        [887, 66.985, 81.4, 165, 7.0, 0, 0.86],
+        [897, 67.613, 421.3, 239, 5.3, 0, 1],
+        [950, 64.677, 1677.7, 116, 5.0, 0, 0.92],
+        [958, 52.072, 1258.6, 228, 6.3, 1, 0.53],
+        [958, 53.752, 613.2, 238, 5.4, 0, 0.95],
+        [994, 58.001, 1607.8, 200, 4.6, 0, 0.86],
+        [1020, 71.566, 1280.3, 224, 6.2, 0, 0.91],
+        [1047, 62.261, 1485.8, 166, 6.8, 1, 0.7],
+        [1078, 71.592, 1159.0, 220, 4.7, 0, 0.88],
+        [1128, 66.624, 1603.7, 102, 6.7, 1, 0.73],
+        [1128, 64.802, 229.9, 116, 5.1, 0, 0.6],
+        [1165, 55.221, 2003.8, 137, 6.2, 1, 0.82],
+        [1197, 44.028, 921.6, 154, 6.2, 1, 0.85],
+        [653.5, 52.11, 226, 200, 4.3, 0, 0.63],
+        [1122, 55.47, 89, 198, 4.5, 1, 0.8]
+      ];
+      var ANG = 58.1 * Math.PI / 180, LOOP = 2400;
+
+      /* ---------- helpers ---------- */
+      function clamp(v, a, b) { return v < a ? a : v > b ? b : v }
+      function lin(f, a, b) { return clamp((f - a) / (b - a), 0, 1) }
+      function back(p, c) { p = Math.min(p, 1) - 1; return 1 + (c + 1) * p * p * p + c * p * p }
+      function mix(a, b, t) { return a + (b - a) * t }
+      function mk(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c }
+
+      /* impact shake, one [x,y] pair per frame: can, carton, final range */
+      var SHAKES = [
+        [[8.6, 1], [-8.7, -5.8], [5.5, 6.2], [-5.3, -3.7], [2.9, .6], [-2.3, 1.2], [1.2, -1.5], [-.6, .7], [0, 0]],
+        [[4.7, 10.5], [0, -7.9], [1.4, 2.7], [1.7, 1.7], [-.2, -3.5], [1.8, 2.9], [-.8, -1.2], [.8, 0], [0, 0]],
+        [[10, 3.1], [-7.9, -7.1], [6, 6.1], [-4.2, -3.1], [2.9, -.2], [-1.8, 1.7], [1, -1.8], [-.3, .7], [0, 0]]
+      ];
+      function shake(f, f0, n) {
+        var S = SHAKES[n], k = f - f0; if (k <= -1 || k >= 8) return [0, 0];
+        if (k < 0) return [S[0][0] * (k + 1), S[0][1] * (k + 1)];
+        var i = Math.floor(k), t = k - i, a = S[i], b = S[i + 1]; return [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+      }
+
+      /* ---------- pre-rendered sprites ---------- */
+      var spr = [], tmp;
+      function buildSprites() {
+        [["118,226,255"], ["255,222,208"]].forEach(function (c, i) {
+          var s = mk(256, 32), x = s.getContext("2d"), d = x.createImageData(256, 32), rgb = c[0].split(",");
+          for (var yy = 0; yy < 32; yy++)for (var xx = 0; xx < 256; xx++) {
+            var u = xx / 255, v = (yy - 15.5) / 15.5, o = (yy * 256 + xx) * 4;
+            var a = Math.pow(u, 1.2) * Math.exp(-Math.pow(Math.abs(v) * 1.75, 2.4)); if (xx > 249) a *= Math.max(0, Math.min(1, (256 - xx) / 7 * (1.25 - Math.abs(v))));
+            d.data[o] = rgb[0]; d.data[o + 1] = rgb[1]; d.data[o + 2] = rgb[2]; d.data[o + 3] = 255 * a;
+          }
+          x.putImageData(d, 0, 0); spr[i] = s;
+        });
+      }
+      function streaks(f) {
+        var op = STREAK_OP(f); if (op <= 0) return;
+        g.save();
+        /* lane space -> screen */
+        var c = Math.cos(ANG), s = Math.sin(ANG);
+        g.transform(c, -s, s, c, 320 - c * 750 - s * 750, 640 + s * 750 - c * 750);
+        for (var i = 0; i < STREAKS.length; i++) {
+          var q = STREAKS[i], u = ((q[2] + q[1] * f) % LOOP + LOOP) % LOOP; if (u > 1520 + q[3]) continue;
+          g.globalAlpha = Math.min(1, q[6] * op);
+          g.drawImage(spr[q[5]], u - q[3] - 3, q[0] - q[4] * 1.05, q[3], q[4] * 2.1);
+        }
+        g.restore();
+      }
+      function STREAK_OP(f) { return mix(1, .55, lin(f, 156, 162)) * (1 - lin(f, 246, 270)) }
+
+      /* ---------- screen layout (set by fit) ---------- */
+      var stage = { s: 1, x: 0, y: 0 }, cover = { s: 1, x: 0, y: 0 }, px = 1;
+      function use(v) { g.setTransform(px * v.s, 0, 0, px * v.s, px * v.x, px * v.y) }
+
+      /* ---------- drawing ---------- */
+      function put(n, cx, cy, s, deg, al, shine) {
+        if (al <= 0) return;
+        var a = A[n], w = a[3], h = a[4], src = img[n];
+        if (shine) src = shined(n, shine);
+        g.save(); g.globalAlpha = Math.min(1, al); g.translate(cx, cy); if (deg) g.rotate(deg * Math.PI / 180); if (s !== 1) g.scale(s, s);
+        g.drawImage(src, -w / 2, -h / 2, w, h); g.restore();
+      }
+      /* moving light band, masked by the artwork itself: sh=[centre x 0..w, half width, slope, alpha] */
+      function shined(n, sh) {
+        var a = A[n], im = img[n], iw = im.width, ih = im.height, k = iw / a[3], x = tmp.getContext("2d");
+        x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "copy"; x.drawImage(im, 0, 0);
+        x.globalCompositeOperation = "source-atop";
+        x.setTransform(k, 0, -k * sh[2], k, k * (sh[0] + sh[2] * a[4] / 2), 0);
+        var gr = x.createLinearGradient(-sh[1], 0, sh[1], 0);
+        gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.15, "rgba(255,255,255," + sh[3] * .18 + ")"); gr.addColorStop(.285, "rgba(255,255,255," + sh[3] * .5 + ")"); gr.addColorStop(.4, "rgba(255,255,255," + sh[3] * .86 + ")"); gr.addColorStop(.5, "rgba(255,255,255," + sh[3] + ")");
+        gr.addColorStop(.6, "rgba(255,255,255," + sh[3] * .86 + ")"); gr.addColorStop(.715, "rgba(255,255,255," + sh[3] * .5 + ")"); gr.addColorStop(.85, "rgba(255,255,255," + sh[3] * .18 + ")"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        x.fillStyle = gr; x.fillRect(-sh[1], 0, sh[1] * 2, a[4]);
+        /* keep only this image's area */
+        var o = shined.c[n] || (shined.c[n] = mk(iw, ih)), ox = o.getContext("2d"); ox.globalCompositeOperation = "copy"; ox.drawImage(tmp, 0, 0, iw, ih, 0, 0, iw, ih);
+        return o;
+      }
+      shined.c = {};
+      function ring(cx, cy, r, w, col, al) {            /* w = visible (half-strength) width, soft gaussian edge */
+        if (r <= 0 || al <= 0) return;
+        var a = Math.max(0, r - w * 1.2), b = r + w * 1.2, gr = g.createRadialGradient(cx, cy, a, cx, cy, b), n = b - a;
+        for (var i = 0; i <= 12; i++) { var d = (a + n * i / 12 - r) / w; gr.addColorStop(i / 12, "rgba(" + col + "," + (al * (i === 12 || (i === 0 && a > 0) ? 0 : Math.exp(-2.77 * d * d))).toFixed(4) + ")") }
+        g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, b, 0, 6.2832); if (a > 0) g.arc(cx, cy, a, 0, 6.2832, true); g.fill();
+      }
+      function ripple(f, t0, cx, cy, R, k) {
+        var p = (f - t0) / 22; if (p <= 0 || p >= 1) return;
+        var e = 1 - Math.pow(1 - p, 3), q = 1 - p;
+        ring(cx, cy, R * e, 3 + 5 * q, "255,255,255", Math.min(1, k * 1.12 * q));
+        ring(cx, cy, R * .714 * e, 8 + 6 * q, "255,230,214", k * .76 * q);
+      }
+      /* soft white light: stops measured from the original */
+      var FL = [[0, 1.08], [.1, .9], [.18, .71], [.28, .59], [.385, .5], [.49, .36], [.59, .23], [.69, .14], [.8, .07], [.9, .03], [1, 0]];
+      var HL = [[0, .3], [.3, .2], [.425, .157], [.525, .108], [.625, .066], [.725, .042], [.825, .021], [.925, .008], [1, 0]];
+      function light(cx, cy, r, al, st) {
+        if (al <= .004) return;
+        var gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+        st.forEach(function (s) { var b = st === FL ? s[0] : 0, q = Math.round; gr.addColorStop(s[0], "rgba(" + q(255 - 125 * Math.min(1, b * 1.4)) + "," + q(255 - 35 * b) + ",255," + (s[1] * al * (1 + .45 * Math.min(1, b * 1.8))).toFixed(4) + ")") });
+        g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
+      function starArm(x, y, len, w, al, vert) {
+        g.save(); g.translate(x, y); if (vert) g.rotate(Math.PI / 2);
+        var gr = g.createLinearGradient(-len, 0, len, 0);
+        gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.25, "rgba(255,255,255," + al * .3 + ")"); gr.addColorStop(.5, "rgba(255,255,255," + al + ")");
+        gr.addColorStop(.75, "rgba(255,255,255," + al * .3 + ")"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = gr; g.beginPath(); g.moveTo(-len, 0); g.quadraticCurveTo(0, -w, len, 0); g.quadraticCurveTo(0, w, -len, 0); g.fill(); g.restore();
+      }
+      /* shines: [window start, end, artwork centre x, scale, light x at frame, that frame, px per frame, half width, strength] */
+      var SH = {
+        can1: [[43, 62, 320.3, 1.252, 142, 47, 35.25, 60, .56]], carton1: [[106, 128, 319.8, 1.396, 221, 113, 28.1, 60, .56]],
+        can2: [[234, 253, 234.5, 1, 106, 240, 32, 60, .56]], carton2: [[246, 266, 484.5, 1, 440, 254, 22.1, 60, .56]],
+        infinity: [[243, 270, 303, 1, 186, 252, 28, 60, .56]],
+        header: [[47, 56, 306, 1, 428, 51, 27, 46, .48], [242, 251, 306, 1, 428, 246, 27, 46, .48], [320, 329, 306, 1, 428, 324, 27, 46, .48]]
+      };
+      var EXTRA = {
+        flash: function (f, t0, cx, cy, R) { var p = (f - t0) / 15; if (p > 0 && p < 1) light(cx, cy, R, .5 * (1 - p) * (1 - p), FL) },
+        halo: function (f, a, b) { light(320, 824, 400, lin(f, a, b), HL); ring(320, 810, 256 + .41 * (f - a - 8), 4.6, "255,255,255", .38 * lin(f, a + 4, a + 13)) },
+        sh: function (n, f) {
+          for (var i = 0; i < SH[n].length; i++) {
+            var s = SH[n][i]; if (f < s[0] || f > s[1]) continue;
+            var w = A[n.replace(/\d/, "")][3]; return [(s[4] + s[6] * (f - s[5]) - s[2]) / s[3] + w / 2, s[7] / s[3], .46, s[8]];
+          }
+          return null;
+        },
+        spark: function (f) {
+          var p = (f - 277) / 24; if (p <= 0 || p >= 1) return; var k = Math.sin(Math.PI * p), x = 552, y = 292;
+          light(x, y, 7 * (.5 + .5 * k), Math.min(1, k * 1.05), [[0, 1], [.4, .75], [1, 0]]);
+          starArm(x, y, 60 * k, 2.6, k, false); starArm(x, y, 36 * k, 2.6, k, true);
+        }
+      };
+
+
+      /* diagonal blue wipe */
+      function wipe(f, f0) {
+        var lead = 118 + 170 * (f - f0) + 10, tail = 13 + 170 * (f - f0 - 8) + 10; /* x on y=0 */
+        if (tail > W + 760 || lead < -60) return;
+        var k = .5536, b = H * k;
+        g.save();
+        g.beginPath(); g.moveTo(lead, 0); g.lineTo(tail, 0); g.lineTo(tail - b, H); g.lineTo(lead - b, H); g.closePath();
+        var gr = g.createLinearGradient(0, 0, 1031, 558);
+        gr.addColorStop(0, "#083395"); gr.addColorStop(.5, "#1163bc"); gr.addColorStop(1, "#1c93e4");
+        g.fillStyle = gr; g.fill();
+        function edge(x, w, cIn, cOut, al) {             /* soft slanted light line; w = visible width measured horizontally */
+          g.save(); g.transform(1, 0, -k, 1, x, 0);
+          var gr = g.createLinearGradient(-w * 1.4, 0, w * 1.4, 0);
+          for (var i = 0; i <= 14; i++) { var d = (i / 14 * 2 - 1) * 1.4; gr.addColorStop(i / 14, "rgba(" + (Math.abs(d) < .38 ? cIn : cOut) + "," + (i % 14 ? al * Math.min(1, 1.12 * Math.exp(-2.77 * d * d)) : 0).toFixed(4) + ")") }
+          g.fillStyle = gr; g.fillRect(-w * 1.4, 0, w * 2.8, H); g.restore();
+        }
+        [[lead, -1], [tail, 1]].forEach(function (e) { edge(e[0], 14, "255,230,221", "255,205,180", .98); edge(e[0] + e[1] * 50, 5.2, "215,235,255", "190,220,250", .9) });
+        g.restore();
+      }
+
+      /* ---------- one frame of the timeline (f counts 30 fps video frames) ---------- */
+      function draw(f) {
+        g.globalAlpha = 1; use(cover); g.drawImage(img.bg, 0, 0, W, H);
+        streaks(f);
+        use(stage);
+        var s3 = shake(f, 165, 2), s4 = shake(f, 195, 2), hx = s3[0] + s4[0], hy = s3[1] + s4[1], e;
+
+        if (f > 163 && f < 190) { EXTRA.flash(f, 163, 302, 362, 390); ripple(f, 163, 302, 362, 431, .95); }   /* infinity impact sits behind the artwork */
+
+        /* headline */
+        if (f > 5) put("header", 306 + hx, 162.5 + hy - 155.5 * (1 - back((f - 6.92) / 15.04, 1.474)), 1, 0, (f - 5.55) / 7.5, EXTRA.sh("header", f));
+
+        if (f < 75) {                                   /* scene 1: can */
+          EXTRA.halo(f, 20, 25);
+          if (f > 12.3) {
+            e = back((f - 13.95) / 17.1, 1.5); var a = shake(f, 25, 0);
+            put("can", mix(-120.8, 320.3, e) + a[0], 828.9 + a[1], 1.2425 + .00042 * (f - 14), -7.1 * (1 - e), 1, EXTRA.sh("can1", f));
+          }
+          EXTRA.flash(f, 23.3, 320, 824, 390); ripple(f, 23.3, 320, 824, 462, .8);
+        } else if (f < 143) {                            /* scene 2: carton */
+          EXTRA.halo(f, 86.5, 92);
+          e = back((f - 81.39) / 14.2, 2.65); var b = shake(f, 89, 1);
+          if (f > 78.5) put("carton", mix(493.1, 319.8, e) + b[0], 824.4 + b[1], 1.384 + .00048 * (f - 82), 2.75 * (1 - e), 1, EXTRA.sh("carton1", f));
+          if (f > 88.5) EXTRA.flash(f, 87.6, 320, 824, 390); if (f > 88.5) ripple(f, 87.6, 320, 824, 462, .8);
+        } else {                                      /* scene 3: range */
+          if (f > 152.95) { e = back((f - 154.63) / 15.58, 2.415); var sc = mix(0.694, 1, e); put("infinity", 303, 362 + hy, sc, (sc - 1) * 24, (f - 152.95) / 5.65, EXTRA.sh("infinity", f)); }
+          if (f > 179.5) { e = back((f - 181.04) / 14.97, 2.02); put("can", mix(11.6, 234.5, e) + s4[0], 834 + s4[1], 1, -4.7 * (1 - e), 1, EXTRA.sh("can2", f)); }
+          if (f > 184.5) { e = back((f - 185.64) / 16.4, 1.58); put("carton", mix(825.9, 484.5, e) + s4[0], 834.5 + s4[1], 1, 7.2 * (1 - e), 1, EXTRA.sh("carton2", f)); }
+          function cap(n, t0, d) { var r = Math.pow(1 - lin(f, t0, t0 + 14), 3); if (r < 1) put(n, A[n][1] + A[n][3] / 2 + d * r, A[n][2] + A[n][4] / 2, 1, 0, 1 - r) }
+          cap("capL", 205, -90); cap("capR", 209.75, 90); cap("flag", 214.6, -90);
+          if (f > 194.5) EXTRA.flash(f, 193.8, 236, 1040, 300); if (f > 194.5) ripple(f, 193.8, 236, 1040, 329, .95);
+          if (f > 200.5) EXTRA.flash(f, 199.6, 485, 1035, 240); if (f > 200.5) ripple(f, 199.6, 485, 1035, 257, .95);
+          EXTRA.spark(f);
+        }
+        use(cover); wipe(f, 67); wipe(f, 136);
+        use(stage); taps();
+      }
+
+      /* ---------- interaction: tap gives the ad's own light ring, then opens the landing page ---------- */
+      var tapList = [];
+      function taps() {
+        var n = performance.now();
+        tapList = tapList.filter(function (t) { return n - t[2] < 730 });
+        tapList.forEach(function (t) { ripple((n - t[2]) / 1000 * FPS, 0, t[0], t[1], 190, .95) });
+      }
+      function dest() {
+        var m = /[?&]click(?:Tag|TAG|_url|url)=([^&#]+)/.exec(location.search), u = m ? decodeURIComponent(m[1]) : (window.clickTag || CLICK_URL);
+        return /^https?:\/\//i.test(u) ? u : "";
+      }
+      function hit(ev) {
+        var r = cv.getBoundingClientRect(), x = ev.clientX ? (ev.clientX - r.left - stage.x) / stage.s : 320, y = ev.clientY ? (ev.clientY - r.top - stage.y) / stage.s : 640;
+        tapList.push([x, y, performance.now()]);
+        var u = dest(); if (u) window.open(u, "_blank", "noopener");
+      }
+      ad.addEventListener("click", hit);
+      ad.addEventListener("keydown", function (e) { if (e.key === "Enter") hit(e) });
+
+      /* ---------- sizing: fills the whole screen; the 640x1280 design stays whole and is never stretched ---------- */
+      var scale = 1, maxScale = 2, slow = 0, seen = 0;
+      function place(v, s, vw, vh) { v.s = s; v.x = (vw - W * s) / 2; v.y = (vh - H * s) / 2 }
+      function fit() {
+        var vw = ad.clientWidth || W, vh = ad.clientHeight || H;
+        place(stage, Math.min(vw / W, vh / H), vw, vh);   /* artwork */
+        place(cover, Math.max(vw / W, vh / H), vw, vh);   /* background, light streaks, wipe */
+        scale = clamp(stage.s * (window.devicePixelRatio || 1), .5, maxScale);
+        px = scale / stage.s;
+        var cw = Math.round(vw * px), ch = Math.round(vh * px);
+        if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+        g.imageSmoothingQuality = "high";
+      }
+      window.addEventListener("resize", fit);
+
+      /* ---------- clock: loops forever, pauses (no jump) when the tab is hidden ---------- */
+      var t = 0, last = 0;
+      function tick(now) {
+        var dt = last ? now - last : 0; t += Math.min(.1, dt / 1000); last = now;
+        /* weak phone: after 1.5 s of slow frames, step 2x down to 1.5x once */
+        if (maxScale === 2 && scale > 1.5 && dt && dt < 200) { seen++; if (dt > 26) slow++; if (seen >= 60) { if (slow > 40) { maxScale = 1.5; fit() } seen = slow = 0 } }
+        if (t >= LOOP_SECONDS) t %= LOOP_SECONDS;
+        draw(t * FPS + 1); requestAnimationFrame(tick);
+      }
+      var keys = Object.keys(A), left = keys.length;
+      keys.forEach(function (k) {
+        var i = new Image();
+        i.onload = function () {
+          (i.decode ? i.decode().catch(function () { }) : Promise.resolve()).then(function () {
+            /* keep a decoded copy so the first use never stutters */
+            var c = mk(i.naturalWidth, i.naturalHeight); c.getContext("2d").drawImage(i, 0, 0); img[k] = c; if (!--left) start();
+          })
+        };
+        i.onerror = function () { console.error("Missing image: " + i.src) };
+        i.src = IMAGE_PATH + A[k][0] + ".webp";
+      });
+      function start() {
+        buildSprites(); tmp = mk(1184, 880); fit();
+        if (/[?&]frame=/.test(location.search)) { window.__draw = draw; draw(+/[?&]frame=([\d.]+)/.exec(location.search)[1]); return; }
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+
+</html>

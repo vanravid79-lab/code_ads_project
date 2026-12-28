@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="ad.size" content="width=640,height=1280">
+  <title>ABC Stout</title>
+  <link rel="icon" href="data:,">
+  <style>
+    @font-face {
+      font-family: AdKhmer;
+      src: url("assets/font-khmer.woff2") format("woff2");
+      font-weight: 700;
+    }
+
+    @font-face {
+      font-family: AdLatin;
+      src: url("assets/font-latin.woff2") format("woff2");
+      font-weight: 700;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0603;
+    }
+
+    #ad {
+      position: fixed;
+      inset: 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #c {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    #sound {
+      position: absolute;
+      top: calc(12px + env(safe-area-inset-top));
+      right: 12px;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #e1b45a;
+      border-radius: 50%;
+      background: rgba(15, 8, 3, .6);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="ad">
+    <canvas id="c" aria-label="ABC Stout"></canvas>
+    <button id="sound" type="button" aria-label="Sound on or off">🔇</button>
+  </div>
+  <script>
+    /* ================== SETTINGS: you can change these ================== */
+    var CLICK_URL = "";        // page that opens from the button, e.g. "https://www.facebook.com/yourpage"
+    var SPEED = 1;             // 1 = same speed as the 8 second video, 1.2 = faster, 0.8 = slower
+    var WAIT_FOR_TAP = true;   // true = stops until the visitor taps the balloons; false = plays like a video
+    var TEXT = {
+      hint: "ចុចប៉េងប៉ោង ដើម្បីបើក",       /* tap the balloons to open */
+      wait: "សូមចុចប៉េងប៉ោងដើម្បីបន្ត!",    /* please tap the balloons to continue */
+      left: "ចុចប៉េងប៉ោងខាងឆ្វេង",          /* tap the left balloons */
+      right: "ចុចប៉េងប៉ោងខាងស្តាំ",         /* tap the right balloons */
+      missed: "ចុចខុសកន្លែងហើយ!",           /* you tapped the wrong place */
+      done: "ល្អណាស់!",                    /* great */
+      smooth: "SMOOTH STOUT",
+      extra: "EXTRA STOUT",
+      slogan: "BE EXCEPTIONAL",
+      button: "ចុចទីនេះ",
+      responsible: "ផឹកដោយការទទួលខុសត្រូវ"
+    };
+    /* ==================================================================== */
+    (function () {
+      "use strict";
+      var W = 640, H = 1280, DURATION = 12, HOLD_END = 3, ASSETS = "assets/";
+      var canvas = document.getElementById("c"), g = canvas.getContext("2d");
+      var soundButton = document.getElementById("sound");
+      var audio = new Audio(ASSETS + "sound.mp3");
+      var img = {};
+      var NAMES = ["background", "logo", "headline-1", "headline-2", "lion", "bottle-smooth", "bottle-extra", "balloons-left", "balloons-right", "mini-left", "mini-right"];
+      /* balloon groups: position of each picture on the 640x1280 design */
+      var BUNCH = [
+        { balloons: ["balloons-left", 24, 487], mini: ["mini-left", 73, 700], cx: 94.5, bottom: 840, miniX: 91, miniY: 770, miniH: 140, endX: -12, popTime: 3.0, help: "left" },
+        { balloons: ["balloons-right", 458, 386], mini: ["mini-right", 508, 596], cx: 528.5, bottom: 744, miniX: 527, miniY: 670, miniH: 148, endX: 36, popTime: 5.6, help: "right" }
+      ];
+      var BOTTLE = [{ name: "bottle-smooth", x: 291, y: 845 }, { name: "bottle-extra", x: 420, y: 841 }];
+
+      /* ---------- timing ---------- */
+      function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+      function p(t, start, len) { return clamp((t - start) / len, 0, 1); }
+      function smooth(x) { x = clamp(x, 0, 1); return x * x * x * (x * (6 * x - 15) + 10); }
+      function soft(x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 4); }
+      function spring(x) { return x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(8.5 * x); }
+      function pulse(t, a) { return Math.sin(Math.PI * p(t, a, .3)); }
+      function mix(a, b, k) { return a + (b - a) * k; }
+      /* speed: [video second, animation second], the same as the 8 second MP4 */
+      var KEYS = [[0, 0], [1.7, 3], [3.5, 5.6], [5.3, 8.4], [8, 12]];
+      function rate(time) {                        /* how fast the animation runs, changing gently */
+        var r = (KEYS[1][1] - KEYS[0][1]) / (KEYS[1][0] - KEYS[0][0]);
+        for (var i = 1; i < KEYS.length - 1; i++) {
+          var next = (KEYS[i + 1][1] - KEYS[i][1]) / (KEYS[i + 1][0] - KEYS[i][0]);
+          r += (next - r) * smooth((time - KEYS[i][1] + .6) / 1.2);
+        }
+        return r;
+      }
+      function videoTime(time) {                   /* matching position in the sound file */
+        for (var i = 1; i < KEYS.length; i++) if (time <= KEYS[i][1])
+          return KEYS[i - 1][0] + (time - KEYS[i - 1][1]) * (KEYS[i][0] - KEYS[i - 1][0]) / (KEYS[i][1] - KEYS[i - 1][1]);
+        return KEYS[KEYS.length - 1][0];
+      }
+      function random(seed) { return function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
+
+      /* ---------- state ---------- */
+      var t = 0, last = 0, popped = 0, note = null, taps = [];
+      function waiting() { return WAIT_FOR_TAP && popped < 2 && t >= BUNCH[popped].popTime - .02; }
+      function say(key) { note = { key: key, time: performance.now() }; if (navigator.vibrate) navigator.vibrate(50); }
+
+      /* ---------- drawing helpers ---------- */
+      function make(w, h) { var c = document.createElement("canvas"); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; }
+      function put(source, x, y, alpha, scale) {
+        if (alpha === undefined) alpha = 1;
+        if (scale === undefined) scale = 1;
+        if (alpha <= 0.004 || scale <= .01) return;
+        g.save(); g.globalAlpha = Math.min(1, alpha);
+        g.drawImage(source, x + source.width * (1 - scale) / 2, y + source.height * (1 - scale) / 2, source.width * scale, source.height * scale);
+        g.restore();
+      }
+      function glow(x, y, rx, ry, color, alpha) {
+        if (alpha <= 0) return;
+        g.save(); g.translate(x, y); g.scale(rx, ry);
+        var gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        gr.addColorStop(0, "rgba(" + color + "," + alpha + ")");
+        gr.addColorStop(.5, "rgba(" + color + "," + alpha * .28 + ")");
+        gr.addColorStop(1, "rgba(" + color + ",0)");
+        g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore();
+      }
+      function rings(x, y, q, radius) {
+        if (q <= 0 || q >= 1) return;
+        var r = radius * (1 - Math.pow(1 - q, 3));
+        [[1, 1], [.65, .6]].forEach(function (k) {
+          g.strokeStyle = "rgba(255,225,150," + (1 - q) * k[1] + ")"; g.lineWidth = 5 * (1 - q) + 1;
+          g.beginPath(); g.arc(x, y, r * k[0], 0, 6.2832); g.stroke();
+        });
+      }
+      function burst(x, y, q, count, radius, seed) {
+        if (q <= 0 || q >= 1) return;
+        var r = random(seed * 997 + 13), e = 1 - Math.pow(1 - q, 3);
+        for (var i = 0; i < count; i++) {
+          var a = r() * 6.283, v = (.3 + r() * .7) * radius, s = 4 + r() * 8;
+          glow(x + Math.cos(a) * v * e, y + Math.sin(a) * v * e + 220 * q * q, s, s, "255,220,140", 1 - q * q);
+        }
+      }
+      function shards(x, y, q, seed) {             /* gold pieces of the popped balloons */
+        if (q <= 0 || q >= 1) return;
+        var r = random(seed * 101 + 7), e = 1 - Math.pow(1 - q, 4);
+        for (var i = 0; i < 40; i++) {
+          var a = r() * 6.283, v = 70 + r() * 190, s = 8 + r() * 16, spin = (r() - .5) * 18, light = 190 + r() * 45, blue = 70 + r() * 70;
+          g.save(); g.globalAlpha = 1 - q * q;
+          g.translate(x + Math.cos(a) * v * e, y + Math.sin(a) * v * e + 330 * q * q);
+          g.rotate(a + spin * q); g.scale(1, Math.cos(spin * q * 1.3));
+          g.fillStyle = "rgb(255," + Math.round(light) + "," + Math.round(blue) + ")";
+          g.fillRect(-s / 2, -s * .28, s, s * .56); g.restore();
+        }
+      }
+      var DUST = (function () { var r = random(12345), a = []; for (var i = 0; i < 45; i++) a.push([r() * W, r() * H, 18 + r() * 37, 2 + r() * 3, r() * 6.3]); return a; })();
+
+      var shineCache = new Map();
+      function shine(source, q) {                  /* light band moving across a picture */
+        if (q <= 0 || q >= 1) return source;
+        var w = source.width, h = source.height, out = shineCache.get(source);
+        if (!out) { out = make(w, h); shineCache.set(source, out); }
+        var x = out.getContext("2d");
+        x.globalCompositeOperation = "copy"; x.drawImage(source, 0, 0);
+        x.globalCompositeOperation = "source-atop";
+        var c = -150 + (w + 300) * q, gr = x.createLinearGradient(c - 50, h / 2 - 22, c + 50, h / 2 + 22);
+        gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, "rgba(255,255,255,.75)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        x.fillStyle = gr; x.fillRect(0, 0, w, h);
+        return out;
+      }
+      var reflections = [];
+      function makeReflection(source) {
+        var c = make(source.width, 110), x = c.getContext("2d");
+        x.translate(0, source.height); x.scale(1, -1); x.drawImage(source, 0, 0);
+        x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "destination-in";
+        var gr = x.createLinearGradient(0, 0, 0, 110);
+        gr.addColorStop(0, "rgba(0,0,0,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+        x.fillStyle = gr; x.fillRect(0, 0, c.width, 110);
+        return c;
+      }
+
+      /* ---------- text ---------- */
+      function font(size) { return "700 " + size + "px AdKhmer, AdLatin, sans-serif"; }
+      function text(str, x, y, size, color, alpha, max) {
+        if (alpha <= 0) return;
+        g.save(); g.globalAlpha = Math.min(1, alpha);
+        g.font = font(size); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = color;
+        g.fillText(str, x, y, max || 600); g.restore();
+      }
+      function box(w, h, r) {
+        g.beginPath(); g.moveTo(-w / 2 + r, -h / 2);
+        g.arcTo(w / 2, -h / 2, w / 2, h / 2, r); g.arcTo(w / 2, h / 2, -w / 2, h / 2, r);
+        g.arcTo(-w / 2, h / 2, -w / 2, -h / 2, r); g.arcTo(-w / 2, -h / 2, w / 2, -h / 2, r); g.closePath();
+      }
+      function pill(str, cx, cy, w, h, size, gold, alpha, scale) {
+        if (alpha <= 0) return;
+        g.save(); g.globalAlpha = Math.min(1, alpha); g.translate(cx, cy); g.scale(scale || 1, scale || 1);
+        box(w, h, h / 2);
+        if (gold) {
+          var gr = g.createLinearGradient(0, -h / 2, 0, h / 2);
+          gr.addColorStop(0, "#ffe6a0"); gr.addColorStop(1, "#be8732"); g.fillStyle = gr; g.fill();
+        } else { g.fillStyle = "rgba(15,8,3,.78)"; g.fill(); g.strokeStyle = "#e1b45a"; g.lineWidth = 2; g.stroke(); }
+        g.font = font(size); g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillStyle = gold ? "#231405" : "#ffe096"; g.fillText(str, 0, 1, w - 30); g.restore();
+      }
+
+      /* ---------- screen: the design stays whole, the background fills the screen ---------- */
+      var stage = { s: 1, x: 0, y: 0 }, cover = { s: 1, x: 0, y: 0 }, px = 1;
+      function fit() {
+        var vw = canvas.clientWidth || W, vh = canvas.clientHeight || H;
+        function place(v, s) { v.s = s; v.x = (vw - W * s) / 2; v.y = (vh - H * s) / 2; }
+        place(stage, Math.min(vw / W, vh / H)); place(cover, Math.max(vw / W, vh / H));
+        px = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(vw * px); canvas.height = Math.round(vh * px);
+      }
+      function use(v) { g.setTransform(px * v.s, 0, 0, px * v.s, px * v.x, px * v.y); }
+
+      /* ---------- scene ---------- */
+      function background() {
+        var z = 1.18 - .14 * soft(p(t, 0, 2.6)) + .03 * p(t, 3, 9), cw = W / z, ch = H / z;
+        g.drawImage(img.background, (W - cw) / 2, (H - ch) * .45, cw, ch, 0, 0, W, H);
+        DUST.forEach(function (d) {
+          glow(d[0] + 18 * Math.sin(.8 * t + d[4]), ((d[1] - d[2] * t * 1.3) % H + H) % H, d[3] * 2.4, d[3] * 2.4, "255,220,140", .3 + .3 * Math.sin(2 * t + d[4]));
+        });
+      }
+      function headline() {                        /* "Gold Shine" text; the lion head only fades in */
+        var a = .45;
+        glow(285, 270, 370, 190, "40,16,0", .78 * p(t, a, .6));
+        glow(285, 270, 280, 135, "40,16,0", .5 * p(t, a, .6));
+        [["headline-1", 109, 174], ["headline-2", 110, 268]].forEach(function (line, n) {
+          var source = img[line[0]], s = a + .35 * n, q = p(t, s, .9);
+          if (q <= 0) return;
+          var scale = .82 + .18 * spring(q) + .008 * Math.sin(2.4 * t + n);
+          put(shine(source, t > s + .7 ? ((t - s - .7) % 2.6) / .9 : 0), line[1], line[2] + 45 * (1 - soft(q)), p(t, s, .3), scale);
+        });
+        [[150, 188, 0], [392, 214, .7], [135, 300, 1.4], [330, 285, 2.1], [528, 372, .35], [262, 368, 1.75]].forEach(function (d) {
+          var start = a + .9 + d[2]; if (t <= start) return;
+          var q = ((t - start) % 2.8) / .7; if (q >= 1) return;
+          var k = Math.sin(Math.PI * q), size = 30 * k;
+          glow(d[0], d[1], size, size * .14, "255,250,225", k); glow(d[0], d[1], size * .14, size, "255,250,225", k);
+        });
+        put(img.lion, 434, 145, p(t, a + .6, .6));
+      }
+      /* one balloon group; part: "all" or "mini" */
+      function bunch(i, dx, dy, alpha, scale, balloonsOn, miniOn, sway) {
+        var b = BUNCH[i];
+        if (alpha <= 0.004) return;
+        g.save();
+        g.translate(b.cx + dx, b.bottom + dy + sway * 8 * Math.sin(1.55 * t + i * 1.7));
+        g.rotate(-sway * 2.6 * Math.sin(1.25 * t + i * 2.3) * Math.PI / 180);
+        g.globalAlpha = alpha;
+        if (miniOn) g.drawImage(img[b.mini[0]], b.mini[1] - b.cx, b.mini[2] - b.bottom);
+        if (balloonsOn) {
+          var source = img[b.balloons[0]], cx = b.balloons[1] - b.cx + source.width / 2, cy = b.balloons[2] - b.bottom + source.height / 2;
+          g.drawImage(source, cx - source.width * scale / 2, cy - source.height * scale / 2, source.width * scale, source.height * scale);
+        }
+        g.restore();
+      }
+      function bottle(i, cx, cy, h, alpha) {
+        var source = img[BOTTLE[i].name], w = source.width * h / source.height, base = cy + h / 2;
+        var picture = shine(shine(source, p(t, 7.5 + .3 * i, 1.2)), p(t, 9.9 + .3 * i, 1.2));
+        var near = p(h, 300, 190);
+        if (near > 0) {
+          glow(cx, base - 2, 110, 20, "0,0,0", .85 * alpha * near);
+          g.globalAlpha = alpha * near * .85; g.drawImage(reflections[i], cx - w / 2, base - 6, w, 110 * h / source.height);
+        }
+        g.globalAlpha = alpha; g.drawImage(picture, cx - w / 2, cy - h / 2, w, h); g.globalAlpha = 1;
+      }
+      /* the small bottle flies to the table and grows */
+      function morph(i, start) {
+        var b = BUNCH[i], to = BOTTLE[i], dur = 1.5, q = smooth(p(t, start, dur));
+        var cx = mix(b.miniX, to.x, q), cy = mix(b.miniY, to.y, q) - 120 * Math.sin(Math.PI * q);
+        var h = mix(b.miniH, 496, q) * (1 + .022 * Math.sin(Math.PI * p(t, start + dur - .15, .7)));
+        bottle(i, cx, cy, h, p(t, start, .2));
+        rings(to.x, 1085, p(t, start + dur - .15, 1), 170);
+        burst(to.x, 1080, p(t, start + dur - .15, 1.2), 18, 140, i + 3);
+      }
+      function balloonsAndBottles() {
+        BUNCH.forEach(function (b, i) {
+          var rise = (1 - soft(p(t, .8 + .3 * i, 2))) * 760;
+          var tp = b.popTime, has = !WAIT_FOR_TAP || popped > i;
+          var gone = has ? p(t, tp, .3) : 0;
+          if (has && t >= tp) { glow(b.miniX, b.miniY - 180, 230, 230, "255,200,100", .5 * Math.sin(Math.PI * p(t, tp, .7))); morph(i, tp); }
+          if (gone < 1) {
+            var flying = has && t >= tp;
+            var beat = waiting() && popped === i ? .04 * Math.sin(performance.now() / 160) : 0;
+            if (flying) bunch(i, 0, rise, 1 - smooth(gone), 1 + .14 * soft(gone), true, false, 1);
+            else bunch(i, 0, rise, 1, 1 + beat, true, true, 1);
+          }
+          if (has && t >= tp) { shards(b.miniX, b.miniY - 170, p(t, tp, 1.7), i + 11); rings(b.miniX, b.miniY - 170, p(t, tp, .9), 170); }
+        });
+        BUNCH.forEach(function (b, i) {            /* balloons float back for the last screen */
+          var q = p(t, 8.3 + .3 * i, 2.2);
+          if (q > 0) bunch(i, b.endX, (1 - soft(q)) * 900, smooth(q * 4), 1, true, true, 1);
+        });
+      }
+      function label(str, start, end) {
+        var k = soft(p(t, start, .8));
+        pill(str, 320, 1172 + 22 * (1 - k), 330, 68, 30, true, smooth(p(t, start, .5)) * (1 - smooth(p(t, end, .45))), .94 + .06 * k);
+      }
+      function hand(x, y, down, alpha) {
+        if (alpha <= 0) return;
+        var r = 30 - 8 * down;
+        g.save(); g.globalAlpha = alpha;
+        g.fillStyle = "rgba(255,255,255,.43)"; g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 4;
+        g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.stroke();
+        g.fillStyle = "rgba(255,255,255,.92)"; g.beginPath(); g.arc(x, y, r * .45, 0, 6.2832); g.fill();
+        g.restore();
+      }
+      function alertBox() {
+        var now = performance.now();
+        if (!waiting()) {
+          if (note && note.key === "done" && now - note.time < 900)
+            pill(TEXT.done, 320, 1175, 220, 70, 32, true, 1 - p(now - note.time, 600, 300), spring(p(now - note.time, 0, 600)));
+          return;
+        }
+        var b = BUNCH[popped], wrong = note && note.key === "missed" && now - note.time < 1400;
+        var shake = wrong ? Math.sin((now - note.time) / 30) * 12 * Math.max(0, 1 - (now - note.time) / 450) : 0;
+        g.save(); g.translate(320 + shake, 1175);
+        var s = 1 + .02 * Math.sin(now / 180); g.scale(s, s);
+        box(520, 126, 24);
+        g.fillStyle = "rgba(20,9,3,.93)"; g.fill(); g.lineWidth = 3; g.strokeStyle = wrong ? "#ff6b4a" : "#e1b45a"; g.stroke();
+        g.fillStyle = wrong ? "#ff6b4a" : "#ffd782"; g.beginPath(); g.arc(-214, 0, 27, 0, 6.2832); g.fill();
+        text("!", -214, 2, 36, "#231405", 1);
+        text(wrong ? TEXT.missed : TEXT.wait, 30, -22, 29, "#ffffff", 1, 420);
+        text(TEXT[b.help], 30, 25, 23, "#ffe096", 1, 420);
+        g.restore();
+        var beat = (now / 900) % 1;
+        rings(b.miniX, b.miniY - 180, beat, 110);
+        hand(b.miniX + 6, b.miniY - 170, Math.sin(Math.PI * clamp(beat / .35, 0, 1)), 1);
+      }
+      function ending() {
+        var q = p(t, 8.7, .8);
+        text(TEXT.slogan, 320, 474 + 22 * (1 - soft(q)), 34, "#ffde96", q);
+        var line = 150 * soft(p(t, 9.1, .8));
+        if (line > 1) { g.fillStyle = "#ebbe64"; g.fillRect(320 - line, 505, line * 2, 3); }
+        q = p(t, 9.1, 1);
+        if (q > 0) {
+          if (t > 10) { var r = (t * .8) % 1; glow(320, 1162, 190 + 40 * r, 60 + 20 * r, "255,200,100", .45 * (1 - r)); }
+          pill(TEXT.button, 320, 1162, 340, 84, 36, true, p(t, 9.1, .2), Math.max(.05, spring(q) * (1 + .03 * Math.sin(5.5 * t) * p(t, 10, .4))));
+        }
+        text(TEXT.responsible, 320, 1254, 19, "#ebe1d2", p(t, 9.6, .6));
+      }
+
+      function draw() {
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height);
+        use(cover); background();
+        use(stage); headline(); balloonsAndBottles();
+        put(img.logo, 4, 13 - 130 * (1 - spring(p(t, .15, 1))), p(t, .15, .25));
+        if (popped === 0 || !WAIT_FOR_TAP)
+          pill(TEXT.hint, 320, 973 + 20 * (1 - soft(p(t, 1.8, .6))), 400, 66, 28, false, p(t, 1.8, .35) * (1 - p(t, 5.6, .25)) * 1);
+        if (!waiting()) { label(TEXT.smooth, 4.1, 6.1); label(TEXT.extra, 6.7, 8.5); }
+        ending();
+        alertBox();
+        var now = performance.now();
+        taps = taps.filter(function (a) { return now - a[2] < 700; });
+        taps.forEach(function (a) { rings(a[0], a[1], (now - a[2]) / 700, 130); burst(a[0], a[1], (now - a[2]) / 700, 14, 110, 5); });
+        if (t < .4) { use(cover); g.fillStyle = "rgba(0,0,0," + (1 - t / .4) + ")"; g.fillRect(0, 0, W, H); }
+      }
+
+      /* ---------- clock and sound ---------- */
+      var soundOn = false;
+      function syncSound() {
+        if (!soundOn || waiting()) { audio.pause(); return; }
+        if (t < DURATION) { audio.currentTime = videoTime(t); audio.playbackRate = SPEED; audio.play().catch(function () { }); }
+      }
+      function tick(now) {
+        var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+        if (!waiting()) {
+          t += dt * rate(t) * SPEED;
+          if (waiting()) { t = BUNCH[popped].popTime - .02; audio.pause(); }
+        }
+        if (t >= DURATION + HOLD_END) { t = 0; popped = 0; note = null; syncSound(); }
+        draw();
+        requestAnimationFrame(tick);
+      }
+      soundButton.addEventListener("click", function () { soundOn = !soundOn; soundButton.textContent = soundOn ? "🔊" : "🔇"; syncSound(); });
+      document.addEventListener("visibilitychange", function () { last = 0; if (document.hidden) audio.pause(); else syncSound(); });
+
+      canvas.addEventListener("pointerdown", function (e) {
+        var r = canvas.getBoundingClientRect();
+        var x = (e.clientX - r.left - stage.x) / stage.s, y = (e.clientY - r.top - stage.y) / stage.s;
+        taps.push([x, y, performance.now()]);
+        if (waiting()) {
+          var b = BUNCH[popped];
+          if (Math.abs(x - b.cx) < 105 && y > b.balloons[2] - 30 && y < b.bottom + 30) {    /* balloons tapped */
+            t = b.popTime; popped++; say("done"); syncSound();
+          } else say("missed");
+        }
+      });
+      canvas.addEventListener("click", function (e) {      /* open the page on "click" so pop-up blockers allow it */
+        var r = canvas.getBoundingClientRect();
+        var x = (e.clientX - r.left - stage.x) / stage.s, y = (e.clientY - r.top - stage.y) / stage.s;
+        if (t > 9.3 && Math.abs(x - 320) < 180 && Math.abs(y - 1162) < 55 && /^https?:\/\//i.test(CLICK_URL)) window.open(CLICK_URL, "_blank", "noopener");
+      });
+
+      /* ---------- start ---------- */
+      window.addEventListener("resize", fit);
+      var loads = NAMES.map(function (name) {
+        return new Promise(function (done, fail) {
+          var i = new Image();
+          i.onload = function () { img[name] = i; done(); };
+          i.onerror = function () { fail(new Error("Missing file: " + i.src)); };
+          i.src = ASSETS + name + ".webp";
+        });
+      });
+      var fonts = document.fonts ? Promise.all([document.fonts.load(font(30), TEXT.button), document.fonts.load(font(30), TEXT.slogan)]).catch(function () { }) : Promise.resolve();
+      Promise.all(loads.concat(fonts)).then(function () {
+        BOTTLE.forEach(function (b, i) { reflections[i] = makeReflection(img[b.name]); });
+        fit(); requestAnimationFrame(tick);
+      }).catch(function (error) { console.error(error); });
+    })();
+  </script>
+</body>
+
+</html>
