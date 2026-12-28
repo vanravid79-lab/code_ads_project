@@ -76,7 +76,6 @@
       left: "ចុចប៉េងប៉ោងខាងឆ្វេង",          /* tap the left balloons */
       right: "ចុចប៉េងប៉ោងខាងស្តាំ",         /* tap the right balloons */
       missed: "ចុចខុសកន្លែងហើយ!",           /* you tapped the wrong place */
-      done: "ល្អណាស់!",                    /* great */
       smooth: "SMOOTH STOUT",
       extra: "EXTRA STOUT",
       slogan: "BE EXCEPTIONAL",
@@ -332,11 +331,7 @@
       }
       function alertBox() {
         var now = performance.now();
-        if (!waiting()) {
-          if (note && note.key === "done" && now - note.time < 900)
-            pill(TEXT.done, 320, 1175, 220, 70, 32, true, 1 - p(now - note.time, 600, 300), spring(p(now - note.time, 0, 600)));
-          return;
-        }
+        if (!waiting()) return;
         var b = BUNCH[popped], wrong = note && note.key === "missed" && now - note.time < 1400;
         var shake = wrong ? Math.sin((now - note.time) / 30) * 12 * Math.max(0, 1 - (now - note.time) / 450) : 0;
         g.save(); g.translate(320 + shake, 1175);
@@ -407,7 +402,7 @@
         if (waiting()) {
           var b = BUNCH[popped];
           if (Math.abs(x - b.cx) < 105 && y > b.balloons[2] - 30 && y < b.bottom + 30) {    /* balloons tapped */
-            t = b.popTime; popped++; say("done"); syncSound();
+            t = b.popTime; popped++; note = null; syncSound();
           } else say("missed");
         }
       });
