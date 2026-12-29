@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="ad.size" content="width=640,height=1280">
-  <title>ABC Stout</title>
+  <title>សារព័ត៌មាន Khmer Daily</title>
   <link rel="icon" href="data:,">
   <style>
     @font-face {
@@ -20,28 +20,130 @@
       font-weight: 700;
     }
 
+    /* ---------- article page ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     html,
     body {
-      margin: 0;
-      height: 100%;
-      overflow: hidden;
-      background: #0b0603;
+      overflow-x: clip;
     }
 
-    #ad {
+    body {
+      background: #fff;
+      color: #1f2430;
+      font-family: "Noto Sans Khmer", "Kantumruy Pro", "Khmer OS", "Khmer Sangam MN", system-ui, sans-serif;
+      line-height: 1.9;
+    }
+
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 14px 16px;
+      background: #0a3f9e;
+      color: #fff;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 22px;
+    }
+
+    .post {
+      padding: 16px;
+    }
+
+    .date-meta {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    .post h2 {
+      font-size: 21px;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    .post p {
+      font-size: 16px;
+      margin-bottom: 18px;
+    }
+
+    .sknteam_image {
+      margin-bottom: 18px;
+    }
+
+    .sknteam_image img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    footer {
+      padding: 18px 16px;
+      background: #f1f3f7;
+      color: #6b7280;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* ---------- mobile underlay ---------- */
+    /* the slot is a window in the article: clip-path trims the fixed ad to it */
+    .underlay-slot {
+      position: relative;
+      /* 2 screens tall: the ad fills the whole screen for one full screen of scrolling */
+      height: 200vh;
+      height: 200lvh;
+      /* lvh = screen with the browser bars hidden */
+      width: 100vw;
+      /* edge to edge, outside the article column */
+      margin: 0 0 18px calc(50% - 50vw);
+      clip-path: inset(0);
+    }
+
+    /* GPU-promoted fixed layer with stable lvh height to stop mobile bar resize jank */
+    .underlay-fixed-content {
       position: fixed;
-      inset: 0;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100lvh;
+      background: #0a3f9e;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      backface-visibility: hidden;
     }
 
-    #c {
+    .underlay-banner,
+    .underlay-banner-reveal {
+      width: 100%;
+      height: 100%;
+    }
+
+    .underlay-banner-reveal canvas,
+    .underlay-banner-reveal img {
       display: block;
       width: 100%;
       height: 100%;
+      object-fit: contain;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .underlay-banner-reveal {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     #sound {
@@ -61,10 +163,64 @@
 </head>
 
 <body>
-  <div id="ad">
-    <canvas id="c" aria-label="ABC Stout"></canvas>
-    <button id="sound" type="button" aria-label="Sound on or off">🔇</button>
+  <div class="page">
+    <header>
+      <h1>សារព័ត៌មាន Khmer Daily</h1>
+    </header>
+
+    <div class="post">
+      <div class="date-meta">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
+
+      <h2>ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី</h2>
+
+      <div class="sknteam_image">
+        <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image" decoding="async" />
+      </div>
+
+      <p>
+        <strong>ខេត្តសៀមរាប៖</strong> អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍
+        "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។ ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប
+        ល្បែងប្រជាប្រិយ និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ និងអន្តរជាតិ។
+      </p>
+
+      <div class="underlay-slot">
+        <div class="underlay-fixed-content">
+          <div class="underlay-banner">
+            <div class="underlay-banner-reveal">
+              <canvas id="stage" width="640" height="1280" role="img" aria-label="ABC Stout"></canvas>
+              <button id="sound" type="button" aria-label="Sound on or off">🔇</button>
+              <noscript><img src="assets/fallback.jpg" alt="ABC Stout"></noscript>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ
+        និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។ នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព
+        និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។
+      </p>
+
+      <p>
+        ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
+        និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+        កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។
+      </p>
+
+      <p>
+        គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+        ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+        និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។
+      </p>
+
+      <div class="sknteam_image">
+        <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Footer Logo" decoding="async" />
+      </div>
+    </div>
+
+    <footer>រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News</footer>
   </div>
+
   <script>
     /* ================== SETTINGS: you can change these ================== */
     var CLICK_URL = "";        // page that opens from the button, e.g. "https://www.facebook.com/yourpage"
@@ -86,7 +242,7 @@
     (function () {
       "use strict";
       var W = 640, H = 1280, DURATION = 12, HOLD_END = 3, ASSETS = "assets/";
-      var canvas = document.getElementById("c"), g = canvas.getContext("2d");
+      var canvas = document.getElementById("stage"), g = canvas.getContext("2d");
       var soundButton = document.getElementById("sound");
       var audio = new Audio(ASSETS + "sound.mp3");
       var img = {};
@@ -125,6 +281,7 @@
 
       /* ---------- state ---------- */
       var t = 0, last = 0, popped = 0, note = null, taps = [];
+      var onScreen = false, playing = false;   /* set by scrolling */
       function waiting() { return WAIT_FOR_TAP && popped < 2 && t >= BUNCH[popped].popTime - .02; }
       function say(key) { note = { key: key, time: performance.now() }; if (navigator.vibrate) navigator.vibrate(50); }
 
@@ -230,8 +387,9 @@
       var stage = { s: 1, x: 0, y: 0 }, cover = { s: 1, x: 0, y: 0 }, px = 1;
       function fit() {
         var vw = canvas.clientWidth || W, vh = canvas.clientHeight || H;
-        function place(v, s) { v.s = s; v.x = (vw - W * s) / 2; v.y = (vh - H * s) / 2; }
-        place(stage, Math.min(vw / W, vh / H)); place(cover, Math.max(vw / W, vh / H));
+        var safe = Math.min(vh, document.documentElement.clientHeight || vh);   /* height with browser bars showing */
+        function place(v, s, h) { v.s = s; v.x = (vw - W * s) / 2; v.y = (h - H * s) / 2; }
+        place(stage, Math.min(vw / W, safe / H), safe); place(cover, Math.max(vw / W, vh / H), vh);
         px = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(vw * px); canvas.height = Math.round(vh * px);
       }
@@ -379,12 +537,13 @@
       /* ---------- clock and sound ---------- */
       var soundOn = false;
       function syncSound() {
-        if (!soundOn || waiting()) { audio.pause(); return; }
+        if (!soundOn || !playing || document.hidden || waiting()) { audio.pause(); return; }
         if (t < DURATION) { audio.currentTime = videoTime(t); audio.playbackRate = SPEED; audio.play().catch(function () { }); }
       }
       function tick(now) {
         var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
-        if (!waiting()) {
+        if (!onScreen) { requestAnimationFrame(tick); return; }
+        if (playing && !waiting()) {
           t += dt * rate(t) * SPEED;
           if (waiting()) { t = BUNCH[popped].popTime - .02; audio.pause(); }
         }
@@ -395,7 +554,8 @@
       soundButton.addEventListener("click", function () { soundOn = !soundOn; soundButton.textContent = soundOn ? "🔊" : "🔇"; syncSound(); });
       document.addEventListener("visibilitychange", function () { last = 0; if (document.hidden) audio.pause(); else syncSound(); });
 
-      canvas.addEventListener("pointerdown", function (e) {
+      /* "click" does not fire when the visitor is only scrolling; it also lets the link open */
+      canvas.addEventListener("click", function (e) {
         var r = canvas.getBoundingClientRect();
         var x = (e.clientX - r.left - stage.x) / stage.s, y = (e.clientY - r.top - stage.y) / stage.s;
         taps.push([x, y, performance.now()]);
@@ -404,13 +564,22 @@
           if (Math.abs(x - b.cx) < 105 && y > b.balloons[2] - 30 && y < b.bottom + 30) {    /* balloons tapped */
             t = b.popTime; popped++; note = null; syncSound();
           } else say("missed");
+          return;
         }
-      });
-      canvas.addEventListener("click", function (e) {      /* open the page on "click" so pop-up blockers allow it */
-        var r = canvas.getBoundingClientRect();
-        var x = (e.clientX - r.left - stage.x) / stage.s, y = (e.clientY - r.top - stage.y) / stage.s;
         if (t > 9.3 && Math.abs(x - 320) < 180 && Math.abs(y - 1162) < 55 && /^https?:\/\//i.test(CLICK_URL)) window.open(CLICK_URL, "_blank", "noopener");
       });
+
+      function watch() {
+        var slot = document.querySelector(".underlay-slot");
+        if (!window.IntersectionObserver) { onScreen = playing = true; return; }
+        new IntersectionObserver(function (entries) {
+          var entry = entries[entries.length - 1], was = playing;
+          onScreen = entry.isIntersecting;
+          playing = onScreen && entry.intersectionRatio >= .25;
+          last = 0;
+          if (playing !== was) syncSound();
+        }, { threshold: [0, .25] }).observe(slot);
+      }
 
       /* ---------- start ---------- */
       window.addEventListener("resize", fit);
@@ -422,12 +591,14 @@
           i.src = ASSETS + name + ".webp";
         });
       });
+
       var fonts = document.fonts ? Promise.all([document.fonts.load(font(30), TEXT.button), document.fonts.load(font(30), TEXT.slogan)]).catch(function () { }) : Promise.resolve();
       Promise.all(loads.concat(fonts)).then(function () {
         BOTTLE.forEach(function (b, i) { reflections[i] = makeReflection(img[b.name]); });
-        fit(); requestAnimationFrame(tick);
+        fit(); watch(); requestAnimationFrame(tick);
       }).catch(function (error) { console.error(error); });
     })();
+
   </script>
 </body>
 
