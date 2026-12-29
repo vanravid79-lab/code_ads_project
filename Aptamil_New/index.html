@@ -3,43 +3,192 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="ad.size" content="width=640,height=1280">
-  <title>Aptamil KID</title>
-  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>សារព័ត៌មាន Khmer Daily</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;700&display=swap">
   <style>
-    html,
-    body {
+    * {
       margin: 0;
-      height: 100%;
-      overflow: hidden;
-      background: #0f6fcb linear-gradient(150deg, #083395 0%, #1163bc 50%, #1c93e4 100%)
+      padding: 0;
+      box-sizing: border-box;
     }
 
-    #ad {
+    body {
+      background: #f2f2f2;
+      color: #222;
+      font-family: "Noto Sans Khmer", "Khmer OS", sans-serif;
+      line-height: 1.9;
+    }
+
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #fff;
+    }
+
+    header {
+      padding: 14px 16px;
+      border-bottom: 3px solid #c8102e;
+    }
+
+    header h1 {
+      font-size: 22px;
+      color: #c8102e;
+    }
+
+    .post {
+      padding: 16px;
+    }
+
+    .date-meta {
+      font-size: 13px;
+      color: #777;
+    }
+
+    .post h2 {
+      font-size: 21px;
+      line-height: 1.7;
+      margin: 6px 0 14px;
+    }
+
+    .post p {
+      font-size: 16px;
+      margin-bottom: 18px;
+    }
+
+    .sknteam_image {
+      margin-bottom: 18px;
+    }
+
+    .sknteam_image img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    footer {
+      padding: 18px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+      border-top: 1px solid #ddd;
+    }
+
+    /* ===== underlay: the ad stays still and the article scrolls over it ===== */
+    .underlay-slot {
+      position: relative;
+      height: 200vh;
+      height: 200svh;
+      /* bigger = the full ad stays on screen longer */
+      margin: 0 -16px 18px;
+      /* edge to edge inside the article */
+      clip-path: inset(0);
+      /* shows the fixed ad only inside this slot */
+    }
+
+    .underlay-fixed-content {
       position: fixed;
-      left: 0;
       top: 0;
+      height: 100vh;
+      height: 100lvh;
+      left: 0;
+      right: 0;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .underlay-banner,
+    .underlay-banner-reveal {
+      position: relative;
       width: 100%;
       height: 100%;
+      overflow: hidden;
+    }
+
+    .underlay-banner-reveal {
+      background: #0f6fcb linear-gradient(150deg, #083395 0%, #1163bc 50%, #1c93e4 100%);
+      touch-action: pan-y;
+      /* swiping on the ad still scrolls the page */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ===== ad ===== */
+    #ad {
+      position: absolute;
+      inset: 0;
       cursor: pointer;
       overflow: hidden;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
       user-select: none;
-      -webkit-user-select: none
+      -webkit-user-select: none;
     }
 
     #ad canvas {
       display: block;
       width: 100%;
-      height: 100%
+      height: 100%;
     }
   </style>
 </head>
 
 <body>
-  <div id="ad" role="link" tabindex="0" aria-label="Aptamil KID"><canvas id="c"></canvas></div>
+  <div class="page">
+    <header>
+      <h1>សារព័ត៌មាន Khmer Daily</h1>
+    </header>
+
+    <div class="post">
+      <div class="date-meta">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
+
+      <h2>ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី</h2>
+
+      <div class="sknteam_image">
+        <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image" decoding="async" />
+      </div>
+
+      <p>
+        <strong>ខេត្តសៀមរាប៖</strong> អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍
+        "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។ ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប
+        ល្បែងប្រជាប្រិយ និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ និងអន្តរជាតិ។
+      </p>
+
+      <div class="underlay-slot">
+        <div class="underlay-fixed-content">
+          <div class="underlay-banner">
+            <div class="underlay-banner-reveal">
+              <div id="ad" role="link" tabindex="0" aria-label="Aptamil KID"><canvas id="c"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ
+        និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។ នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព
+        និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។
+      </p>
+
+      <p>
+        ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
+        និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+        កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។
+      </p>
+
+      <p>
+        គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+        ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+        និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។
+      </p>
+
+      <div class="sknteam_image">
+        <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Footer Logo" decoding="async" />
+      </div>
+    </div>
+
+    <footer>រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News</footer>
+  </div>
+
   <script>
     /* ===================== SETTINGS ===================== */
     var CLICK_URL = "";      // landing page, e.g. "https://example.com" (?clickTag=... in the URL overrides it)
@@ -311,7 +460,8 @@
       function place(v, s, vw, vh) { v.s = s; v.x = (vw - W * s) / 2; v.y = (vh - H * s) / 2 }
       function fit() {
         var vw = ad.clientWidth || W, vh = ad.clientHeight || H;
-        place(stage, Math.min(vw / W, vh / H), vw, vh);   /* artwork */
+        var seenH = Math.min(vh, document.documentElement.clientHeight || vh);   /* visible screen, address bar showing */
+        place(stage, Math.min(vw / W, seenH / H), vw, seenH);   /* artwork */
         place(cover, Math.max(vw / W, vh / H), vw, vh);   /* background, light streaks, wipe */
         scale = clamp(stage.s * (window.devicePixelRatio || 1), .5, maxScale);
         px = scale / stage.s;
@@ -319,7 +469,7 @@
         if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
         g.imageSmoothingQuality = "high";
       }
-      window.addEventListener("resize", fit);
+      window.addEventListener("resize", function () { if (!tmp) return; fit(); draw(t * FPS + 1); });
 
       /* ---------- clock: loops forever, pauses (no jump) when the tab is hidden ---------- */
       var t = 0, last = 0;
@@ -328,7 +478,7 @@
         /* weak phone: after 1.5 s of slow frames, step 2x down to 1.5x once */
         if (maxScale === 2 && scale > 1.5 && dt && dt < 200) { seen++; if (dt > 26) slow++; if (seen >= 60) { if (slow > 40) { maxScale = 1.5; fit() } seen = slow = 0 } }
         if (t >= LOOP_SECONDS) t %= LOOP_SECONDS;
-        draw(t * FPS + 1); requestAnimationFrame(tick);
+        draw(t * FPS + 1); rafId = requestAnimationFrame(tick);
       }
       var keys = Object.keys(A), left = keys.length;
       keys.forEach(function (k) {
@@ -345,8 +495,30 @@
       function start() {
         buildSprites(); tmp = mk(1184, 880); fit();
         if (/[?&]frame=/.test(location.search)) { window.__draw = draw; draw(+/[?&]frame=([\d.]+)/.exec(location.search)[1]); return; }
-        requestAnimationFrame(tick);
+        loaded = true; draw(1); update();
       }
+
+      /* start when the ad fills most of the screen; reset only after it has left completely */
+      var rafId = null, loaded = false, onScreen = false, ready = false;
+      var slot = document.querySelector(".underlay-slot");
+      function update() {
+        if (loaded && onScreen && ready && rafId === null) {
+          t = 0; last = 0;
+          rafId = requestAnimationFrame(tick);
+        } else if (loaded && !onScreen && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null; t = 0;
+          draw(1);
+        }
+      }
+      new IntersectionObserver(function (entries) {
+        onScreen = entries[entries.length - 1].isIntersecting;
+        update();
+      }).observe(slot);
+      new IntersectionObserver(function (entries) {
+        ready = entries[entries.length - 1].isIntersecting;
+        update();
+      }, { rootMargin: "0px 0px -60% 0px" }).observe(slot);
     })();
   </script>
 </body>
