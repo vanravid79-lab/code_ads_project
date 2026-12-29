@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>សារព័ត៌មាន Khmer Daily</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;700&display=swap">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f2f2f2;
+      color: #222;
+      font-family: "Noto Sans Khmer", "Khmer OS", sans-serif;
+      line-height: 1.9;
+    }
+
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #fff;
+    }
+
+    header {
+      padding: 14px 16px;
+      border-bottom: 3px solid #c8102e;
+    }
+
+    header h1 {
+      font-size: 22px;
+      color: #c8102e;
+    }
+
+    .post {
+      padding: 16px;
+    }
+
+    .date-meta {
+      font-size: 13px;
+      color: #777;
+    }
+
+    .post h2 {
+      font-size: 21px;
+      line-height: 1.7;
+      margin: 6px 0 14px;
+    }
+
+    .post p {
+      font-size: 16px;
+      margin-bottom: 18px;
+    }
+
+    .sknteam_image {
+      margin-bottom: 18px;
+    }
+
+    .sknteam_image img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    footer {
+      padding: 18px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+      border-top: 1px solid #ddd;
+    }
+
+    /* ===== underlay: the ad stays still and the article scrolls over it ===== */
+    .underlay-slot {
+      position: relative;
+      height: 200vh;
+      height: 200svh;
+      /* bigger = the full ad stays on screen longer */
+      margin: 0 -16px 18px;
+      /* edge to edge inside the article */
+      clip-path: inset(0);
+      /* shows the fixed ad only inside this slot */
+    }
+
+    .underlay-fixed-content {
+      position: fixed;
+      top: 0;
+      height: 100vh;
+      height: 100lvh;
+      left: 0;
+      right: 0;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .underlay-banner,
+    .underlay-banner-reveal {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .underlay-banner-reveal {
+      background: #ec0080;
+      touch-action: pan-y;
+      /* swiping on the ad still scrolls the page */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ===== ad ===== */
+    #stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 640px;
+      height: 1280px;
+    }
+
+    #ad {
+      position: relative;
+      width: 640px;
+      height: 1280px;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    #ad>* {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: block;
+      opacity: 0;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+    }
+
+    #pink,
+    #orange {
+      filter: drop-shadow(0 10px 12px rgba(90, 0, 50, .35));
+    }
+
+    canvas {
+      filter: drop-shadow(0 6px 6px rgba(90, 0, 50, .45));
+    }
+
+    #button {
+      filter: drop-shadow(0 6px 8px rgba(90, 0, 50, .45));
+    }
+
+    #glow {
+      background: radial-gradient(ellipse 420px 400px at 50% 830px, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0));
+    }
+
+    /* effect layers */
+    .fx {
+      filter: none;
+      pointer-events: none;
+    }
+
+    #ad>.fx {
+      opacity: 1;
+    }
+
+    #button img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header>
+      <h1>សារព័ត៌មាន Khmer Daily</h1>
+    </header>
+
+    <div class="post">
+      <div class="date-meta">ថ្ងៃព្រហស្បតិ៍ ទី៩ ខែមេសា ឆ្នាំ២០២៦</div>
+
+      <h2>ត្រៀមរៀបចំព្រឹត្តិការណ៍ "អង្គរសង្ក្រាន្ត" ដ៏ធំសម្បើមនៅខេត្តសៀមរាប ដើម្បីអបអរសាទរបុណ្យចូលឆ្នាំថ្មី</h2>
+
+      <div class="sknteam_image">
+        <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="News Image" decoding="async" />
+      </div>
+
+      <p>
+        <strong>ខេត្តសៀមរាប៖</strong> អាជ្ញាធរខេត្តសៀមរាបបានប្រកាសថា ត្រៀមខ្លួនរួចជាស្រេចក្នុងការរៀបចំព្រឹត្តិការណ៍
+        "អង្គរសង្ក្រាន្ត" ឆ្នាំ២០២៦ ខាងមុខនេះ។ ព្រឹត្តិការណ៍នេះនឹងនាំមកនូវការបង្ហាញវប្បធម៌ខ្មែរដ៏សម្បូរបែប
+        ល្បែងប្រជាប្រិយ និងការប្រគំតន្ត្រីខ្នាតធំដើម្បីទទួលស្វាគមន៍ភ្ញៀវទេសចរជាតិ និងអន្តរជាតិ។
+      </p>
+
+      <div class="underlay-slot">
+        <div class="underlay-fixed-content">
+          <div class="underlay-banner">
+            <div class="underlay-banner-reveal">
+              <div id="stage">
+                <div id="ad">
+                  <div id="glow"></div>
+                  <canvas id="fxBack" class="fx" width="1240" height="1280"></canvas>
+                  <img id="tower" src="image/eiffel_tower.png" alt="">
+                  <img id="logo" src="image/logo.png" alt="Calcium Corbiere Extra">
+                  <img id="words" src="image/headline.png" alt="">
+                  <img id="badge" src="image/badge_2x.png" alt="">
+                  <img id="pink" src="image/box_pink.png" alt="">
+                  <img id="orange" src="image/box_orange.png" alt="">
+                  <canvas id="amp1"></canvas>
+                  <canvas id="amp2"></canvas>
+                  <canvas id="amp3"></canvas>
+                  <a id="button" href="#" target="_blank" rel="noopener"><img src="image/button.png"
+                      alt="Learn more"></a>
+                  <canvas id="fxFront" class="fx" width="1240" height="1280"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        លោកអភិបាលខេត្តបានបញ្ជាក់ថា ការរៀបចំនៅឆ្នាំនេះនឹងមានភាពខុសប្លែកពីឆ្នាំមុនៗ ដោយមានការបន្ថែមនូវតំបន់កម្សាន្តថ្មីៗ
+        និងការតាំងពិព័រណ៍ផលិតផលក្នុងស្រុកមកពីគ្រប់ខេត្តក្រុង។ នេះគឺជាឱកាសដ៏ល្អក្នុងការបង្ហាញពីសន្តិភាព
+        និងការរីកចម្រើននៃវិស័យទេសចរណ៍នៅក្នុងតំបន់សៀមរាបអង្គរ។
+      </p>
+
+      <p>
+        ទន្ទឹមនឹងនេះដែរ កម្លាំងសមត្ថកិច្ចគ្រប់លំដាប់ថ្នាក់បានត្រៀមលក្ខណៈរួចជាស្រេច ដើម្បីការពារសន្តិសុខ
+        និងសណ្តាប់ធ្នាប់ជូនបងប្អូនប្រជាពលរដ្ឋ។ អាជ្ញាធរក៏បានអំពាវនាវដល់ម្ចាស់អាជីវកម្មសេវាកម្មទេសចរណ៍ទាំងអស់
+        កុំឲ្យមានការដំឡើងថ្លៃហួសហេតុក្នុងអំឡុងពេលបុណ្យប្រពៃណីជាតិនេះ។
+      </p>
+
+      <p>
+        គួរបញ្ជាក់ផងដែរថា ព្រឹត្តិការណ៍អង្គរសង្ក្រាន្តមិនត្រឹមតែជាការសប្បាយរីករាយប៉ុណ្ណោះទេ
+        ប៉ុន្តែវាក៏ជាការរួមចំណែកយ៉ាងសំខាន់ក្នុងការថែរក្សា
+        និងលើកកម្ពស់មរតកវប្បធម៌ដូនតាខ្មែរឲ្យកាន់តែល្បីល្បាញលើឆាកអន្តរជាតិ។
+      </p>
+
+      <div class="sknteam_image">
+        <img src="https://sknteam.com/media/ai_cambodia.jpeg" alt="Footer Logo" decoding="async" />
+      </div>
+    </div>
+
+    <footer>រក្សាសិទ្ធិគ្រប់យ៉ាង &copy; 2026 Khmer Daily News</footer>
+  </div>
+
+  <script>
+    // ===== SETTINGS =====
+    var CLICK_URL = "";          // put your landing page link here, e.g. "https://example.com"
+    var SPEED = 1.3;             // speed of the whole animation (1 = old speed, bigger = faster)
+    var LOOP_LENGTH = 10;        // animation seconds before it starts again (bigger = longer hold at the end)
+    var ROLL_TIME = 1.2;         // seconds each ampoule takes to roll (bigger = slower)
+    var ROLL_STARTS = { amp1: 4.3, amp2: 5.0, amp3: 5.7 };
+
+    var CFG = { "pos": { "glow": [0, 0, 640, 1280], "tower": [150, 198, 340, 700], "logo": [116, 120, 408, 263], "words": [62, 431, 302, 131], "badge": [364, 431, 215, 131], "pink": [196, 598, 382, 347], "orange": [60, 817, 212, 192], "button": [167, 1090, 306, 65], "amp1": [252, 936, 326, 48], "amp2": [259, 986, 326, 48], "amp3": [252, 1036, 326, 48] }, "amp": { "w": 652, "h": 95, "cy": 64.08015267175573, "R": 45.416030534351144 } };
+    var $ = function (id) { return document.getElementById(id); };
+
+    // place every element where it is in the PSD
+    Object.keys(CFG.pos).forEach(function (id) {
+      var p = CFG.pos[id], el = $(id);
+      el.style.left = p[0] + "px"; el.style.top = p[1] + "px";
+      el.style.width = p[2] + "px"; el.style.height = p[3] + "px";
+    });
+
+    ["glow", "fxBack", "fxFront"].forEach(function (id) {
+      var el = $(id);
+      el.style.left = "-300px"; el.style.width = "1240px"; el.style.height = "1280px";
+    });
+
+    // fill the whole screen: the design keeps its 640x1280 shape, the background stretches around it
+    var banner = document.querySelector(".underlay-banner-reveal");
+    var extraBottom = 0;         // screen space below the design, in design pixels
+    function fit() {
+      var w = banner.clientWidth;
+      var h = Math.min(banner.clientHeight, document.documentElement.clientHeight);
+      var s = Math.min(w / 640, h / 1280);
+      var top = (h - 1280 * s) / 2;
+      extraBottom = (banner.clientHeight - top - 1280 * s) / s;
+      $("stage").style.top = (h / 2) + "px";
+      $("stage").style.transform = "translate(-50%,-50%) scale(" + s + ")";
+      var at = function (y) { return (top + y * s) + "px"; };
+      banner.style.background = "linear-gradient(#fff " + at(0) + ", #ffe2f0 " + at(330) +
+        ", #f464aa " + at(520) + ", #ec0080 " + at(900) + ", #a00058 " + at(1280) + ")";
+    }
+    addEventListener("resize", fit); addEventListener("orientationchange", fit); fit();
+
+    // ===== ampoules (canvas) =====
+    var glass = new Image(), label = new Image();
+    glass.src = "image/ampoule_glass.png"; label.src = "image/ampoule_label.png";
+    var A = CFG.amp;
+    ["amp1", "amp2", "amp3"].forEach(function (id) { $(id).width = A.w; $(id).height = A.h; });
+
+    function drawAmpoule(id, phi, moving) {
+      var c = $(id).getContext("2d");
+      c.clearRect(0, 0, A.w, A.h);
+      c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+      c.drawImage(glass, 0, 0);
+      c.globalCompositeOperation = "source-atop";
+      for (var y = Math.ceil(A.cy - A.R); y < A.cy + A.R; y++) {
+        var th = Math.asin((y - A.cy) / A.R);
+        var src = th - phi;
+        src -= 2 * Math.PI * Math.round(src / (2 * Math.PI));
+        // reflections that turn with the glass
+        var glint = moving * Math.pow(Math.max(0, Math.cos(2 * (th - phi))), 6) * Math.cos(th);
+        if (glint > 0.01) {
+          c.globalAlpha = 0.45 * glint; c.fillStyle = "#fff"; c.fillRect(0, y, A.w, 1);
+        }
+        // label wrapped around the cylinder
+        if (Math.abs(src) < Math.PI / 2) {
+          c.globalAlpha = Math.min(1, Math.cos(src) * 3);
+          var sy = Math.max(0, Math.min(A.h - 1, A.cy + A.R * Math.sin(src)));
+          c.drawImage(label, 0, sy, A.w, 1, 0, y, A.w, 1);
+        }
+      }
+      c.globalAlpha = 1;
+    }
+
+    // ===== animation =====
+    function clamp(v) { return Math.max(0, Math.min(1, v)); }
+    function prog(t, start, dur) { return clamp((t - start) / dur); }
+    function easeOut(v) { return 1 - Math.pow(1 - v, 3); }
+    function back(v) { return 1 + 2.7 * Math.pow(v - 1, 3) + 1.7 * Math.pow(v - 1, 2); }
+    function bump(t, start, dur) { return Math.sin(Math.PI * prog(t, start, dur)); }
+
+    // ===== effects =====
+    var back2d = $("fxBack").getContext("2d"), front2d = $("fxFront").getContext("2d");
+    function rand(i) { var v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }
+
+    // slowly turning light rays behind the products
+    function rays(c, t) {
+      var a = prog(t, 2.6, 1) * fade;
+      if (a <= 0) return;
+      c.save(); c.translate(330, 800); c.rotate(t * 0.18);
+      var g = c.createRadialGradient(0, 0, 40, 0, 0, 520);
+      g.addColorStop(0, "rgba(255,240,250," + 0.34 * a + ")");
+      g.addColorStop(1, "rgba(255,240,250,0)");
+      c.fillStyle = g;
+      for (var i = 0; i < 14; i++) {
+        c.rotate(Math.PI * 2 / 14);
+        c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 520, -0.09, 0.09); c.closePath(); c.fill();
+      }
+      c.restore();
+    }
+
+    // "Ca" bubbles floating up
+    function bubbles(c, t) {
+      c.textAlign = "center"; c.textBaseline = "middle";
+      for (var i = 0; i < 18; i++) {
+        var r = 9 + rand(i) * 17;
+        var up = (rand(i + 40) + t * (0.035 + rand(i + 80) * 0.05)) % 1;
+        var x = (i % 2 ? 4 + rand(i + 7) * 130 : 506 + rand(i + 7) * 130) + Math.sin(t * 1.3 + i) * 12;
+        var y = 1300 - up * 1150;
+        c.globalAlpha = 0.6 * fade * Math.sin(Math.PI * up) * prog(t, 0.2, 1);
+        c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+        c.fillStyle = "rgba(255,255,255,.28)"; c.fill();
+        c.lineWidth = 2; c.strokeStyle = "#fff"; c.stroke();
+        c.fillStyle = "#fff"; c.font = "bold " + Math.round(r * 0.85) + "px Arial"; c.fillText("Ca", x, y + 1);
+      }
+      c.globalAlpha = 1;
+    }
+
+    // four-point twinkle
+    function star(c, x, y, size, alpha) {
+      if (alpha <= 0.02 || size <= 0.5) return;
+      c.save(); c.translate(x, y); c.globalAlpha = alpha * fade;
+      var g = c.createRadialGradient(0, 0, 0, 0, 0, size);
+      g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,230,120,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, size * 0.55, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#fff"; c.beginPath(); c.moveTo(0, -size);
+      c.quadraticCurveTo(0, 0, size, 0); c.quadraticCurveTo(0, 0, 0, size);
+      c.quadraticCurveTo(0, 0, -size, 0); c.quadraticCurveTo(0, 0, 0, -size);
+      c.fill(); c.restore();
+    }
+
+    // expanding ring + flying sparks
+    function burst(c, t, start, x, y, reach) {
+      var k = prog(t, start, 0.7);
+      if (k <= 0 || k >= 1) return;
+      var e = easeOut(k);
+      c.save(); c.globalAlpha = (1 - k) * fade; c.strokeStyle = "#ffe04a"; c.lineWidth = 8 * (1 - k) + 1;
+      c.beginPath(); c.ellipse(x, y, reach * e, reach * 0.55 * e, 0, 0, Math.PI * 2); c.stroke(); c.restore();
+      for (var i = 0; i < 12; i++) {
+        var ang = i / 12 * Math.PI * 2 + rand(i);
+        var d = reach * (0.5 + rand(i + 3) * 0.8) * e;
+        star(c, x + Math.cos(ang) * d, y + Math.sin(ang) * d * 0.6, 14 * (1 - k), 1 - k);
+      }
+    }
+
+    var TWINKLES = [[140, 180], [520, 150], [555, 330], [80, 420], [575, 620], [205, 640], [480, 880], [90, 835], [300, 955], [545, 1040], [330, 190]];
+    function effects(t) {
+      back2d.setTransform(1, 0, 0, 1, 300, 0); front2d.setTransform(1, 0, 0, 1, 300, 0);
+      back2d.clearRect(-300, 0, 1240, 1280); front2d.clearRect(-300, 0, 1240, 1280);
+      rays(back2d, t); bubbles(back2d, t);
+      TWINKLES.forEach(function (p, i) {
+        var w = Math.pow(Math.max(0, Math.sin(t * 2.4 + i * 1.9)), 8);
+        var born = i < 4 || i === 10 ? 1.2 : 4;
+        star(front2d, p[0], p[1], 8 + 16 * w, w * prog(t, born, 0.5));
+      });
+      burst(front2d, t, 2.45, 470, 498, 170);                                  // "2x" badge pops
+      burst(front2d, t, ROLL_STARTS.amp1 + ROLL_TIME, 415, 945, 190);          // first ampoule hits the box
+      burst(front2d, t, 7.3, 320, 1122, 210);                                  // button appears
+      // rings pulsing out of the button
+      var k = ((t - 7.9) % 1.1) / 1.1;
+      if (t > 7.9) {
+        front2d.save(); front2d.globalAlpha = (1 - k) * 0.8 * fade; front2d.strokeStyle = "#fff"; front2d.lineWidth = 4;
+        var gx = 26 * k, gy = 22 * k;
+        var x0 = 167 - gx, y0 = 1090 - gy, w = 306 + gx * 2, h = 65 + gy * 2, r = h / 2;
+        front2d.beginPath(); front2d.moveTo(x0 + r, y0); front2d.arcTo(x0 + w, y0, x0 + w, y0 + h, r);
+        front2d.arcTo(x0 + w, y0 + h, x0, y0 + h, r); front2d.arcTo(x0, y0 + h, x0, y0, r);
+        front2d.arcTo(x0, y0, x0 + w, y0, r); front2d.closePath(); front2d.stroke(); front2d.restore();
+      }
+    }
+
+    // ===== shine that sweeps across a picture =====
+    var SHINES = { logo: [1.2, 6.2, 9.0], badge: [3.0, 6.6, 8.6], pink: [4.1, 7.4], orange: [4.7, 7.8], button: [7.9, 9.0] };
+    var shineCanvas = {};
+    Object.keys(SHINES).forEach(function (id) {
+      var el = $(id), c = document.createElement("canvas");
+      c.className = "fx"; c.width = CFG.pos[id][2]; c.height = CFG.pos[id][3];
+      c.style.left = el.style.left; c.style.top = el.style.top;
+      c.style.width = el.style.width; c.style.height = el.style.height;
+      $("ad").insertBefore(c, el.nextSibling);
+      shineCanvas[id] = c;
+    });
+    function shine(t) {
+      Object.keys(SHINES).forEach(function (id) {
+        var cv = shineCanvas[id], c = cv.getContext("2d"), el = $(id);
+        var img = id === "button" ? el.firstElementChild : el;
+        var active = SHINES[id].some(function (start) { return t > start && t < start + 0.7; });
+        if (!active) {
+          if (cv.dirty) { c.clearRect(0, 0, cv.width, cv.height); cv.dirty = false; }
+          return;
+        }
+        cv.dirty = true;
+        c.clearRect(0, 0, cv.width, cv.height);
+        cv.style.transform = el.style.transform;
+        cv.style.opacity = el.style.opacity;
+        SHINES[id].forEach(function (start) {
+          var k = prog(t, start, 0.7);
+          if (k <= 0 || k >= 1) return;
+          c.globalCompositeOperation = "source-over"; c.drawImage(img, 0, 0, cv.width, cv.height);
+          c.globalCompositeOperation = "source-in";
+          var x = -cv.width * 0.5 + k * cv.width * 2;
+          var g = c.createLinearGradient(x - 70, 0, x + 70, 50);
+          g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,.75)");
+          g.addColorStop(1, "rgba(255,255,255,0)");
+          c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
+          c.globalCompositeOperation = "source-over";
+        });
+      });
+    }
+
+    function set(id, opacity, x, y, scale, extra) {
+      var el = $(id);
+      el.style.opacity = id === "glow" ? opacity : opacity * fade;
+      el.style.transform = "translate3d(" + (x || 0) + "px," + (y || 0) + "px,0) scale(" + (scale === undefined ? 1 : scale) + ") " + (extra || "");
+    }
+
+    var drawn = {};
+    var fade = 1;                // fades everything out just before the loop restarts
+
+    function render(t) {
+      var q, e;
+      set("glow", 0.75 + 0.25 * Math.sin(t * 2));
+
+      e = easeOut(prog(t, 0, 1.4));
+      set("tower", 0.55 * e, 0, 120 * (1 - e));
+
+      q = prog(t, 0.3, 0.8);
+      set("logo", clamp(q * 2.5), 0, -160 * (1 - easeOut(q)), 0.6 + 0.4 * back(q),
+        "rotate(" + (-9 * (1 - q) * Math.cos(q * 8)) + "deg)");
+
+      e = easeOut(prog(t, 1.4, 0.7));
+      set("words", e, -500 * (1 - e), 0);
+
+      q = prog(t, 2.2, 0.6);
+      var beat = 0.09 * (bump(t, 3.2, 0.45) + bump(t, 6.6, 0.45) + bump(t, 8.4, 0.45));
+      set("badge", clamp(q * 3), 0, 0, 0.3 + 0.7 * back(q) + beat);
+
+      // boxes (the pink one gets a small nudge when the first ampoule hits it)
+      var nudge = -5 * bump(t, ROLL_STARTS.amp1 + ROLL_TIME, 0.3);
+      function box(id, start, dx, dy, floatPx, phase, extraY) {
+        var k = prog(t, start, 0.9), m = k > 0 ? back(k) : 0;
+        var f = floatPx * Math.sin((t - start) * 2.2 + phase) * prog(t, start + 0.9, 0.6) * (1 - prog(t, 3.9, 0.4));
+        set(id, clamp(k * 2.5), dx * (1 - m), dy * (1 - m) + f + extraY, 0.7 + 0.3 * m,
+          "perspective(900px) rotateY(" + (id === "pink" ? 75 : -75) * (1 - easeOut(k)) + "deg)");
+      }
+      box("pink", 3.0, 0, 320, 5, 0, nudge);
+      box("orange", 3.7, -330, 0, 4, 2, 0);
+
+      // ampoules roll up until they touch
+      Object.keys(ROLL_STARTS).forEach(function (id) {
+        var start = ROLL_STARTS[id], k = prog(t, start, ROLL_TIME);
+        if (k <= 0) { set(id, 0); return; }
+        var y = CFG.pos[id][1], h = CFG.pos[id][3];
+        var travel = (1290 + extraBottom - y) * (1 - easeOut(k));   // starts below the screen      // slows gently as it arrives
+        var radius = (h / 2) * 146 / 155;
+        var hit = t - (start + ROLL_TIME);
+        var bounce = (hit > 0 && hit < 0.3) ? 7 * Math.sin(Math.PI * hit / 0.3) : 0;
+        set(id, 1, 0, travel + bounce);
+        // redraw only while it is rolling (saves work, so it stays smooth)
+        if (drawn[id] !== k) { drawAmpoule(id, travel / radius, 1 - k); drawn[id] = k; }
+      });
+
+      q = prog(t, 7.2, 0.6);
+      var s = 0.5 + 0.5 * back(q);
+      if (t > 7.9) s = 1 + 0.05 * Math.sin((t - 7.9) * Math.PI * 2 / 1.1);
+      set("button", clamp(q * 2.5), 0, 0, s);
+      $("button").style.pointerEvents = q > 0 ? "auto" : "none";
+
+      effects(t);
+      shine(t);
+    }
+
+    var startTime = null;
+    function frame(now) {
+      if (startTime === null) startTime = now;
+      var t = ((now - startTime) / 1000 * SPEED) % LOOP_LENGTH;
+      fade = clamp((LOOP_LENGTH - t) / 0.5);
+      render(t);
+      rafId = requestAnimationFrame(frame);
+    }
+
+    // tap the background to replay; tap the button to open the link
+    $("ad").addEventListener("click", function () { startTime = null; });
+    $("button").addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (CLICK_URL) this.href = CLICK_URL; else ev.preventDefault();
+    });
+
+    // start when the ad fills most of the screen; reset only after it has left completely
+    var rafId = null, loaded = false, onScreen = false, ready = false;
+    var slot = document.querySelector(".underlay-slot");
+    function update() {
+      if (loaded && onScreen && ready && rafId === null) {
+        startTime = null;
+        rafId = requestAnimationFrame(frame);
+      } else if (!onScreen && rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+        fade = 1;
+        render(0);
+      }
+    }
+    new IntersectionObserver(function (entries) {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      update();
+    }).observe(slot);
+    new IntersectionObserver(function (entries) {
+      ready = entries[entries.length - 1].isIntersecting;
+      update();
+    }, { rootMargin: "0px 0px -60% 0px" }).observe(slot);   // the ad's top has passed 40% of the screen height
+    addEventListener("load", function () { loaded = true; fit(); render(0); update(); });
+  </script>
+</body>
+
+</html>
